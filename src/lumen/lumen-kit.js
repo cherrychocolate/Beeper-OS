@@ -587,7 +587,7 @@ export function createLumen(tokens, canvas) {
           p.text(bestWindow, x0 + 18, y0 + 132, { type: 'body', sem: 'memory', maxW: 256 });
           p.pill(x0 + w - 180, y0 + 116, 164, 36, { selected: true, sem: reminded ? 'vector' : 'intel' });
           p.text(reminded ? '✓ 已设 16:00 提醒' : 'Space 设提醒', x0 + w - 98, y0 + 134, { type: 'caption', align: 'center', maxW: 156 });
-          p.text('↑ 展开右侧完整 6 小时降水图', x0 + 18, y0 + h - 14, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+          p.text('Space×3 展开右侧 6 小时降水图 · ×2 返回', x0 + 18, y0 + h - 14, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12;
@@ -638,7 +638,7 @@ export function createLumen(tokens, canvas) {
             p.text(lbl, px + pw / 2, y0 + 149, { type: 'caption', align: 'center', ink: on ? 'primary' : 'secondary' });
             px += pw + 10;
           });
-          p.text('←/→ 切信源 · ↑ 展开右侧完整原文对照', x0 + 18, y0 + h - 16, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+          p.text('↑↓←→ 切信源 · Space×3 展开右侧对照', x0 + 18, y0 + h - 16, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -646,7 +646,7 @@ export function createLumen(tokens, canvas) {
           p.text(`信源 [${active.idx}] · ${active.pub}`, x, z.y + 18, { type: 'caption', sem: 'intel', maxW });
           p.hair(x, z.y + 38, z.x1 - 12, z.y + 38, { ink: 'ghost' });
           (active.body || [active.excerpt]).forEach((line, i) => p.text(line, x, z.y + 84 + i * 74, { type: 'body', ink: i === 0 ? 'primary' : 'secondary', maxW }));
-          p.text('↓ 下滑返回多源摘要', x, z.y1 - 24, { type: 'caption', ink: 'tertiary' });
+          p.text('Space×2 返回多源摘要', x, z.y1 - 24, { type: 'caption', ink: 'tertiary' });
           return;
         }
         p.text(`A2UI 扩展信源 · ${topic}`, x, z.y + 18, { type: 'caption', ink: 'tertiary', maxW });
@@ -697,7 +697,7 @@ export function createLumen(tokens, canvas) {
           p.path([[bx, barY], [bx + bw * Math.min(1, currentSec / durationSec), barY]], { stroke: 'vector', sem: 'intel', ink: 'primary' });
           chs.forEach((c, i) => p.dot(bx + (c.t / durationSec) * bw, barY, { sem: i === activeCh ? 'vector' : 'neutral', ink: i === activeCh ? 'primary' : 'tertiary', r: i === activeCh ? 4 : 2.5 }));
           p.text(`${(chs[activeCh] || chs[0]).lbl}`, bx, y0 + 234, { type: 'caption', sem: 'intel', maxW: 210 });
-          p.text(`↑ 移至右侧伴随`, x0 + w - 16, y0 + 234, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 150 });
+          p.text(`Space×3 移至右侧伴随`, x0 + w - 16, y0 + 234, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 150 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -736,7 +736,7 @@ export function createLumen(tokens, canvas) {
           p.pill(x0 + w - 156, y0 + 82, 140, 36, { selected: true, sem: 'vector' });
           p.text('Space 导航', x0 + w - 86, y0 + 100, { type: 'caption', align: 'center', maxW: 132 });
           p.hair(x0 + 16, y0 + 132, x0 + w - 16, y0 + 132, { ink: 'ghost' });
-          p.text('←/→ 换备选 · ↑ 展开右侧 3 店小地图对比', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+          p.text('↑↓←→ 换备选 · Space×3 展开右侧小地图', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -1864,6 +1864,341 @@ export function createLumen(tokens, canvas) {
         p.text(actionLabel, x0 + w / 2, y0 + h - 25, { type: 'caption', align: 'center', sem: modeSem, ink: 'primary', maxW: w - 36 });
       },
     },
+    AppLauncherPanel: {
+      meta: {
+        layer: 'system', zone: 'Z-FOCUS-WIN|Z-CAPSULE', exemptCore: true, supportsMarkerSlam: true,
+        states: ['quick-0dof', 'grid-0dof', 'pocket-3dof', 'slam-6dof'], maxPush: null, aplCost: '2–12%', tiers: [0, 1, 2, 3],
+        rule: 'V3 应用启动器（ADR-006）：支持「快捷启动（单行高频光环条）」与「常规启动（居中 6 应用光雕网格）」，可在 0DoF / 3DoF 云台与侧袋 / 6DoF 标靶共面平面下无缝启动独立应用。',
+      },
+      draw(p, {
+        mode = 'grid', dofLabel = '0DoF 随眼', selectedIdx = 0,
+        apps = [
+          { id: 't1-nav', name: '步行导航', shortName: '步行导航', sub: 'Tier 1 矢量', sem: 'vector' },
+          { id: 'live-cooking', name: 'Live AI 视觉', shortName: 'Live AI', sub: '6 场景实景', sem: 'intel' },
+          { id: 't3-wa', name: 'WhatsApp', shortName: 'WhatsApp', sub: '消息线程', sem: 'vector' },
+          { id: 't3-news', name: '科技早报', shortName: '科技早报', sub: '分块阅读', sem: 'intel' },
+          { id: 'vui-video', name: '视频教程', shortName: '视频教程', sub: '支持 PiR', sem: 'memory' },
+          { id: 'live-copilot', name: '博弈提示器', shortName: '博弈提示', sub: '6DoF 棋盘', sem: 'vector' },
+        ],
+        slamPose = null, slamHead = null,
+      }) {
+        const sel = Math.abs(selectedIdx) % apps.length;
+        const shortLabel = (a) => a.shortName || (a.name.length > 6 ? a.name.replace(/\s*视觉$/, '') : a.name);
+        if (slamPose && slamHead) {
+          const isDesk = (slamPose.widthM || 0.08) > 0.08;
+          renderSlamHologram(p, {
+            pose: slamPose, head: slamHead, sem: 'intel', cardW: 340, cardH: 244,
+            markerHalfW: isDesk ? 0.036 : 0.022, markerHalfH: isDesk ? 0.036 : 0.022,
+            drawCard(dp, cw, ch) {
+              const x0 = 14, rx = cw - 14;
+              dp.dot(x0 + 5, 22, { sem: 'intel', r: 3.5 });
+              dp.text(mode === 'quick' ? '快捷启动 · 6DoF' : '应用列表 · 6DoF', x0 + 16, 22, { type: 'caption', sem: 'intel', ink: 'primary', maxW: 210 });
+              dp.text(`${sel + 1}/${apps.length}`, rx, 22, { type: 'caption', align: 'right', ink: 'secondary', maxW: 64 });
+              dp.hair(x0, 42, rx, 42, { ink: 'ghost' });
+              const show = mode === 'quick' ? apps.slice(0, 4) : apps.slice(0, 6);
+              const bw = (cw - 28 - 10) / 2;
+              const bh = show.length <= 4 ? 56 : 44;
+              const gapY = show.length <= 4 ? 14 : 9;
+              show.forEach((a, i) => {
+                const col = i % 2, row = Math.floor(i / 2);
+                const on = i === (sel % show.length);
+                const bx = x0 + col * (bw + 10), by = 54 + row * (bh + gapY);
+                dp.pill(bx, by, bw, bh, { selected: on, sem: on ? a.sem : 'neutral' });
+                dp.dot(bx + 14, by + bh / 2, { sem: a.sem, r: on ? 3.5 : 2.5, ink: on ? 'primary' : 'secondary' });
+                dp.text(shortLabel(a), bx + 26, by + bh / 2, { type: 'caption', sem: on ? a.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: bw - 34 });
+              });
+              dp.text('Space×1 打开 · ×2 返回 · ×3 切视图', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+            },
+          });
+          return;
+        }
+        if (mode === 'quick') {
+          const w = 532, h = 92, x0 = 400 - w / 2, y0 = 398;
+          p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
+          p.brackets(x0, y0, w, h, { sem: 'intel', ink: 'secondary', stroke: 'hair' });
+          p.text(`⚡ 快捷启动 · ${dofLabel}`, x0 + 16, y0 + 18, { type: 'caption', sem: 'intel', maxW: 250 });
+          p.text('Space×1 秒开 · ×3 完整列表', x0 + w - 16, y0 + 18, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 220 });
+          const qApps = apps.slice(0, 4);
+          const cw = (w - 36 - 24) / 4;
+          qApps.forEach((a, i) => {
+            const on = i === (sel % qApps.length);
+            const cx = x0 + 18 + i * (cw + 8);
+            p.pill(cx, y0 + 40, cw, 38, { selected: on, sem: a.sem });
+            p.text(shortLabel(a), cx + cw / 2, y0 + 59, { type: 'caption', align: 'center', sem: on ? a.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: cw - 8 });
+          });
+          return;
+        }
+        const w = 496, h = 294, x0 = 400 - w / 2, y0 = 292 - h / 2;
+        p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
+        p.brackets(x0, y0, w, h, { sem: 'intel', ink: 'primary', stroke: 'hair' });
+        p.text('⊞ 应用列表 · 常规启动', x0 + 18, y0 + 22, { type: 'caption', sem: 'intel', maxW: 230 });
+        p.text(dofLabel, x0 + w - 18, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 190 });
+        p.hair(x0 + 16, y0 + 42, x0 + w - 16, y0 + 42, { ink: 'ghost' });
+        const cw = (w - 36 - 20) / 3, ch = 84;
+        apps.slice(0, 6).forEach((a, i) => {
+          const col = i % 3, row = Math.floor(i / 3);
+          const on = i === sel;
+          const bx = x0 + 18 + col * (cw + 10), by = y0 + 58 + row * (ch + 12);
+          p.path([[bx, by], [bx + cw, by], [bx + cw, by + ch], [bx, by + ch]], { closed: true, sem: on ? a.sem : 'neutral', ink: on ? 'primary' : 'ghost', stroke: on ? 'base' : 'hair' });
+          if (on) p.brackets(bx, by, cw, ch, { sem: a.sem, ink: 'primary', stroke: 'hair' });
+          p.dot(bx + 16, by + 22, { sem: a.sem, ink: on ? 'primary' : 'secondary', r: on ? 4.5 : 3 });
+          p.text(a.name, bx + 14, by + 48, { type: 'caption', sem: on ? a.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: cw - 24 });
+          p.text(a.sub, bx + 14, by + 70, { type: 'caption', ink: 'tertiary', maxW: cw - 24 });
+        });
+        p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
+        p.text(`↑↓←→ 选应用 · Space×1 打开「${apps[sel].name}」· ×2 返回`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+      },
+    },
+    DashboardOverlay: {
+      meta: {
+        layer: 'system', zone: 'Z-FOCUS-WIN|Z-A2UI', exemptCore: true, supportsMarkerSlam: true,
+        states: ['center-0dof', 'gimbal-3dof', 'pocket-3dof', 'slam-6dof'], maxPush: null, aplCost: '4–12%', tiers: [0, 1, 2, 3],
+        rule: 'V3 个人轻量看板（ADR-006）：统一呈现时间/天气/下场日程/后台 Agent 进度与设备状态；在 0DoF 居中呼出，在 3DoF 随云台或停靠侧边口袋，在 6DoF 共面吸附于手表/桌面展台。',
+      },
+      draw(p, {
+        dofLabel = '0DoF 居中看板', timeStr = '14:26', weather = '18° 阴转阵雨 74%',
+        nextEvent = '15:00 设计评审 · 34′', bgTask = '纪要整理 · 78%',
+        batteryPct = 84, focusIdx = 0, slamPose = null, slamHead = null,
+      }) {
+        if (slamPose && slamHead) {
+          const isDesk = (slamPose.widthM || 0.08) > 0.08;
+          renderSlamHologram(p, {
+            pose: slamPose, head: slamHead, sem: 'intel', cardW: 340, cardH: 244,
+            markerHalfW: isDesk ? 0.036 : 0.022, markerHalfH: isDesk ? 0.036 : 0.022,
+            drawCard(dp, cw, ch) {
+              const x0 = 14, rx = cw - 14;
+              dp.dot(x0 + 5, 22, { sem: 'intel', r: 3.5 });
+              dp.text('个人看板 · 6DoF', x0 + 16, 22, { type: 'caption', sem: 'intel', ink: 'primary', maxW: 184 });
+              dp.text(`${timeStr} ${batteryPct}%`, rx, 22, { type: 'caption', align: 'right', ink: 'secondary', maxW: 118 });
+              dp.hair(x0, 42, rx, 42, { ink: 'ghost' });
+              dp.text('气象摘要', x0, 62, { type: 'caption', ink: 'tertiary', maxW: 120 });
+              dp.text(weather, x0, 84, { type: 'caption', sem: 'intel', ink: 'primary', maxW: cw - 28 });
+              dp.hair(x0, 104, rx, 104, { ink: 'ghost' });
+              dp.text('下场日程', x0, 124, { type: 'caption', ink: 'tertiary', maxW: 120 });
+              dp.text(nextEvent, x0, 146, { type: 'caption', sem: 'memory', ink: 'primary', maxW: cw - 28 });
+              dp.hair(x0, 166, rx, 166, { ink: 'ghost' });
+              dp.text(`⚙ ${bgTask}`, x0, 190, { type: 'caption', sem: 'vector', ink: 'secondary', maxW: cw - 28 });
+              dp.text('Space×1 详情 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+            },
+          });
+          return;
+        }
+        const w = 500, h = 266, x0 = 400 - w / 2, y0 = 290 - h / 2;
+        p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
+        p.brackets(x0, y0, w, h, { sem: 'intel', ink: 'primary', stroke: 'hair' });
+        p.text(`◫ 个人看板 · ${dofLabel}`, x0 + 18, y0 + 22, { type: 'caption', sem: 'intel', maxW: 280 });
+        p.text(`${timeStr} · 🔋 ${batteryPct}%`, x0 + w - 18, y0 + 22, { type: 'caption', align: 'right', ink: 'secondary', maxW: 160 });
+        p.hair(x0 + 16, y0 + 42, x0 + w - 16, y0 + 42, { ink: 'ghost' });
+        const midX = x0 + w / 2;
+        p.hair(midX, y0 + 52, midX, y0 + h - 46, { ink: 'ghost' });
+        const cards = [
+          { x: x0 + 16, y: y0 + 54, w: w / 2 - 26, h: 74, tag: '气象摘要', val: weather, sem: 'intel' },
+          { x: x0 + 16, y: y0 + 138, w: w / 2 - 26, h: 74, tag: '即将开始', val: nextEvent, sem: 'memory' },
+          { x: midX + 10, y: y0 + 54, w: w / 2 - 26, h: 74, tag: '后台 Agent', val: bgTask, sem: 'vector' },
+          { x: midX + 10, y: y0 + 138, w: w / 2 - 26, h: 74, tag: '空间停靠', val: dofLabel, sem: 'intel' },
+        ];
+        const fi = Math.abs(focusIdx) % cards.length;
+        cards.forEach((c, i) => {
+          const on = i === fi;
+          if (on) p.brackets(c.x, c.y, c.w, c.h, { sem: c.sem, ink: 'primary', stroke: 'hair' });
+          p.text(c.tag, c.x + 12, c.y + 20, { type: 'caption', sem: on ? c.sem : 'neutral', ink: on ? 'primary' : 'tertiary', maxW: c.w - 20 });
+          p.text(c.val, c.x + 12, c.y + 50, { type: 'caption', sem: on ? c.sem : 'neutral', ink: 'primary', maxW: c.w - 20 });
+        });
+        p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
+        p.text('↑↓←→ 切卡片 · Space×1 详情 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+      },
+    },
+    ControlCenterPanel: {
+      meta: {
+        layer: 'system', zone: 'Z-FOCUS-WIN', exemptCore: true, supportsMarkerSlam: true,
+        states: ['standard', 'dnd-active', 'privacy-mode', 'slam-6dof'], maxPush: null, aplCost: '4–11%', tiers: [0, 1, 2, 3],
+        rule: 'V3 全局控制菜单与设备调控（ADR-006）：提供入眼亮度、语音播报、勿扰专注、防漏光隐私与电量续航实时调控，纯黑无底板光雕交互。',
+      },
+      draw(p, {
+        dofLabel = '0DoF 系统控制', brightnessPct = 78, audioLabel = '神经网络人声',
+        dnd = false, privacyGlow = false, batteryPct = 84, focusIdx = 0,
+        slamPose = null, slamHead = null,
+      }) {
+        const toggles = [
+          { label: `🔊 ${audioLabel}`, on: audioLabel !== '静音', sem: 'intel' },
+          { label: dnd ? '🌙 勿扰：已开' : '🌙 勿扰：关闭', on: dnd, sem: 'memory' },
+          { label: privacyGlow ? '🛡 隐私：防漏光' : '🛡 隐私：标准', on: privacyGlow, sem: 'vector' },
+          { label: `☀ 亮度 ${brightnessPct}%`, on: brightnessPct >= 50, sem: 'intel' },
+        ];
+        const fi = Math.abs(focusIdx) % toggles.length;
+        if (slamPose && slamHead) {
+          const isDesk = (slamPose.widthM || 0.08) > 0.08;
+          renderSlamHologram(p, {
+            pose: slamPose, head: slamHead, sem: dnd ? 'memory' : 'intel', cardW: 340, cardH: 244,
+            markerHalfW: isDesk ? 0.036 : 0.022, markerHalfH: isDesk ? 0.036 : 0.022,
+            drawCard(dp, cw, ch) {
+              const x0 = 14, rx = cw - 14;
+              dp.dot(x0 + 5, 22, { sem: dnd ? 'memory' : 'intel', r: 3.5 });
+              dp.text('控制中心 · 6DoF', x0 + 16, 22, { type: 'caption', sem: dnd ? 'memory' : 'intel', ink: 'primary', maxW: 196 });
+              dp.text(`🔋 ${batteryPct}%`, rx, 22, { type: 'caption', align: 'right', sem: 'vector', ink: 'secondary', maxW: 88 });
+              dp.hair(x0, 42, rx, 42, { ink: 'ghost' });
+              const bw = (cw - 28 - 10) / 2, bh = 58;
+              toggles.forEach((t, i) => {
+                const col = i % 2, row = Math.floor(i / 2);
+                const bx = x0 + col * (bw + 10), by = 58 + row * (bh + 14);
+                dp.pill(bx, by, bw, bh, { selected: i === fi || t.on, sem: t.sem });
+                dp.text(t.label, bx + bw / 2, by + bh / 2, { type: 'caption', align: 'center', sem: t.on ? t.sem : 'neutral', ink: i === fi ? 'primary' : 'secondary', maxW: bw - 12 });
+              });
+              dp.text('Space×1 切换 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+            },
+          });
+          return;
+        }
+        const w = 492, h = 286, x0 = 400 - w / 2, y0 = 290 - h / 2;
+        p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
+        p.brackets(x0, y0, w, h, { sem: dnd ? 'memory' : 'intel', ink: 'primary', stroke: 'hair' });
+        p.text(`⚙ 全局控制 · ${dofLabel}`, x0 + 18, y0 + 22, { type: 'caption', sem: 'intel', maxW: 320 });
+        p.text(`🔋 ${batteryPct}% · 5.4h`, x0 + w - 18, y0 + 22, { type: 'caption', align: 'right', sem: 'vector', maxW: 140 });
+        p.hair(x0 + 16, y0 + 42, x0 + w - 16, y0 + 42, { ink: 'ghost' });
+        const nits = Math.round(50 + (brightnessPct / 100) * 2950);
+        p.text(`入眼峰值亮度 · ${brightnessPct}% (${nits} nits)`, x0 + 18, y0 + 64, { type: 'caption', ink: 'secondary', maxW: w - 36 });
+        const bx = x0 + 18, by = y0 + 88, bw = w - 36;
+        p.hair(bx, by, bx + bw, by, { ink: 'ghost' });
+        p.path([[bx, by], [bx + bw * (brightnessPct / 100), by]], { sem: 'intel', ink: 'primary', stroke: 'vector' });
+        p.dot(bx + bw * (brightnessPct / 100), by, { sem: 'intel', ink: 'primary', r: 4.5 });
+        const pw = (w - 36 - 12) / 2, ph = 52;
+        toggles.forEach((t, i) => {
+          const col = i % 2, row = Math.floor(i / 2);
+          const tx = x0 + 18 + col * (pw + 12), ty = y0 + 112 + row * (ph + 12);
+          p.pill(tx, ty, pw, ph, { selected: i === fi || t.on, sem: t.sem });
+          p.text(t.label, tx + pw / 2, ty + ph / 2, { type: 'caption', align: 'center', sem: t.on ? t.sem : 'neutral', ink: i === fi ? 'primary' : 'secondary', maxW: pw - 16 });
+        });
+        p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
+        p.text('↑↓←→ 选设备项 · Space×1 切换 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+      },
+    },
+    NotificationCenterPanel: {
+      meta: {
+        layer: 'system', zone: 'Z-FOCUS-WIN', exemptCore: true, supportsMarkerSlam: true,
+        states: ['unread', 'action-focus', 'cleared-zero', 'slam-6dof'], maxPush: null, aplCost: '0–11%', tiers: [0, 1, 2, 3],
+        rule: 'V3 通知中心（ADR-006）：聚合未读消息/日程/AI 主动提示；读完或清空后严格遵守零残留法则（0.00% APL 彻底消失）。',
+      },
+      draw(p, {
+        dofLabel = '0DoF 通知中心', focusIdx = 0, cleared = false,
+        items = [
+          { app: 'WhatsApp · Lin', text: '我到广场喷泉边了，带热拿铁吗？', action: '速回', sem: 'vector' },
+          { app: 'AI 主动 · 气象', text: '16:15 阵雨 74%，建议 15:40 前出发', action: '设提醒', sem: 'memory' },
+          { app: '日程 · 34 分钟后', text: '15:00 光波导设计评审 (A栋 4F)', action: '导航', sem: 'intel' },
+        ],
+        slamPose = null, slamHead = null,
+      }) {
+        if (cleared || !items.length) return;
+        const fi = Math.abs(focusIdx) % items.length;
+        if (slamPose && slamHead) {
+          const isDesk = (slamPose.widthM || 0.08) > 0.08;
+          renderSlamHologram(p, {
+            pose: slamPose, head: slamHead, sem: items[fi].sem, cardW: 340, cardH: 244,
+            markerHalfW: isDesk ? 0.036 : 0.022, markerHalfH: isDesk ? 0.036 : 0.022,
+            drawCard(dp, cw, ch) {
+              const x0 = 14, rx = cw - 14;
+              dp.dot(x0 + 5, 22, { sem: items[fi].sem, r: 3.5 });
+              dp.text(`通知中心 (${items.length})`, x0 + 16, 22, { type: 'caption', sem: items[fi].sem, ink: 'primary', maxW: 210 });
+              dp.text('6DoF', rx, 22, { type: 'caption', align: 'right', ink: 'secondary', maxW: 60 });
+              dp.hair(x0, 42, rx, 42, { ink: 'ghost' });
+              items.slice(0, 3).forEach((it, i) => {
+                const on = i === fi;
+                const ry = 54 + i * 54;
+                if (on) dp.pill(x0, ry, cw - 28, 46, { selected: true, sem: it.sem });
+                dp.dot(x0 + 12, ry + 15, { sem: it.sem, r: 3, ink: on ? 'primary' : 'secondary' });
+                dp.text(it.app, x0 + 24, ry + 15, { type: 'caption', sem: on ? it.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: cw - 60 });
+                dp.text(it.text, x0 + 24, ry + 34, { type: 'caption', ink: on ? 'primary' : 'tertiary', maxW: cw - 60 });
+              });
+              dp.text('Space×1 处理 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+            },
+          });
+          return;
+        }
+        const w = 500, h = 112 + items.slice(0, 3).length * 60, x0 = 400 - w / 2, y0 = 290 - h / 2;
+        p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
+        p.brackets(x0, y0, w, h, { sem: items[fi].sem, ink: 'primary', stroke: 'hair' });
+        p.text(`🔔 通知中心 · ${items.length} 条未读`, x0 + 18, y0 + 22, { type: 'caption', sem: items[fi].sem, maxW: 260 });
+        p.text(dofLabel, x0 + w - 18, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 180 });
+        p.hair(x0 + 16, y0 + 42, x0 + w - 16, y0 + 42, { ink: 'ghost' });
+        items.slice(0, 3).forEach((it, i) => {
+          const on = i === fi;
+          const ry = y0 + 56 + i * 60;
+          if (on) p.pill(x0 + 14, ry, w - 28, 50, { selected: true, sem: it.sem });
+          p.dot(x0 + 28, ry + 16, { sem: it.sem, ink: on ? 'primary' : 'secondary', r: 3.5 });
+          p.text(it.app, x0 + 40, ry + 16, { type: 'caption', sem: on ? it.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: 280 });
+          if (on) p.text(`Space ${it.action}`, x0 + w - 28, ry + 16, { type: 'caption', align: 'right', sem: it.sem, maxW: 130 });
+          p.text(it.text, x0 + 40, ry + 38, { type: 'caption', ink: on ? 'primary' : 'tertiary', maxW: w - 68 });
+        });
+        p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
+        p.text('↑↓ 选通知 · Space×1 处理 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+      },
+    },
+    GlassesHomeFace: {
+      meta: {
+        layer: 'system', zone: null, exemptCore: true, supportsMarkerSlam: true,
+        states: ['standard', 'live-activity', 'minimal', 'slam-6dof'], maxPush: null, aplCost: '1–3%', tiers: [0, 1, 2, 3],
+        rule: 'V3 眼镜点亮主页（单区顶部天幕表盘）：严格遵守 Z-CLEAR 避让中心与底部地面安全法则；取消画面内方向提示文字，将时间/状态/灵动岛/Pin 精炼聚拢于顶部天空安全带（单次扫视即读全，步行态自动折叠静态 Pin，下半屏 75% 视野与左右外侧 100% 留给现实）。',
+      },
+      draw(p, {
+        timeStr = '14:26', dateStr = '12/7 周一', weather = '阴 18°', batteryPct = 84,
+        liveActivity = { label: '步行导航 · 85m 右转樱花通', sem: 'vector' },
+        pinnedItems = [
+          { text: '15:00 设计评审 · 34′', sem: 'memory' },
+          { text: '阵雨 16:15', sem: 'intel' },
+        ],
+        unreadCount = 3, showLiveActivity = true, showPinned = true, moving = false,
+        slamPose = null, slamHead = null,
+      }) {
+        if (slamPose && slamHead) {
+          const isDesk = (slamPose.widthM || 0.08) > 0.08;
+          renderSlamHologram(p, {
+            pose: slamPose, head: slamHead, sem: 'intel', cardW: 320, cardH: 236,
+            markerHalfW: isDesk ? 0.036 : 0.022, markerHalfH: isDesk ? 0.036 : 0.022,
+            drawCard(dp, cw, ch) {
+              const x0 = 14, rx = cw - 14;
+              if (showLiveActivity && liveActivity) {
+                dp.pill(x0, 14, cw - 28, 32, { selected: true, sem: liveActivity.sem || 'vector' });
+                dp.dot(x0 + 14, 30, { sem: liveActivity.sem || 'vector', r: 3 });
+                dp.text(liveActivity.label, x0 + 26, 30, { type: 'caption', sem: liveActivity.sem || 'vector', ink: 'primary', maxW: cw - 62 });
+              }
+              dp.text(timeStr, cw / 2, 98, { type: 'hero', align: 'center', ink: 'primary', maxW: cw - 28 });
+              dp.text(`${dateStr} · ${weather} · ${batteryPct}%`, cw / 2, 142, { type: 'caption', align: 'center', ink: 'secondary', maxW: cw - 28 });
+              if (showPinned && pinnedItems.length) {
+                dp.hair(x0, 166, rx, 166, { ink: 'ghost' });
+                dp.text(pinnedItems[0].text, x0, 192, { type: 'caption', sem: pinnedItems[0].sem || 'memory', ink: 'primary', maxW: 176 });
+                if (unreadCount > 0) {
+                  dp.text(`● ${unreadCount} 未读`, rx, 192, { type: 'caption', align: 'right', sem: 'memory', ink: 'secondary', maxW: 100 });
+                } else if (pinnedItems[1]) {
+                  dp.text(pinnedItems[1].text, rx, 192, { type: 'caption', align: 'right', sem: pinnedItems[1].sem || 'intel', ink: 'secondary', maxW: 112 });
+                }
+              }
+            },
+          });
+          return;
+        }
+        // Single Unified Upper-Sky Peripheral Cluster (strictly outside Z-CLEAR r=217 during locomotion; 0% bottom/center/side clutter)
+        const isWalking = !!moving || (frame.speedMps || 0) > 0.35;
+        // Row 1 (y = 44..72, strictly above Z-CLEAR y=83): Time (Left) + Dynamic Island Live Activity (Center) + Ambient Status (Right)
+        p.text(timeStr, 86, 58, { type: 'title', align: 'left', ink: 'primary', maxW: 120 });
+        if (showLiveActivity && liveActivity) {
+          const lw = 312, lh = 28, lx = 400 - lw / 2, ly = 44;
+          p.pill(lx, ly, lw, lh, { selected: true, sem: liveActivity.sem || 'vector' });
+          p.dot(lx + 15, ly + lh / 2, { sem: liveActivity.sem || 'vector', ink: 'primary', r: 3 });
+          p.text(liveActivity.label, lx + 27, ly + lh / 2, { type: 'caption', sem: liveActivity.sem || 'vector', ink: 'primary', maxW: lw - 38 });
+        }
+        p.text(`${weather} · ${batteryPct}%`, 714, 58, { type: 'caption', align: 'right', ink: 'secondary', maxW: 140 });
+
+        // Row 2 (y = 88): Left Date + Right Silent Unread Dot (both dx >= 200, strictly outside Z-CLEAR circle)
+        // Center User-Pinned Complication shows ONLY when standing and auto-collapses during walking!
+        p.text(dateStr, 86, 88, { type: 'caption', align: 'left', ink: 'tertiary', maxW: 132 });
+        if (unreadCount > 0) {
+          p.text(`● ${unreadCount} 未读`, 714, 88, { type: 'caption', align: 'right', sem: 'memory', ink: 'secondary', maxW: 112 });
+        }
+        if (showPinned && pinnedItems.length && !isWalking) {
+          const pinLine = pinnedItems.slice(0, 2).map((it) => it.text).join('  ·  ');
+          p.text(pinLine, 400, 88, { type: 'caption', align: 'center', sem: pinnedItems[0].sem || 'memory', ink: 'secondary', maxW: 368 });
+        }
+      },
+    },
   };
 
   // ───────────────────────── shell & zone guard ─────────────────────────
@@ -1906,15 +2241,16 @@ export function createLumen(tokens, canvas) {
 
       for (const s of ordered) {
         if (allowLayer && !allowLayer.has(s.comp.meta.layer)) continue;
-        // Global Mutual Exclusion Guard (ADR-003): Marker-Based Mode forbids standard 0/3/6DoF non-P0 surfaces (off-target EdgeCue dot excepted)
-        if (markerExclusiveMode && !s.comp.meta.markerExclusive && s.priority !== 'P0' && s.component !== 'EdgeCue') {
+        const isSlamHosted = !!(s.comp.meta.supportsMarkerSlam && s.props?.slamPose);
+        // Global Mutual Exclusion Guard (ADR-003): Marker-Based Mode forbids standard 0/3/6DoF non-P0 surfaces (off-target EdgeCue dot & coplanar SLAM OS overlays excepted)
+        if (markerExclusiveMode && !s.comp.meta.markerExclusive && !isSlamHosted && s.priority !== 'P0' && s.component !== 'EdgeCue') {
           guard.push({ code: 'MARKER_EXCLUSION_BREACH', id: s.id, msg: `6DoF 标靶互斥模式已开启，禁止叠加常规表面（${s.component}）` });
           continue;
         }
         if (!s.comp.meta.tiers.includes(tier)) guard.push({ code: 'TIER', id: s.id, msg: `${s.component} 不允许出现在 Tier ${tier}` });
 
         const pz = s.comp.meta.pitchZone;
-        const isMarker = !!s.comp.meta.markerExclusive;
+        const isMarker = !!s.comp.meta.markerExclusive || isSlamHosted;
         let pitchAlpha = 1;
         if (markerExclusiveMode) {
           pitchAlpha = 1;
@@ -1951,7 +2287,7 @@ export function createLumen(tokens, canvas) {
         const dy3 = s.comp.meta.dof === 3 ? (s.props?.dy || 0) : 0;
         for (const m of mine.filter((k) => k.kind === 'text')) {
           const mz = dx3 || dy3 ? { ...m, x: m.x - dx3, y: m.y - dy3 } : m;
-          if (zid) {
+          if (zid && !isSlamHosted) {
             const allowedZones = zid.split('|').map((id) => zone(id));
             if (!allowedZones.some((z) => inRect(mz, z))) guard.push({ code: 'ZONE_OVERFLOW', id: s.id, msg: `${s.component} 文字越出 ${zid}` });
           }
