@@ -1,0 +1,43 @@
+{
+  "$schema": "./scenario.schema.json",
+  "id": "M-marker-exclusive-and-proactive",
+  "title": "剧本 M · 通知与 AI 主动提示多 DoF 链路 + 全局互斥 6DoF 物理标靶窗口（手表表盘 / 桌面展示台）",
+  "specRef": "docs/adr/003-marker-based-windows-and-proactive-chain.md",
+  "defaultAmbient": "overcast",
+  "tracks": [
+    {
+      "id": "proactive-chain-0dof-3dof",
+      "label": "通知与 AI 主动提示跨 DoF 链路（One Day 右上圆标→居中详展 / AI 从小到大居中 A2UI / Always-On）",
+      "steps": [
+        { "tSec": 0,  "mode": "standard", "dof": "0dof", "stage": "arrived",  "speedMps": 1.25, "event": "无导航步行收到新消息：仅在全局右上角 Z-ORB-TR 点亮 TopRightOrb（APL ≤ 1.5%），Z-CLEAR 100% 净空", "assertAplMax": 0.02, "assertZeroViolations": true },
+        { "tSec": 4,  "mode": "standard", "dof": "0dof", "stage": "focused",  "action": "tap", "event": "用户主动展开：在视野正中 Z-FOCUS-WIN 展开双栏光雕 WalkingServicePanel（通知列表 + 右栏详情预览）", "assertAplMax": 0.14, "assertZeroViolations": true },
+        { "tSec": 8,  "mode": "standard", "dof": "0dof", "stage": "action",   "action": "tap", "event": "进入居中消息速回 / 日程待办交互面板并发送快捷回复，下滑一键归零" },
+        { "tSec": 12, "mode": "standard", "dof": "3dof", "stage": "arrived",  "event": "AI 主动推荐从小到大 Stage 0：严禁直接弹 A2UI 大窗，仅给右上微标/底部微提示（蓝瓶手冲杯测展 · 60m）", "assertAplMax": 0.03, "assertZeroViolations": true },
+        { "tSec": 16, "mode": "standard", "dof": "3dof", "stage": "focused",  "action": "tap", "event": "Stage 1 用户确认 → 于视野正中 Z-FOCUS-WIN 展开完整 ProactiveA2UIWindow（活动详情 + AI 推荐理由 + 方位微图 + 3 动作）并同步 TTS", "assertAplMax": 0.16, "assertZeroViolations": true },
+        { "tSec": 20, "mode": "standard", "dof": "3dof", "stage": "action",   "action": "tap", "event": "Stage 2 执行预约 → ProactiveA2UIWindow 切换翡翠回执态（#A08）+ LumenFamiliar 确认脉动" },
+        { "tSec": 24, "mode": "standard", "dof": "3dof", "stage": "resolved", "action": "tap", "event": "Stage 3 归档静默 → 居中大窗隐退，仅保留顶部 AlwaysOnStrip 极轻回执条（APL ≤ 3.5%）", "assertAplMax": 0.035 }
+      ]
+    },
+    {
+      "id": "exclusive-watch-marker",
+      "label": "全局互斥模式 A · 手表表盘 6DoF SLAM 立体浮窗（单模块按需切换）",
+      "steps": [
+        { "tSec": 0,  "mode": "marker-watch", "speedMps": 1.35, "wristRaised": false, "event": "步行 VOR 前进中放下手腕：常规 0/3/6DoF 已互斥挂起，镜片 0% APL 通透现实", "assertAplMax": 0.004, "assertZeroViolations": true },
+        { "tSec": 4,  "mode": "marker-watch", "speedMps": 1.35, "wristRaised": true,  "slot": "service", "event": "抬腕锁焦 3D 表盘：6DoF SLAM 透视展开单模块「当前主服务（导航 85m）」，具备前后层视差与光束锚线", "assertAplMax": 0.18, "assertZeroViolations": true },
+        { "tSec": 8,  "mode": "marker-watch", "speedMps": 1.35, "wristRaised": true,  "slot": "launcher", "action": "scrub", "event": "切换至用户自定义编辑的「基础 Launcher」或「后台工作态 / 通知」单模块视图，绝不同时堆砌" },
+        { "tSec": 13, "mode": "marker-watch", "speedMps": 1.35, "wristRaised": false, "event": "放下手腕：180ms 磷光消隐回到 0% APL", "assertAplMax": 0.004 }
+      ]
+    },
+    {
+      "id": "exclusive-desk-marker",
+      "label": "全局互斥模式 B · 桌面训练展示台 6DoF SLAM 立体浮窗（宠物 / 自定义看板 / 通知独立切换）",
+      "steps": [
+        { "tSec": 0,  "mode": "marker-desk", "speedMps": 0, "headYawDeg": -16, "headPitchDeg": 0,  "event": "视线看窗外偏离标靶：常规 HUD 已互斥挂起，镜片 0% APL 通透现实", "assertAplMax": 0.004, "assertZeroViolations": true },
+        { "tSec": 4,  "mode": "marker-desk", "speedMps": 0, "headYawDeg": 13,  "headPitchDeg": -4, "slot": "pet", "event": "看向桌面展示台：6DoF SLAM 3D 透视锁焦，仅展示当前选中的「虚拟宠物工作舱」单模块，转头具真实前后层立体视差", "assertAplMax": 0.24, "assertZeroViolations": true },
+        { "tSec": 8,  "mode": "marker-desk", "speedMps": 0, "headYawDeg": 4,   "headPitchDeg": -3, "slot": "widget", "event": "侧角观看并切换至「用户自定义信息看板」（可编辑勾选微件），验证真实 3D 透视梯形畸变与低 APL", "assertAplMax": 0.24, "assertZeroViolations": true },
+        { "tSec": 12, "mode": "marker-desk", "speedMps": 0, "headYawDeg": 13,  "headPitchDeg": -4, "slot": "notify", "action": "tap", "event": "新 AI 提示送达展示台切入「通知/AI 提示」单模块并一键采纳确认" },
+        { "tSec": 15, "mode": "marker-desk", "speedMps": 0, "headYawDeg": -14, "headPitchDeg": 0,  "event": "视线移开：展示台 1:1 随世界移出 30° 视场恢复 0% APL", "assertAplMax": 0.004 }
+      ]
+    }
+  ]
+}

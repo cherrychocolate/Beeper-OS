@@ -1,0 +1,21 @@
+{
+  "id": "B-cafe-ambient",
+  "world": {
+    "panoramas": ["cafe_window_01"],
+    "ambient": "indoor"
+  },
+  "trajectory": [
+    { "t": 0, "action": "sit", "headingDeg": 0 },
+    { "t": 8, "action": "look", "yawDeg": -16, "pitchDeg": 4, "durationMs": 1200 },
+    { "t": 16, "action": "look", "yawDeg": -4, "pitchDeg": -8, "durationMs": 1100 }
+  ],
+  "events": [
+    { "t": 6, "type": "notification", "priority": "P2", "app": "whatsapp", "from": "Lin", "summary": "我在广场喷泉边等你" },
+    { "t": 20, "type": "proactive", "priority": "P2", "summary": "离开时间 · 5 分钟后步行至 1 号线" },
+    { "t": 28, "type": "voice", "utterance": "附近有安静的洗手间和出口路线吗", "intel": { "panel": "map-sandbox", "target": "plaza_arcade_wc" } }
+  ],
+  "assertions": [
+    { "atT": 4, "expect": { "tier": 2, "mode": "Ambient", "aplMin": 0.02, "aplMax": 0.30, "noTextInZone": "Z-CORE" } },
+    { "atT": 30, "expect": { "tier": 2, "aplMin": 0.05, "aplMax": 0.30, "noTextInZone": "Z-CORE" } }
+  ]
+}

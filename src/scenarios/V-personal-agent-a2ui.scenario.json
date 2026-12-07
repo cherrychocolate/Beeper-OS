@@ -1,0 +1,23 @@
+{
+  "id": "V-personal-agent-a2ui",
+  "world": {
+    "panoramas": ["street_overcast_01", "cafe_overcast_01"],
+    "ambient": "overcast"
+  },
+  "trajectory": [
+    { "t": 0, "action": "sit", "headingDeg": 0 },
+    { "t": 32, "action": "walk", "speed": 1.25, "toWaypoint": "wp_cafe_bluebottle" }
+  ],
+  "events": [
+    { "t": 2, "type": "voice", "utterance": "今天下午出门要带伞吗？", "a2ui": "weather-board" },
+    { "t": 10, "type": "voice", "utterance": "今天碳化硅光波导那条新闻靠谱吗？", "a2ui": "cited-brief" },
+    { "t": 18, "type": "voice", "utterance": "教我一分钟打奶泡拉花", "a2ui": "video-tutorial" },
+    { "t": 26, "type": "voice", "utterance": "找一家最近、安静能看书的咖啡店", "a2ui": "place-recs-map" }
+  ],
+  "assertions": [
+    { "atT": 5, "expect": { "tier": 2, "aplMin": 0.04, "aplMax": 0.30, "noTextInZone": "Z-CORE" } },
+    { "atT": 13, "expect": { "tier": 2, "aplMin": 0.04, "aplMax": 0.30, "noTextInZone": "Z-CORE" } },
+    { "atT": 21, "expect": { "tier": 2, "aplMin": 0.05, "aplMax": 0.30, "noTextInZone": "Z-CORE" } },
+    { "atT": 29, "expect": { "tier": 2, "aplMin": 0.05, "aplMax": 0.30, "noTextInZone": "Z-CORE" } }
+  ]
+}

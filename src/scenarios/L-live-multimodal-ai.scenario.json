@@ -1,0 +1,71 @@
+{
+  "id": "L-live-multimodal-ai",
+  "title": "剧本 L · 实时多模态 Live AI 视觉伴随（做饭/看展/导购/说明书/英语/博弈辅助）",
+  "version": "2.2.1",
+  "ambientDefault": "overcast",
+  "serviceModes": [
+    { "id": "adaptive", "label": "行为理解推荐（自由转头自动切换 + 驻足渐进深入）" },
+    { "id": "guide", "label": "向导领航 Guide（向导引领方向 + 游客跟随锁定）" }
+  ],
+  "progressiveDisclosure": {
+    "depth0_glance": { "dwellRangeSec": [0, 1.1], "panelMounted": false, "audio": "silent", "visual": "6DoF ring + dwellPct arc" },
+    "depth1_notice": { "dwellRangeSec": [1.1, 3.0], "panelMounted": false, "audio": "hookSpoken (Azure Neural TTS)", "visual": "1-line GlanceCapsule + primary 6DoF highlight" },
+    "depth2_deepDive": { "dwellSec": 3.0, "panelMounted": true, "audio": "deepSpoken (Azure Neural TTS)", "visual": "LiveAIPanel + 3 audio-synced 6DoF beats (0%/34%/68%)" }
+  },
+  "tracks": [
+    {
+      "id": "live-cooking",
+      "label": "智能学习做饭（视频流实时纠偏反馈）",
+      "world": "kitchen",
+      "steps": [
+        { "tSec": 0, "stage": "detect", "event": "识别台面 5 种食材 6DoF 同心锚标（whey / matcha / chia / pineapple / dates / banana），右侧 LiveAIPanel 实时生成食谱与缺料清单", "assertAplMax": 0.14, "assertZeroViolations": true },
+        { "tSec": 4, "stage": "feedback", "event": "实时视频流监测到锅温偏高 (195°C) 且搅拌过慢，琥珀语音纠偏 + 6DoF 锅具温度环提示调小火力", "assertAplMax": 0.15, "assertZeroViolations": true },
+        { "tSec": 8, "stage": "complete", "event": "视觉确认焦糖色泽与浓稠度达标，翡翠勾提示撒入奇亚籽装盘", "assertAplMax": 0.14, "assertZeroViolations": true }
+      ]
+    },
+    {
+      "id": "live-museum",
+      "label": "智能看展（展品 6DoF 锁定 + 细节解读）",
+      "world": "gallery",
+      "steps": [
+        { "tSec": 0, "yawDeg": 0, "event": "正视中央展品《光波导原型 1998》，Live CV 锁定 6DoF 细节锚点 + 策展语音导览", "assertAplMax": 0.14, "assertZeroViolations": true },
+        { "tSec": 4, "yawDeg": -16, "event": "左转注视《星夜·手稿》，自动切换漩涡笔触 6DoF 标注与创作年代解析", "assertAplMax": 0.14, "assertZeroViolations": true }
+      ]
+    },
+    {
+      "id": "live-shopping",
+      "label": "智能导购（货架多商品配料/比价对比）",
+      "world": "shelf",
+      "steps": [
+        { "tSec": 0, "event": "同时锁定货架 3 款饮品/咖啡豆，最优零糖项翡翠高亮，含糖项琥珀提醒，右侧实时列出配料与全网比价", "assertAplMax": 0.15, "assertZeroViolations": true }
+      ]
+    },
+    {
+      "id": "live-manual",
+      "label": "智能说明书（硬件/家具分步 6DoF 组装）",
+      "world": "workbench",
+      "steps": [
+        { "tSec": 0, "step": 1, "event": "Step 1/3：6DoF 发光矢量指引支架 A 插入底座 B 卡槽并旋转 90°", "assertAplMax": 0.14, "assertZeroViolations": true },
+        { "tSec": 4, "step": 2, "event": "Step 2/3：监测到左孔漏装 M3 垫片，琥珀环闪烁纠错并提示补装", "assertAplMax": 0.15, "assertZeroViolations": true },
+        { "tSec": 8, "step": 3, "event": "Step 3/3：视觉扭矩与卡扣校验通过，提示通电自检", "assertAplMax": 0.14, "assertZeroViolations": true }
+      ]
+    },
+    {
+      "id": "live-english",
+      "label": "实时英语学习（实景词汇 6DoF + 情景跟读纠音）",
+      "world": "kitchen",
+      "steps": [
+        { "tSec": 0, "event": "台面实景物体浮现双语词卡 + 音标（pineapple / chia seed / banana），右侧实时示范情景例句并标注易错重音", "assertAplMax": 0.15, "assertZeroViolations": true }
+      ]
+    },
+    {
+      "id": "live-copilot",
+      "label": "实时博弈/下棋提示器（6DoF 棋盘最优走法箭头）",
+      "world": "chess",
+      "steps": [
+        { "tSec": 0, "ply": 0, "event": "6DoF 锁定桌面棋盘，翡翠矢量箭头直接叠加最优招法 Nf3→e5 (+2.1)，琥珀环预警对手 Bb4 威胁", "assertAplMax": 0.15, "assertZeroViolations": true },
+        { "tSec": 4, "ply": 1, "event": "落子后 Live AI 实时重算下一手最优招法 Qd1→h5 (+3.4) 并更新胜率条", "assertAplMax": 0.15, "assertZeroViolations": true }
+      ]
+    }
+  ]
+}

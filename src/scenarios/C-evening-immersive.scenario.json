@@ -1,0 +1,24 @@
+{
+  "id": "C-evening-immersive",
+  "world": {
+    "panoramas": ["living_sofa_night_01"],
+    "ambient": "night"
+  },
+  "trajectory": [
+    { "t": 0, "action": "sit", "headingDeg": 0 },
+    { "t": 45, "action": "walk", "speed": 1.25, "toWaypoint": "wp_kitchen" }
+  ],
+  "events": [
+    { "t": 2, "type": "openApp", "appId": "instagram" },
+    { "t": 12, "type": "openApp", "appId": "whatsapp" },
+    { "t": 20, "type": "openApp", "appId": "news" },
+    { "t": 28, "type": "openApp", "appId": "reddit" },
+    { "t": 35, "type": "openApp", "appId": "tiktok" },
+    { "t": 40, "type": "openApp", "appId": "minigame" }
+  ],
+  "assertions": [
+    { "atT": 5, "expect": { "tier": 3, "mode": "Immersive", "aplMax": 0.55 } },
+    { "atT": 37, "expect": { "tier": 3, "mode": "Immersive", "aplMin": 0.15, "aplMax": 0.55 } },
+    { "atT": 53, "expect": { "mode": "ImmersivePiR", "aplMax": 0.08, "noTextInZone": "Z-CLEAR" } }
+  ]
+}

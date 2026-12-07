@@ -1,0 +1,31 @@
+{
+  "id": "A-street-walk",
+  "world": {
+    "panoramas": ["street_overcast_01", "street_crosswalk_02"],
+    "ambient": "overcast",
+    "pois": [
+      { "id": "poi_cafe_1", "index": 1, "name": "蓝瓶清澄烘豆室", "category": "cafe", "distanceM": 85, "walkMin": 1, "bearingDeg": 14, "note": "靠窗安静 · 62% 空位", "rating": "4.8", "world": { "headingDeg": 14, "pitchDeg": -1, "distanceM": 85 } },
+      { "id": "poi_book_2", "index": 2, "name": "茑屋选书馆", "category": "bookstore", "distanceM": 140, "walkMin": 2, "bearingDeg": 24, "note": "收藏书店 · 建筑设计专柜", "rating": "4.7", "world": { "headingDeg": 24, "pitchDeg": 0, "distanceM": 140 } },
+      { "id": "poi_wc_3", "index": 3, "name": "樱花公园北侧洗手间", "category": "restroom", "distanceM": 110, "walkMin": 2, "bearingDeg": -16, "note": "无障碍 · 顺路直通地铁口", "world": { "headingDeg": -16, "pitchDeg": -2, "distanceM": 110 } }
+    ]
+  },
+  "trajectory": [
+    { "t": 0, "action": "stand", "headingDeg": 0 },
+    { "t": 3, "action": "walk", "speed": 1.35, "toWaypoint": "wp_sakura_dori" },
+    { "t": 18, "action": "look", "yawDeg": 0, "pitchDeg": -18, "durationMs": 2600 },
+    { "t": 24, "action": "look", "yawDeg": 0, "pitchDeg": 18, "durationMs": 2000 },
+    { "t": 28, "action": "look", "yawDeg": 0, "pitchDeg": 0, "durationMs": 1200 },
+    { "t": 40, "action": "stop", "reason": "crosswalk" }
+  ],
+  "events": [
+    { "t": 12, "type": "notification", "priority": "P2", "app": "whatsapp", "from": "妈妈", "summary": "今晚回家吃饭吗？" },
+    { "t": 16, "type": "proactive", "priority": "P3", "summary": "收藏的书店 · 右侧 40m", "anchor": { "dof": 6, "world": { "headingDeg": 24, "pitchDeg": -1, "distanceM": 40 } } },
+    { "t": 30, "type": "voice", "utterance": "找一家最近安静能看书的咖啡店", "a2ui": "place-recs-map", "target": "poi_cafe_1" }
+  ],
+  "assertions": [
+    { "atT": 10, "expect": { "tier": 1, "mode": "Locomotion", "pitchZone": "horizon", "aplMin": 0.008, "aplMax": 0.08, "visibleLines": 1, "noTextInZone": "Z-CLEAR" } },
+    { "atT": 19, "expect": { "tier": 1, "pitchZone": "ground", "aplMax": 0.24 } },
+    { "atT": 25, "expect": { "tier": 1, "pitchZone": "sky", "aplMax": 0.12 } },
+    { "atT": 32, "expect": { "tier": 1, "pitchZone": "horizon", "aplMax": 0.14 } }
+  ]
+}
