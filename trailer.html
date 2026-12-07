@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen OS · One Day 交互式标杆样片 (30s Interactive Trailer)</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(120% 90% at 50% 0%, #131926 0%, #090C12 58%, #05070B 100%);
+      color: #EEF4FA;
+      font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .glass-bar {
+      background: rgba(18, 24, 36, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .cinema-frame {
+      position: relative;
+      border-radius: 26px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .cinema-frame:active { cursor: grabbing; }
+    .tab-pill {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .tab-pill-active {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0B1220;
+      box-shadow: 0 6px 20px rgba(255, 255, 255, 0.18);
+    }
+    .scrubber-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .scrubber-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38BDF8 0%, #4ADE80 100%);
+      width: 0%;
+      transition: width 60ms linear;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between px-3 sm:px-6 py-4 gap-3">
+  <!-- TOP CINEMA BAR: 3 Independent Parallel Trailers + Optical View + Return to Lab -->
+  <header class="w-full max-w-[1160px] glass-bar rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-emerald-400 flex items-center justify-center text-slate-950 font-bold text-sm shadow-lg shadow-sky-500/20">L</div>
+      <div>
+        <div class="text-xs sm:text-sm font-semibold tracking-tight text-white leading-tight">Lumen OS · One Day 30s 交互式标杆样片</div>
+        <div class="text-[11px] text-slate-400 leading-tight">同一段周六清晨，三个独立平行 Trailer 对比空间锚定与熄屏逻辑</div>
+      </div>
+    </div>
+
+    <!-- 3 Independent Parallel Trailers Switcher -->
+    <div class="flex items-center gap-1 p-1 rounded-xl bg-white/5 border border-white/10 text-xs" id="trailer-tabs">
+      <button type="button" data-trailer="0dof" class="tab-pill px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white">🎯 Trailer A · 0DoF 随眼</button>
+      <button type="button" data-trailer="gimbal" class="tab-pill tab-pill-active px-3 py-1.5 rounded-lg font-semibold">🧭 Trailer B · 3DoF 云台</button>
+      <button type="button" data-trailer="pocket" class="tab-pill px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white">📂 Trailer C · 3DoF 口袋</button>
+    </div>
+
+    <!-- View Mode + Lab Link -->
+    <div class="flex items-center gap-2 text-xs">
+      <div class="flex items-center gap-0.5 p-0.5 rounded-lg bg-white/5 border border-white/10">
+        <button type="button" data-view="eye" class="view-btn px-2 py-1 rounded-md bg-white/90 text-slate-950 font-semibold cursor-pointer">30° 眼镜</button>
+        <button type="button" data-view="observer" class="view-btn px-2 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">60° 旁观</button>
+        <button type="button" data-view="void" class="view-btn px-2 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">#000 光学</button>
+      </div>
+      <a href="./index.html" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-medium no-underline transition">🔬 探索实验室</a>
+    </div>
+  </header>
+
+  <!-- MAIN CINEMA OPTICAL STAGE (Full Focus Hero) -->
+  <main class="w-full max-w-[1160px] flex-1 flex flex-col items-center justify-center gap-3">
+    <div class="w-full max-w-[960px]">
+      <!-- Live Telemetry Micro-Strip (Strictly OUTSIDE the 800x600 optical canvas!) -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 mb-2 text-[11px] font-mono text-slate-400">
+        <div class="flex items-center gap-2">
+          <span id="pill-screen-state" class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-slate-200 font-sans font-medium">● 熄屏纯现实</span>
+          <span id="pill-dof-tag" class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 font-sans">🧭 3DoF 云台软跟随</span>
+          <span id="pill-takeover" class="hidden px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-sans">🎮 手动接管中（拖画面转头 / 方向键选焦点）</span>
+        </div>
+        <div class="flex items-center gap-3 tabular">
+          <span id="tel-pose">Yaw 0.0° · Pitch 0.0°</span>
+          <span id="tel-lag" class="text-sky-300">Δ云台 0.0°</span>
+          <span id="tel-apl" class="text-emerald-300">APL 0.00%</span>
+          <span class="text-emerald-400">Z-CLEAR PASS</span>
+        </div>
+      </div>
+
+      <!-- 800x600 Optical Waveguide Stage -->
+      <div class="cinema-frame w-full aspect-[4/3]" id="stage-wrap">
+        <canvas id="cinema-canvas" width="800" height="600" class="w-full h-full block"></canvas>
+
+        <!-- Minimal Cinema Action Cue & Subtitle Overlay (Outside waveguide optics, bottom cinema letterbox style) -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 p-4 flex flex-col items-center gap-2 bg-gradient-to-t from-black/70 via-black/25 to-transparent">
+          <div id="action-cue-pill" class="px-3 py-1 rounded-full bg-black/65 border border-white/20 text-[12px] font-medium text-sky-200 backdrop-blur-md shadow-lg transition-all duration-200">
+            ● 08:45 周六清晨 · 默认熄屏纯现实（0.00% APL）
+          </div>
+          <div id="cinema-subtitle" class="text-[13px] sm:text-[14px] text-white/95 font-medium text-center max-w-[680px] drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]">
+            平时默认 0% 熄屏，世界完全通透；需要时轻抬头 +15° 即可不进主页速览今天安排。
+          </div>
+        </div>
+
+        <!-- Contextual Interactive Branch Pill (Appears only during Beat 3 notification arrival so viewer can try Ignore vs Open!) -->
+        <div id="branch-controls" class="hidden absolute top-3.5 left-3.5 flex items-center gap-1.5">
+          <button type="button" id="btn-branch-open" class="px-2.5 py-1 rounded-full bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 text-xs font-semibold shadow-lg cursor-pointer transition">👆 展开右侧速回</button>
+          <button type="button" id="btn-branch-ignore" class="px-2.5 py-1 rounded-full bg-black/70 hover:bg-black/85 border border-white/25 text-slate-100 text-xs font-medium backdrop-blur-md cursor-pointer transition">✕ 直接忽略熄屏</button>
+        </div>
+
+        <!-- First-Load Sound Unlock Hint (auto-hides on click) -->
+        <button type="button" id="btn-start-film" class="hidden absolute inset-0 bg-black/45 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 cursor-pointer transition">
+          <div class="w-16 h-16 rounded-full bg-white/95 text-slate-950 flex items-center justify-center text-2xl shadow-2xl pl-1">▶</div>
+          <div class="text-sm font-semibold text-white">点击开启有声影院播放（含自然神经人声与环境音）</div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- BOTTOM CINEMA TRANSPORT & INTERACTION BAR -->
+  <footer class="w-full max-w-[960px] glass-bar rounded-2xl px-4 py-3 space-y-2.5">
+    <!-- Scrubber -->
+    <div class="flex items-center gap-3">
+      <span id="time-cur" class="font-mono text-xs text-slate-300 tabular w-10">00:00</span>
+      <div class="scrubber-track flex-1" id="scrubber-track">
+        <div class="scrubber-fill" id="scrubber-fill"></div>
+      </div>
+      <span class="font-mono text-xs text-slate-400 tabular w-10 text-right">00:30</span>
+    </div>
+
+    <!-- Controls Row -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-play" class="px-3.5 py-1.5 rounded-xl bg-white text-slate-950 font-semibold hover:bg-slate-100 cursor-pointer transition">⏸ 暂停</button>
+        <button type="button" id="btn-replay" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer transition">↻ 重播</button>
+        <button type="button" id="btn-sound" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer transition">🔊 有声</button>
+        <button type="button" id="btn-takeover" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/35 text-sky-200 font-medium cursor-pointer transition">🎮 我来接管互动</button>
+      </div>
+
+      <!-- 3 Clean Chronological Chapter Jump Pills -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-jump="0" class="chap-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer transition">01 晨起熄屏→抬头+15°</button>
+        <button type="button" data-jump="5.8" class="chap-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer transition">02 出门前主页→熄屏</button>
+        <button type="button" data-jump="15.2" class="chap-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer transition">03 步行通知→右侧速回→熄屏</button>
+      </div>
+    </div>
+
+    <!-- Takeover Interactive Controls (Visible when user clicks "我来接管互动" or drags the screen!) -->
+    <div id="takeover-bar" class="hidden pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="text-slate-300">拖动画面模拟转头/抬低头，亲自验证 <strong id="takeover-mode-name" class="text-sky-300">3DoF 云台</strong> 物理感：</div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="tk-sky" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 cursor-pointer">↑ 抬头 +15°</button>
+        <button type="button" id="tk-left" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 cursor-pointer">← 左看 −14°</button>
+        <button type="button" id="tk-center" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 cursor-pointer">● 回正 0°</button>
+        <button type="button" id="tk-right" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 cursor-pointer">→ 右看 +18°</button>
+        <button type="button" id="tk-toggle-sleep" class="px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400/40 text-amber-200 cursor-pointer">⚡ 切换亮屏/熄屏</button>
+        <button type="button" id="tk-resume" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 font-semibold cursor-pointer">▶ 交回导演续播</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Optional inline pack for offline mode; falls back to ./assets/trailer_tts.json on HTTP -->
+  <script id="trailer-tts-inline" type="application/json">{}</script>
+
+  <script type="module">
+    const W = 800, H = 600, PPD = 33.333, DURATION = 30.0;
+    const FONT = '"Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    const VOICE_CLIP = '已回复 Lin，顺便把燕麦奶记入今天下午的超市清单。';
+
+    const mainCanvas = document.getElementById('cinema-canvas');
+    const mainCtx = mainCanvas.getContext('2d', { willReadFrequently: true });
+    const hudCanvas = document.createElement('canvas'); hudCanvas.width = W; hudCanvas.height = H;
+    const hCtx = hudCanvas.getContext('2d', { willReadFrequently: true });
+    const bgCanvas = document.createElement('canvas'); bgCanvas.width = W; bgCanvas.height = H;
+    const bCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
+
+    // ─── Load Photorealistic First-Person POV Backdrops ───
+    const IMAGES = { window: new Image(), street: new Image() };
+    IMAGES.window.src = window.__POV_WINDOW_URI__ || './assets/pov_window.jpg';
+    IMAGES.street.src = window.__POV_STREET_URI__ || './assets/pov_street.jpg';
+
+    // ─── Load Lightweight 80KB Azure Neural TTS Clip (Zero Robotic System Speech!) ───
+    let TTS_PACK = (() => {
+      try {
+        const t = document.getElementById('trailer-tts-inline')?.textContent?.trim();
+        return t && t.length > 4 ? JSON.parse(t) : {};
+      } catch { return {}; }
+    })();
+    const TTS_READY = Object.keys(TTS_PACK).length
+      ? Promise.resolve(TTS_PACK)
+      : fetch('./assets/trailer_tts.json').then((r) => (r.ok ? r.json() : {})).then((d) => { TTS_PACK = d || {}; return TTS_PACK; }).catch(() => ({}));
+
+    // ─── Warm Optical Earcons + Subtle Procedural Ambience + 100% Neural Voice ───
+    const AudioSys = {
+      enabled: true,
+      ac: null,
+      voiceAudio: null,
+      ensureAC() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)();
+          if (this.ac.state === 'suspended') this.ac.resume();
+          return this.ac;
+        } catch { return null; }
+      },
+      tone(freqs, dur = 0.11, vol = 0.032) {
+        const ac = this.ensureAC(); if (!ac) return;
+        const t0 = ac.currentTime;
+        freqs.forEach((f, idx) => {
+          const st = t0 + idx * 0.065;
+          const osc = ac.createOscillator(), g = ac.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(vol, st + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(st); osc.stop(st + dur + 0.02);
+        });
+      },
+      earcon(kind) {
+        const m = {
+          tick: [680],
+          wake: [523.25, 659.25],
+          sleep: [523.25, 392],
+          arrive: [587.33, 783.99, 1046.5],
+          open: [523.25, 783.99],
+          send: [587.33, 880],
+          step: [155]
+        };
+        if (m[kind]) this.tone(m[kind], kind === 'tick' || kind === 'step' ? 0.055 : 0.12, kind === 'step' ? 0.012 : 0.030);
+      },
+      async speakNeural(text) {
+        if (!this.enabled) return;
+        this.stopVoice();
+        await TTS_READY;
+        const b64 = TTS_PACK?.xiaoxiao?.[text];
+        if (!b64) { this.earcon('send'); return; }
+        try {
+          const a = new Audio(`data:audio/mpeg;base64,${b64}`);
+          a.volume = 0.95;
+          this.voiceAudio = a;
+          a.play().catch(() => {});
+        } catch {}
+      },
+      stopVoice() {
+        if (this.voiceAudio) { try { this.voiceAudio.pause(); this.voiceAudio.currentTime = 0; } catch {} this.voiceAudio = null; }
+      }
+    };
+
+    // ─── LEGO OS Style 01 Optical Drawing Primitives (800x600 Pure-Black Additive Canvas) ───
+    function roundRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    const Style01 = {
+      glassCard(c, x, y, w, h, { r = 28, focused = false, tint = null, alpha = 1 } = {}) {
+        c.save();
+        c.globalAlpha *= alpha;
+        roundRectPath(c, x, y, w, h, r);
+        const g = c.createLinearGradient(x, y, x, y + h);
+        if (tint === 'emerald') {
+          g.addColorStop(0, 'rgba(34, 197, 94, 0.30)');
+          g.addColorStop(1, 'rgba(16, 185, 129, 0.16)');
+        } else if (tint === 'sky') {
+          g.addColorStop(0, 'rgba(56, 132, 224, 0.44)');
+          g.addColorStop(0.55, 'rgba(72, 118, 178, 0.32)');
+          g.addColorStop(1, 'rgba(32, 54, 92, 0.38)');
+        } else {
+          g.addColorStop(0, 'rgba(232, 240, 250, 0.22)');
+          g.addColorStop(1, 'rgba(186, 206, 232, 0.12)');
+        }
+        c.fillStyle = g;
+        c.fill();
+        // Top specular rim + concentric border
+        c.strokeStyle = focused ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 248, 255, 0.42)';
+        c.lineWidth = focused ? 2.5 : 1.1;
+        c.stroke();
+        c.restore();
+      },
+      glassPill(c, x, y, w, h, { active = false, focused = false, emerald = false, amber = false, label = '', alpha = 1 } = {}) {
+        c.save();
+        c.globalAlpha *= alpha;
+        roundRectPath(c, x, y, w, h, h / 2);
+        c.fillStyle = emerald
+          ? 'rgba(34, 197, 94, 0.36)'
+          : amber
+            ? 'rgba(245, 188, 66, 0.34)'
+            : active
+              ? 'rgba(240, 248, 255, 0.28)'
+              : 'rgba(220, 234, 248, 0.13)';
+        c.fill();
+        c.strokeStyle = focused
+          ? 'rgba(255, 255, 255, 0.98)'
+          : emerald
+            ? 'rgba(110, 231, 183, 0.82)'
+            : amber
+              ? 'rgba(252, 211, 77, 0.85)'
+              : 'rgba(240, 248, 255, 0.36)';
+        c.lineWidth = focused ? 2.4 : 1.1;
+        c.stroke();
+        if (label) {
+          c.font = `500 14px ${FONT}`;
+          c.fillStyle = focused || emerald || amber ? 'rgba(255,255,255,0.98)' : 'rgba(238,246,252,0.88)';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(label, x + w / 2, y + h / 2 + 0.5, w - 20);
+        }
+        c.restore();
+      },
+      appBadge(c, cx, cy, r, kind = 'whatsapp') {
+        c.save();
+        c.beginPath();
+        c.arc(cx, cy, r, 0, Math.PI * 2);
+        const col = kind === 'whatsapp' ? '#22C55E' : kind === 'calendar' ? '#38BDF8' : kind === 'weather' ? '#F59E0B' : '#A78BFA';
+        c.fillStyle = col;
+        c.globalAlpha *= 0.88;
+        c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.82)';
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.fillStyle = '#FFFFFF';
+        c.font = `700 ${Math.round(r * 0.95)}px ${FONT}`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const sym = kind === 'whatsapp' ? 'W' : kind === 'calendar' ? '16' : kind === 'weather' ? '☀' : '✦';
+        c.fillText(sym, cx, cy + 0.5);
+        c.restore();
+      },
+      text(c, str, x, y, { size = 15, weight = 500, align = 'left', color = 'rgba(244,250,255,0.96)', maxW = 500 } = {}) {
+        c.save();
+        c.font = `${weight} ${size}px ${FONT}`;
+        c.fillStyle = color;
+        c.textAlign = align;
+        c.textBaseline = 'middle';
+        c.fillText(str, x, y, maxW);
+        c.restore();
+      }
+    };
+
+    // ─── Director & Simulation State ───
+    const TRAILER_META = {
+      '0dof':   { label: '🎯 0DoF 随眼',   desc: '界面锁在视野固定位置 · 随时扫视即读 · 双击主动熄屏' },
+      'gimbal': { label: '🧭 3DoF 云台',   desc: '光学云台柔和滞后跟随 · 转头不粘脸 · 无操作自动熄屏' },
+      'pocket': { label: '📂 3DoF 口袋 +18°', desc: '正前方 0% 纯现实 · 右转 +18° 唤出 · 回正瞬间熄屏' }
+    };
+
+    const state = {
+      trailerMode: 'gimbal', // '0dof' | 'gimbal' | 'pocket'
+      viewMode: 'eye',       // 'eye' | 'observer' | 'void'
+      playing: true,
+      takeover: false,
+      t: 0,
+      lastTs: performance.now(),
+      // Physical head & optical gimbal spring
+      yaw: 0,
+      pitch: 0,
+      gimbalYaw: 0,
+      gimbalPitch: 0,
+      gimbalVY: 0,
+      gimbalVP: 0,
+      // Manual takeover target & states
+      userYaw: 0,
+      userPitch: 0,
+      userSleep: false,
+      // Story triggers (reset on seek/switch)
+      fired: new Set(),
+      remindedUmbrella: false,
+      notifBranch: 'auto', // 'auto' | 'open' | 'ignored'
+      replyFocus: 0,
+      replySent: false,
+      stepCount: 0,
+      // Pointer drag
+      dragging: false,
+      dragX: 0,
+      dragY: 0
+    };
+
+    function resetEventsForSeek(newT) {
+      state.t = Math.max(0, Math.min(DURATION, newT));
+      state.fired.clear();
+      state.remindedUmbrella = state.t >= 11.4;
+      state.notifBranch = 'auto';
+      state.replyFocus = 0;
+      state.replySent = state.t >= 25.0;
+      state.stepCount = 0;
+      AudioSys.stopVoice();
+    }
+
+    // Smoothstep & cosine interpolation helpers
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+    function evalKeyframes(keys, t) {
+      if (t <= keys[0][0]) return keys[0][1];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
+        if (t <= t1) return v0 + (v1 - v0) * smooth(t0, t1, t);
+      }
+      return keys[keys.length - 1][1];
+    }
+
+    function triggerOnce(id, fn) {
+      if (!state.fired.has(id)) {
+        state.fired.add(id);
+        fn();
+      }
+    }
+
+    // ─── Living Camera Rig (ZERO Static Frames!) ───
+    function computeDirectorCamera(t, mode) {
+      const breathPitch = Math.sin(t * 1.45) * 0.28;
+      const breathYaw = Math.sin(t * 0.82) * 0.45;
+
+      // Beat 1 (0 -> 5.8s): Morning window pure reality -> direct +15° tilt -> return 0°
+      if (t < 5.8) {
+        const yaw = evalKeyframes([[0, -3.5], [1.6, 0], [3.2, -3.8], [4.6, 3.2], [5.8, 0]], t) + breathYaw;
+        const pitch = evalKeyframes([[0, 0], [1.5, 0], [2.4, 15.2], [4.6, 15.2], [5.6, 0]], t) + breathPitch;
+        return { yaw, pitch };
+      }
+
+      // Beat 2 (5.8 -> 15.2s): Pre-departure Home Face with REAL head turning!
+      if (t < 15.2) {
+        if (mode === 'pocket') {
+          // Pocket mode: look straight (0% empty reality!) -> turn right +18° to reveal pocket -> turn back 0° to hide!
+          const yaw = evalKeyframes([[5.8, 0], [7.2, 0], [8.5, 18.0], [12.4, 18.0], [13.7, 0], [15.2, 0]], t) + breathYaw * 0.6;
+          const pitch = evalKeyframes([[5.8, 0], [15.2, 0]], t) + breathPitch;
+          return { yaw, pitch };
+        }
+        // 0DoF & 3DoF Gimbal: EXACT SAME natural head-turn looking out left window (-14°) & right table (+12°) for true A/B comparison!
+        const yaw = evalKeyframes([
+          [5.8, 0], [6.8, 0], [8.3, -14.0], [9.8, 12.0], [11.2, 0], [13.0, -3.0], [15.2, 0]
+        ], t) + breathYaw * 0.5;
+        const pitch = evalKeyframes([[5.8, 0], [8.3, 1.5], [9.8, -1.8], [11.2, 0], [15.2, 0]], t) + breathPitch;
+        return { yaw, pitch };
+      }
+
+      // Beat 3 (15.2 -> 30.0s): Continuous walking outdoors on Tokyo sidewalk!
+      const walkT = t - 15.2;
+      const vorBob = Math.sin(walkT * Math.PI * 2 * 1.75) * 0.08; // VOR-stabilized subtle gait cadence
+      const yaw = evalKeyframes([[15.2, 0], [17.0, -2.5], [18.5, 2.2], [22.0, 1.5], [26.0, -1.2], [30.0, 0]], t) + breathYaw * 0.5;
+      const pitch = vorBob + breathPitch * 0.4;
+      return { yaw, pitch };
+    }
+
+    // ─── Render Photorealistic POV World with Continuous Forward Walking Flow & Cross-Dissolve ───
+    function drawPhotoLayer(ctx, img, yaw, pitch, zoom, alpha = 1, observer = false) {
+      if (!img.complete || !img.naturalWidth || alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const fovScale = observer ? 0.55 : 1.0;
+      const overscan = observer ? 1.18 : 1.36;
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * overscan * zoom;
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      const pxPerDeg = 13.5 * fovScale;
+      const maxShiftX = (dw - W) / 2 - 4;
+      const maxShiftY = (dh - H) / 2 - 4;
+      const sx = clamp(-yaw * pxPerDeg, -maxShiftX, maxShiftX);
+      const sy = clamp(pitch * pxPerDeg, -maxShiftY, maxShiftY);
+      ctx.drawImage(img, (W - dw) / 2 + sx, (H - dh) / 2 + sy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawRealWorld(t, yaw, pitch, observer) {
+      bCtx.fillStyle = '#0D1118';
+      bCtx.fillRect(0, 0, W, H);
+
+      // Smooth 0.9s cinematic cross-dissolve from indoor window (0..15.2s) to walking street (15.2..30.0s)
+      const mix = smooth(14.7, 15.6, t);
+      if (mix < 0.99) {
+        const zWin = 1.0 + Math.sin(t * 0.25) * 0.015;
+        drawPhotoLayer(bCtx, IMAGES.window, yaw, pitch, zWin, 1 - mix, observer);
+      }
+      if (mix > 0.01) {
+        // Continuous infinite forward walking optical flow (dual-phase gentle zoom crossfade so street never stalls!)
+        const walkT = Math.max(0, t - 14.7);
+        const cycle = 5.5;
+        const p1 = (walkT % cycle) / cycle;
+        const p2 = ((walkT + cycle * 0.5) % cycle) / cycle;
+        const w1 = Math.sin(p1 * Math.PI);
+        const w2 = Math.sin(p2 * Math.PI);
+        const norm = Math.max(0.001, w1 + w2);
+        drawPhotoLayer(bCtx, IMAGES.street, yaw, pitch, 1.0 + p1 * 0.16, (w1 / norm) * mix, observer);
+        drawPhotoLayer(bCtx, IMAGES.street, yaw, pitch, 1.0 + p2 * 0.16, (w2 / norm) * mix, observer);
+      }
+
+      // Apply physically accurate waveguide glass transmittance (T_wg = 0.84)
+      bCtx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+      bCtx.fillRect(0, 0, W, H);
+    }
+
+    // ─── HUD Components (Style 01 High-Fidelity on Pure-Black Additive Optical Buffer) ───
+    function drawSkyCanopy(c, alpha, yaw) {
+      if (alpha <= 0.02) return;
+      c.save();
+      c.globalAlpha = alpha;
+      // Sleek upper-sky luminous compass + morning glance (strictly upper sky, lower 60% pure reality!)
+      const yTop = 48;
+      c.strokeStyle = 'rgba(230, 244, 255, 0.28)';
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(96, yTop + 36); c.lineTo(704, yTop + 36); c.stroke();
+      [[-30, 'NW'], [-15, '·'], [0, 'N'], [15, '·'], [30, 'NE']].forEach(([deg, lbl]) => {
+        const mx = 400 + (deg - yaw) * 9.5;
+        if (mx < 106 || mx > 694) return;
+        c.strokeStyle = deg === 0 ? 'rgba(255,255,255,0.92)' : 'rgba(220,236,248,0.45)';
+        c.beginPath(); c.moveTo(mx, yTop + 28); c.lineTo(mx, yTop + 40); c.stroke();
+        Style01.text(c, lbl, mx, yTop + 14, { size: 13, align: 'center', color: deg === 0 ? '#FFFFFF' : 'rgba(220,236,248,0.65)' });
+      });
+      // Center pointer triangle
+      c.fillStyle = '#4ADE80';
+      c.beginPath(); c.moveTo(400, yTop + 42); c.lineTo(395, yTop + 50); c.lineTo(405, yTop + 50); c.closePath(); c.fill();
+
+      // Style 01 Translucent Upper Sky Card
+      Style01.glassCard(c, 132, 114, 536, 114, { r: 28, tint: 'sky' });
+      Style01.text(c, '08:45', 162, 156, { size: 42, weight: 300, color: '#FFFFFF' });
+      Style01.text(c, '5/16 周六 · 清晨窗边', 162, 198, { size: 13, color: 'rgba(226,240,252,0.82)' });
+      c.strokeStyle = 'rgba(255,255,255,0.18)';
+      c.beginPath(); c.moveTo(318, 134); c.lineTo(318, 208); c.stroke();
+      Style01.text(c, '阴 18°', 340, 152, { size: 22, weight: 500, color: '#FFFFFF' });
+      Style01.glassPill(c, 424, 138, 122, 28, { amber: true, label: '16:15 阵雨 74%' });
+      Style01.text(c, '下一程 · 13:30 现代艺术展 (东门免排队)', 340, 194, { size: 14, color: 'rgba(232,244,255,0.92)' });
+      c.restore();
+    }
+
+    function drawStyle01HomeBento(c, alpha, dx, dy, { focusIdx = 0, reminded = false, modeBadge = '' }) {
+      if (alpha <= 0.02) return;
+      c.save();
+      c.globalAlpha = alpha;
+      c.translate(dx, dy);
+
+      // Compact Style 01 Bento Cluster (High-Fidelity Spatial Glass)
+      const x0 = 152, y0 = 132, gap = 12;
+      // Left Climate Sky Card (Diana Larussa style)
+      Style01.glassCard(c, x0, y0, 224, 212, { r: 30, tint: 'sky', focused: focusIdx === 0 });
+      Style01.text(c, '表参道 · 周六', x0 + 20, y0 + 28, { size: 13, color: 'rgba(238,246,255,0.86)' });
+      Style01.text(c, '08:45', x0 + 204, y0 + 28, { size: 13, align: 'right', color: 'rgba(220,236,250,0.75)' });
+      Style01.text(c, '18°', x0 + 20, y0 + 84, { size: 54, weight: 300, color: '#FFFFFF' });
+      Style01.text(c, '阴转阵雨 · 建议带折伞', x0 + 20, y0 + 130, { size: 13, color: 'rgba(236,245,255,0.88)' });
+      Style01.glassPill(c, x0 + 18, y0 + 156, 188, 36, {
+        active: true,
+        emerald: reminded,
+        amber: !reminded,
+        focused: focusIdx === 1,
+        label: reminded ? '✓ 已设 16:00 带伞提醒' : '设 16:00 带伞提醒'
+      });
+
+      // Right Schedule & Mode Bento Stack
+      const rx = x0 + 224 + gap;
+      Style01.glassCard(c, rx, y0, 260, 126, { r: 28, focused: focusIdx === 2 });
+      Style01.appBadge(c, rx + 30, y0 + 32, 13, 'calendar');
+      Style01.text(c, '今日周六主行程', rx + 52, y0 + 32, { size: 13, color: 'rgba(226,238,250,0.78)' });
+      Style01.text(c, '13:30 现代艺术展', rx + 20, y0 + 72, { size: 19, weight: 600, color: '#FFFFFF' });
+      Style01.text(c, '先去蓝瓶喝手冲 · 步行 6 分钟', rx + 20, y0 + 102, { size: 13, color: 'rgba(226,238,250,0.82)' });
+
+      Style01.glassCard(c, rx, y0 + 126 + gap, 260, 74, { r: 24 });
+      Style01.appBadge(c, rx + 28, y0 + 126 + gap + 37, 13, 'ai');
+      Style01.text(c, modeBadge, rx + 50, y0 + 126 + gap + 26, { size: 13, weight: 600, color: '#7DD3FC' });
+      Style01.text(c, '🔋 96% · 0 条未读', rx + 50, y0 + 126 + gap + 48, { size: 12, color: 'rgba(226,238,250,0.78)' });
+
+      c.restore();
+    }
+
+    function drawPocketEdgeArc(c, alpha) {
+      if (alpha <= 0.02) return;
+      c.save();
+      c.globalAlpha = alpha;
+      const pulse = 0.72 + 0.28 * Math.sin(performance.now() * 0.004);
+      c.strokeStyle = `rgba(125, 211, 252, ${0.85 * pulse})`;
+      c.lineWidth = 2.2;
+      c.beginPath();
+      c.arc(782, 300, 18, Math.PI * 0.65, Math.PI * 1.35);
+      c.stroke();
+      c.fillStyle = '#7DD3FC';
+      c.beginPath(); c.arc(774, 300, 3.5, 0, Math.PI * 2); c.fill();
+      Style01.text(c, '右侧口袋 +18° →', 758, 300, { size: 12, align: 'right', color: 'rgba(186, 230, 253, 0.88)' });
+      c.restore();
+    }
+
+    function drawNotifOrbAndTeaser(c, { alpha = 1, arriveP = 1, expanded = false }) {
+      if (alpha <= 0.02) return;
+      c.save();
+      c.globalAlpha = alpha;
+      const ease = 1 - Math.pow(1 - clamp(arriveP, 0, 1), 3);
+      const cx = 724, cy = 74 - (1 - ease) * 14, r = 24 * (0.76 + 0.24 * ease);
+
+      // Arrival sonar bloom ring
+      if (arriveP < 0.98) {
+        c.strokeStyle = `rgba(74, 222, 128, ${(1 - arriveP) * 0.9})`;
+        c.lineWidth = 1.6;
+        c.beginPath(); c.arc(cx, cy, r + 6 + arriveP * 28, 0, Math.PI * 2); c.stroke();
+      }
+      // Circular Glass Orb
+      c.fillStyle = 'rgba(34, 197, 94, 0.24)';
+      c.strokeStyle = expanded ? '#FFFFFF' : 'rgba(134, 239, 172, 0.92)';
+      c.lineWidth = expanded ? 2.2 : 1.6;
+      c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill(); c.stroke();
+      Style01.appBadge(c, cx, cy, 13, 'whatsapp');
+      Style01.text(c, 'Lin · 消息', cx, cy + 38, { size: 12, align: 'center', color: 'rgba(220,252,231,0.92)' });
+
+      // Clear Category + Sender + Content Arrival Teaser Pill (Strictly in top sky, outside Z-CLEAR!)
+      if (!expanded && ease > 0.15) {
+        const tw = 314, th = 56;
+        const tx = (cx - r - 14 - tw) + (1 - ease) * 28;
+        const ty = 46;
+        Style01.glassCard(c, tx, ty, tw, th, { r: 20, tint: 'emerald', focused: true, alpha: ease });
+        Style01.appBadge(c, tx + 26, ty + 28, 12, 'whatsapp');
+        Style01.text(c, 'WhatsApp · Lin · 刚刚', tx + 46, ty + 18, { size: 12, weight: 600, color: '#BBF7D0' });
+        Style01.text(c, '美术馆东门人少，回程带燕麦奶？', tx + 46, ty + 39, { size: 13, color: '#FFFFFF', maxW: tw - 56 });
+      }
+      c.restore();
+    }
+
+    function drawRightWalkingReply(c, { alpha = 1, slideP = 1, focusIdx = 0, sent = false }) {
+      if (alpha <= 0.02) return;
+      c.save();
+      c.globalAlpha = alpha;
+      const ease = 1 - Math.pow(1 - clamp(slideP, 0, 1), 3);
+      // Right-docked Z-PANEL-R (x: 492..778) -> Center-left sidewalk & pedestrians (Z-CLEAR) 100% OPEN!
+      const w = 286, h = 342;
+      const x0 = 492 + (1 - ease) * 28, y0 = 132 - (1 - ease) * 16;
+
+      Style01.glassCard(c, x0, y0, w, h, { r: 28, focused: !sent });
+      Style01.appBadge(c, x0 + 30, y0 + 30, 14, 'whatsapp');
+      Style01.text(c, 'Lin · 内联速回', x0 + 52, y0 + 28, { size: 15, weight: 600, color: '#FFFFFF' });
+      Style01.text(c, '中路通透', x0 + w - 18, y0 + 28, { size: 11, align: 'right', color: '#86EFAC' });
+      c.strokeStyle = 'rgba(255,255,255,0.16)';
+      c.beginPath(); c.moveTo(x0 + 16, y0 + 54); c.lineTo(x0 + w - 16, y0 + 54); c.stroke();
+
+      // Incoming message bubble
+      Style01.glassCard(c, x0 + 16, y0 + 66, w - 32, 56, { r: 16 });
+      Style01.text(c, '美术馆东门不用排队～', x0 + 28, y0 + 85, { size: 13, color: '#FFFFFF', maxW: w - 56 });
+      Style01.text(c, '回程顺路帮带盒燕麦奶吗？', x0 + 28, y0 + 105, { size: 13, color: 'rgba(226,240,252,0.88)', maxW: w - 56 });
+
+      // 3 Stacked watchOS Inline Quick-Reply Pills (Live focus halo steps visibly!)
+      const replies = ['没问题，回程顺路买', '好，顺便买盒鸡蛋', '🎤 语音一句速回'];
+      replies.forEach((lbl, i) => {
+        const on = !sent && i === focusIdx;
+        const confirmed = sent && i === focusIdx;
+        Style01.glassPill(c, x0 + 16, y0 + 138 + i * 54, w - 32, 44, {
+          active: on || confirmed,
+          focused: on,
+          emerald: on || confirmed,
+          label: confirmed ? `✓ 已发：${lbl}` : lbl
+        });
+      });
+
+      if (sent) {
+        Style01.text(c, '✓ 已发送 · 即将自动熄屏归零', x0 + w / 2, y0 + h - 22, { size: 12, align: 'center', color: '#86EFAC' });
+      } else {
+        Style01.text(c, '系统内联回复 · 无需打开 App', x0 + w / 2, y0 + h - 22, { size: 11, align: 'center', color: 'rgba(216,232,248,0.68)' });
+      }
+      c.restore();
+    }
+
+    // ─── Measure Real Optical APL % ───
+    function measureAPL() {
+      const d = hCtx.getImageData(0, 0, W, H).data;
+      let sum = 0;
+      const step = 16; // 4px stride for 60fps speed
+      for (let i = 0; i < d.length; i += step) {
+        const a = d[i + 3] / 255;
+        if (a > 0) sum += ((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255) * a;
+      }
+      return (sum / (d.length / step)) * 100;
+    }
+
+    // ─── Main Waveguide Compositor (Real Additive Phosphor Blending over Photorealistic POV) ───
+    function compositeFrame() {
+      const obs = state.viewMode === 'observer';
+      const voidMode = state.viewMode === 'void';
+      mainCtx.fillStyle = '#000000';
+      mainCtx.fillRect(0, 0, W, H);
+
+      if (!voidMode) {
+        mainCtx.drawImage(bgCanvas, 0, 0);
+      }
+
+      // Additive waveguide optics: black pixels = 100% transparent, luminous pixels add cleanly!
+      mainCtx.save();
+      mainCtx.globalCompositeOperation = voidMode ? 'source-over' : 'screen';
+      if (obs) {
+        mainCtx.drawImage(hudCanvas, 200, 150, 400, 300);
+        mainCtx.globalCompositeOperation = 'source-over';
+        mainCtx.strokeStyle = 'rgba(238, 246, 255, 0.45)';
+        mainCtx.setLineDash([5, 4]);
+        mainCtx.strokeRect(200, 150, 400, 300);
+        mainCtx.setLineDash([]);
+        Style01.text(mainCtx, '30° 光波导入眼等效窗 (60° 旁观实景)', 204, 138, { size: 12, color: 'rgba(238,246,255,0.85)' });
+      } else {
+        mainCtx.drawImage(hudCanvas, 0, 0);
+      }
+      mainCtx.restore();
+    }
+
+    // ─── Update Cinema UI Overlays ───
+    function updateCueAndSub(cueText, subText, screenLabel, screenActive) {
+      const cueEl = document.getElementById('action-cue-pill');
+      const subEl = document.getElementById('cinema-subtitle');
+      const stEl = document.getElementById('pill-screen-state');
+      if (cueEl && cueEl.textContent !== cueText) cueEl.textContent = cueText;
+      if (subEl && subEl.textContent !== subText) subEl.textContent = subText;
+      if (stEl) {
+        stEl.textContent = screenLabel;
+        stEl.className = screenActive
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-sans font-medium'
+          : 'px-2 py-0.5 rounded-full bg-slate-800/90 border border-white/10 text-slate-300 font-sans font-medium';
+      }
+    }
+
+    // ─── Main 60fps Director + Physics Loop ───
+    function tick(now) {
+      const dt = Math.min(0.05, (now - state.lastTs) / 1000);
+      state.lastTs = now;
+
+      if (state.playing && !state.takeover) {
+        state.t += dt;
+        if (state.t >= DURATION) {
+          state.t = DURATION;
+          state.playing = false;
+          document.getElementById('btn-play').textContent = '▶ 重播';
+        }
+      }
+
+      // 1. Camera Pose (Director keyframe curve OR User Takeover drag!)
+      if (state.takeover) {
+        state.yaw += (state.userYaw - state.yaw) * Math.min(1, dt * 10);
+        state.pitch += (state.userPitch - state.pitch) * Math.min(1, dt * 10);
+      } else {
+        const cam = computeDirectorCamera(state.t, state.trailerMode);
+        state.yaw = cam.yaw;
+        state.pitch = cam.pitch;
+        state.userYaw = cam.yaw;
+        state.userPitch = cam.pitch;
+      }
+
+      // 2. Critically-Damped 3DoF Optical Gimbal Spring (±3.0° deadzone, ω = 4.2 rad/s)
+      const deadY = 3.0, deadP = 2.0, omega = 4.2;
+      const dyG = state.yaw - state.gimbalYaw;
+      const dpG = state.pitch - state.gimbalPitch;
+      const tgtGY = Math.abs(dyG) > deadY ? state.yaw - Math.sign(dyG) * deadY : state.gimbalYaw;
+      const tgtGP = Math.abs(dpG) > deadP ? state.pitch - Math.sign(dpG) * deadP : state.gimbalPitch;
+      state.gimbalVY += (omega * omega * (tgtGY - state.gimbalYaw) - 2 * omega * state.gimbalVY) * dt;
+      state.gimbalYaw += state.gimbalVY * dt;
+      state.gimbalVP += (omega * omega * (tgtGP - state.gimbalPitch) - 2 * omega * state.gimbalVP) * dt;
+      state.gimbalPitch += state.gimbalVP * dt;
+
+      // 3. Draw Photorealistic World
+      drawRealWorld(state.t, state.yaw, state.pitch, state.viewMode === 'observer');
+
+      // 4. Clear Pure-Black Optical HUD Buffer & Compose Active Timeline Beat
+      hCtx.clearRect(0, 0, W, H);
+      const t = state.t;
+      const mode = state.trailerMode;
+      const branchBox = document.getElementById('branch-controls');
+      let showBranch = false;
+
+      // Subtle rhythmic footsteps during walking Beat 3 (15.6..29.6s)
+      if (state.playing && !state.takeover && t >= 15.6 && t <= 29.5) {
+        const curStep = Math.floor((t - 15.6) * 1.65);
+        if (curStep > state.stepCount) {
+          state.stepCount = curStep;
+          AudioSys.earcon('step');
+        }
+      }
+
+      // ─── BEAT 1 (00:00 -> 00:05.8): Morning Screen-Off -> Direct +15° SkyCanopy -> Auto-Sleep ───
+      if (t < 5.8) {
+        const skyReveal = smooth(10, 15, state.pitch);
+        if (skyReveal > 0.2 && !state.takeover) triggerOnce('b1-wake', () => AudioSys.earcon('open'));
+        if (t > 5.0 && !state.takeover) triggerOnce('b1-sleep', () => AudioSys.earcon('sleep'));
+        if (!state.userSleep) drawSkyCanopy(hCtx, skyReveal, state.yaw);
+
+        if (skyReveal > 0.15) {
+          updateCueAndSub(
+            '↗ 熄屏直接抬头 +15°（无需先点亮主页！）',
+            '轻抬头 15° 即可在天空带速览「08:45 周六 · 18° · 13:30 艺术展」，下半视野完全留给现实窗景。',
+            '● 天空带已唤醒', true
+          );
+        } else if (t >= 4.8) {
+          updateCueAndSub(
+            '↘ 回正平视 0° → 瞬间自动熄屏归零（0.00% APL）',
+            '看完回正视线，天空带在 180ms 内柔和淡出，不留任何占位图标。',
+            '● 已自动熄屏 (0%)', false
+          );
+        } else {
+          updateCueAndSub(
+            '● 08:45 周六清晨 · 默认熄屏纯现实（0.00% APL）',
+            '平时戴着眼镜就是 100% 纯粹透明的现实世界——喝完晨间咖啡，准备看看今天安排。',
+            '● 熄屏纯现实 (0%)', false
+          );
+        }
+      }
+
+      // ─── BEAT 2 (00:05.8 -> 00:15.2): Pre-Departure Home Face in Selected Spatial Mode + Clear Sleep Exit ───
+      else if (t < 15.2) {
+        // Live focus choreography: 0 (weather) -> 1 (16:00 umbrella reminder pill) -> confirm!
+        let focusIdx = 0;
+        if (t >= 9.6) {
+          focusIdx = 1;
+          if (!state.takeover) triggerOnce('b2-foc1', () => AudioSys.earcon('tick'));
+        }
+        if (t >= 11.3) {
+          state.remindedUmbrella = true;
+          if (!state.takeover) triggerOnce('b2-conf', () => AudioSys.earcon('send'));
+        }
+
+        if (mode === '0dof') {
+          if (!state.takeover && t >= 6.0) triggerOnce('b2-wake', () => AudioSys.earcon('wake'));
+          if (!state.takeover && t >= 13.2) triggerOnce('b2-sleep', () => AudioSys.earcon('sleep'));
+          const fadeIn = smooth(5.9, 6.3, t);
+          const fadeOut = 1 - smooth(13.2, 13.55, t);
+          const alpha = state.userSleep ? 0 : fadeIn * fadeOut;
+          drawStyle01HomeBento(hCtx, alpha, 0, 0, { focusIdx, reminded: state.remindedUmbrella, modeBadge: '🎯 0DoF 随眼锁定' });
+
+          if (alpha < 0.05 && t >= 13.2) {
+            updateCueAndSub('👆👆 双击镜腿 → 主动熄屏归零（0.00% APL）', '记好带折伞后双击镜腿立刻熄屏，视野回归纯现实，准备推门出门。', '● 已主动熄屏 (0%)', false);
+          } else if (t >= 11.3) {
+            updateCueAndSub('👆 单击确认 → ✓ 已设 16:00 带伞提醒', '聚焦并确认提醒后，顺手拿上玄关折伞即可直接出门。', '● 主页亮屏 · 0DoF', true);
+          } else if (t >= 7.0) {
+            updateCueAndSub('👀 实感验证：左看窗外 −14° / 右看钥匙 +12°（0DoF 纹丝不动随眼）', '【Trailer A · 0DoF 随眼版】注意看：头大幅左右转动时，主页始终锁死在镜片固定位置。', '● 主页亮屏 · 0DoF', true);
+          } else {
+            updateCueAndSub('👆 轻触镜腿 → 点亮 Style 01 空间主页（0DoF 随眼）', '喝完咖啡准备出门前，轻触镜腿点亮主页核对天气与今日行程。', '● 主页亮屏 · 0DoF', true);
+          }
+        } else if (mode === 'gimbal') {
+          if (!state.takeover && t >= 6.0) triggerOnce('b2-wake', () => AudioSys.earcon('wake'));
+          if (!state.takeover && t >= 13.2) triggerOnce('b2-sleep', () => AudioSys.earcon('sleep'));
+          const fadeIn = smooth(5.9, 6.3, t);
+          const fadeOut = 1 - smooth(13.2, 13.6, t);
+          const alpha = state.userSleep ? 0 : fadeIn * fadeOut;
+          const dx = clamp((state.gimbalYaw - state.yaw) * 14.5, -122, 122);
+          const dy = clamp((state.pitch - state.gimbalPitch) * 10.5, -64, 64);
+          drawStyle01HomeBento(hCtx, alpha, dx, dy, { focusIdx, reminded: state.remindedUmbrella, modeBadge: '🧭 3DoF 云台软跟随' });
+
+          if (alpha < 0.05 && t >= 13.2) {
+            updateCueAndSub('⏱ 3 秒无操作 → 自动柔和熄屏归零（0.00% APL）', '确认带伞后无需手动关屏，系统在静默后自动磷光淡出，拿伞推门出发。', '● 自动超时熄屏 (0%)', false);
+          } else if (t >= 11.3) {
+            updateCueAndSub('👆 单击确认 → ✓ 已设 16:00 带伞提醒', '云台轻柔回正，焦点击亮翡翠确认态，顺手拿上折伞准备出门。', '● 主页亮屏 · 3DoF 云台', true);
+          } else if (t >= 7.0) {
+            updateCueAndSub('👀 实感验证：左看窗外 −14° / 右看钥匙 +12°（云台柔和滞后跟随！）', '【Trailer B · 3DoF 云台版】注意看卡片与背景的柔和滞后视差——转头绝不生硬粘脸，久看不晕。', '● 主页亮屏 · 3DoF 云台', true);
+          } else {
+            updateCueAndSub('👆 轻触镜腿 → 点亮 Style 01 空间主页（3DoF 云台）', '准备出门前轻触点亮主页，感受光学云台般的柔和阻尼跟随。', '● 主页亮屏 · 3DoF 云台', true);
+          }
+        } else {
+          // Trailer C: 3DoF Pocket (+18° right!)
+          const dYaw = 18 - state.yaw;
+          const angDist = Math.hypot(dYaw, state.pitch);
+          const rev = smooth(15.5, 6.0, angDist);
+          const dx = dYaw * PPD;
+          const dy = state.pitch * PPD * 0.55;
+          if (!state.takeover && rev > 0.35) triggerOnce('b2-pk-open', () => AudioSys.earcon('open'));
+          if (!state.takeover && t >= 13.1 && rev < 0.1) triggerOnce('b2-pk-sleep', () => AudioSys.earcon('sleep'));
+
+          if (!state.userSleep) {
+            if (rev > 0.04) drawStyle01HomeBento(hCtx, rev, dx, dy, { focusIdx, reminded: state.remindedUmbrella, modeBadge: '📂 3DoF 右侧口袋 +18°' });
+            if (rev < 0.25 && t < 13.5) drawPocketEdgeArc(hCtx, (1 - rev * 4) * smooth(5.9, 6.4, t));
+          }
+
+          if (rev < 0.08 && t >= 12.6) {
+            updateCueAndSub('← 转回正前方 0° → 隐回右侧口袋，眼前 0.00% 熄屏', '【Trailer C · 3DoF 口袋版】视线回正瞬间自动收进空气口袋，拿伞推门出发。', '● 已隐回口袋 (0%)', false);
+          } else if (rev >= 0.45) {
+            updateCueAndSub(
+              t >= 11.3 ? '👆 单击确认 → ✓ 已设 16:00 带伞提醒' : '→ 右转头 +18° → 主页从右侧空间自然浮现！',
+              '【Trailer C · 3DoF 口袋版】不占正前方，右转头就能从空气中看一眼天气日程并设好带伞提醒。',
+              '● 口袋已唤出 (+18°)', true
+            );
+          } else {
+            updateCueAndSub('● 正前方 0.00% 纯现实（仅右缘微弱光弧提示空间口袋）', '【Trailer C · 3DoF 口袋版】直视前方零遮挡，准备出门前向右轻转头 +18° 即可唤出主页。', '● 正前方纯现实 (0%)', false);
+          }
+        }
+      }
+
+      // ─── BEAT 3 (00:15.2 -> 00:30.0): Real Outdoor Walking -> Notification Arrival -> Right Inline Reply -> Zero-Residue Sleep ───
+      else {
+        const ignored = state.notifBranch === 'ignored';
+        if (t < 18.2) {
+          updateCueAndSub(
+            '🚶 推门走上街头 · 纯步行呼吸（0.00% APL · VOR 前进光流）',
+            '带好折伞真正走上林荫人行道：前 3 秒零弹窗、零像素，把街道和行人 100% 还给现实。',
+            '● 纯步行熄屏 (0%)', false
+          );
+        } else if (ignored) {
+          updateCueAndSub(
+            '✕ 用户决定忽略 → 通知直接隐藏归零（0.00% APL）',
+            '看清预览后不想被打扰，轻滑直接忽略隐藏，眼前瞬间恢复 100% 纯步行。',
+            '● 已忽略归零 (0%)', false
+          );
+        } else if (t < 21.0 && state.notifBranch !== 'open') {
+          showBranch = true;
+          if (!state.takeover) triggerOnce('b3-arrive', () => AudioSys.earcon('arrive'));
+          const arriveP = clamp((t - 18.2) / 0.65, 0.02, 1);
+          if (!state.userSleep) drawNotifOrbAndTeaser(hCtx, { alpha: smooth(18.2, 18.55, t), arriveP, expanded: false });
+          updateCueAndSub(
+            '🔔 新消息抵达（音效 + 磷光涟漪 + 来源/正文预览）',
+            '先让你看清是「WhatsApp · Lin：回程带燕麦奶？」——你可以自己判断是展开速回还是直接忽略！',
+            '● 通知抵达预览', true
+          );
+        } else if (t < 26.9) {
+          const openStart = state.notifBranch === 'open' ? Math.min(t, 21.0) : 21.0;
+          if (!state.takeover) triggerOnce('b3-open', () => AudioSys.earcon('open'));
+
+          // Live visible focus stepping: pill 0 -> pill 1 -> pill 0 -> send!
+          if (!state.takeover) {
+            if (t >= 22.4 && t < 23.8) {
+              state.replyFocus = 1;
+              triggerOnce('b3-foc1', () => AudioSys.earcon('tick'));
+            } else if (t >= 23.8 && t < 25.0) {
+              state.replyFocus = 0;
+              triggerOnce('b3-foc0', () => AudioSys.earcon('tick'));
+            } else if (t >= 25.0) {
+              state.replyFocus = 0;
+              state.replySent = true;
+              triggerOnce('b3-send', () => {
+                AudioSys.earcon('send');
+                AudioSys.speakNeural(VOICE_CLIP);
+              });
+            }
+          }
+
+          const fadeOut = 1 - smooth(26.5, 26.9, t);
+          if (!state.userSleep) {
+            drawNotifOrbAndTeaser(hCtx, { alpha: fadeOut, arriveP: 1, expanded: true });
+            drawRightWalkingReply(hCtx, {
+              alpha: fadeOut,
+              slideP: clamp((t - openStart) / 0.35, 0.05, 1),
+              focusIdx: state.replyFocus,
+              sent: state.replySent
+            });
+          }
+
+          if (state.replySent) {
+            updateCueAndSub(
+              '✓ 已内联发送 + 晓晓自然神经语音确认 → 即将自动熄屏',
+              '“已回复 Lin，顺便把燕麦奶记入今天下午的超市清单。”——全程未启动重应用，中路始终通透。',
+              '● 已发送 · 准备熄屏', true
+            );
+          } else {
+            updateCueAndSub(
+              '👉 行进右侧 Z-PANEL-R 内联速回（正前方行人通道 100% 安全！）',
+              '步行中展开在右侧贴边而非正中挡路；焦点白框在快捷回复间轻拨选中，无需打开完整 WhatsApp。',
+              '● 行进右侧内联速回', true
+            );
+          }
+        } else {
+          if (!state.takeover) triggerOnce('b3-sleep', () => AudioSys.earcon('sleep'));
+          updateCueAndSub(
+            '✓ 任务完成 → 彻底熄屏归零（0.00% APL · 零占位图标残留）',
+            '发完消息 1 秒后卡片与右上圆标一并消失，重新回到 100% 通透的周六街头步行。',
+            '● 已自动熄屏 (0%)', false
+          );
+        }
+      }
+
+      if (branchBox) branchBox.classList.toggle('hidden', !showBranch);
+
+      // 5. Composite Waveguide Optics + Live Telemetry Readouts
+      compositeFrame();
+      const apl = measureAPL();
+      document.getElementById('tel-pose').textContent = `Yaw ${state.yaw.toFixed(1)}° · Pitch ${state.pitch.toFixed(1)}°`;
+      const lag = state.gimbalYaw - state.yaw;
+      const lagEl = document.getElementById('tel-lag');
+      lagEl.textContent = mode === 'gimbal' ? `Δ云台 ${lag >= 0 ? '+' : ''}${lag.toFixed(1)}°` : mode === 'pocket' ? `口袋差 ${(18 - state.yaw).toFixed(1)}°` : '0DoF 锁定';
+      document.getElementById('tel-apl').textContent = `APL ${apl.toFixed(2)}%`;
+
+      // Update scrubber
+      const fill = document.getElementById('scrubber-fill');
+      if (fill) fill.style.width = `${((state.t / DURATION) * 100).toFixed(2)}%`;
+      const sec = Math.floor(state.t);
+      document.getElementById('time-cur').textContent = `00:${String(sec).padStart(2, '0')}`;
+
+      requestAnimationFrame(tick);
+    }
+
+    // ─── UI Event Bindings ───
+    function setTrailerMode(mode) {
+      state.trailerMode = mode;
+      document.querySelectorAll('#trailer-tabs [data-trailer]').forEach((b) => {
+        const on = b.dataset.trailer === mode;
+        b.className = on
+          ? 'tab-pill tab-pill-active px-3 py-1.5 rounded-lg font-semibold'
+          : 'tab-pill px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white';
+      });
+      document.getElementById('pill-dof-tag').textContent = TRAILER_META[mode].label;
+      document.getElementById('takeover-mode-name').textContent = TRAILER_META[mode].label;
+      state.takeover = false;
+      state.userSleep = false;
+      document.getElementById('takeover-bar').classList.add('hidden');
+      document.getElementById('pill-takeover').classList.add('hidden');
+      // Reset cleanly to start of selected independent trailer (or jump directly to 00:00!)
+      resetEventsForSeek(0);
+      state.playing = true;
+      document.getElementById('btn-play').textContent = '⏸ 暂停';
+      AudioSys.earcon('tick');
+    }
+
+    function setTakeover(on) {
+      state.takeover = !!on;
+      document.getElementById('takeover-bar').classList.toggle('hidden', !state.takeover);
+      document.getElementById('pill-takeover').classList.toggle('hidden', !state.takeover);
+      if (state.takeover) {
+        state.playing = false;
+        document.getElementById('btn-play').textContent = '▶ 继续导演播放';
+      } else {
+        state.userSleep = false;
+        state.playing = true;
+        document.getElementById('btn-play').textContent = '⏸ 暂停';
+      }
+      AudioSys.earcon('tick');
+    }
+
+    document.querySelectorAll('#trailer-tabs [data-trailer]').forEach((b) => {
+      b.addEventListener('click', () => setTrailerMode(b.dataset.trailer));
+    });
+    document.querySelectorAll('.view-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.viewMode = b.dataset.view;
+        document.querySelectorAll('.view-btn').forEach((x) => {
+          x.className = x.dataset.view === state.viewMode
+            ? 'view-btn px-2 py-1 rounded-md bg-white/90 text-slate-950 font-semibold cursor-pointer'
+            : 'view-btn px-2 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer';
+        });
+        AudioSys.earcon('tick');
+      });
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.takeover) { setTakeover(false); return; }
+      if (state.t >= DURATION - 0.1) resetEventsForSeek(0);
+      state.playing = !state.playing;
+      document.getElementById('btn-play').textContent = state.playing ? '⏸ 暂停' : '▶ 继续';
+      AudioSys.earcon('tick');
+    });
+    document.getElementById('btn-replay').addEventListener('click', () => {
+      state.takeover = false;
+      state.userSleep = false;
+      document.getElementById('takeover-bar').classList.add('hidden');
+      document.getElementById('pill-takeover').classList.add('hidden');
+      resetEventsForSeek(0);
+      state.playing = true;
+      document.getElementById('btn-play').textContent = '⏸ 暂停';
+      AudioSys.earcon('wake');
+    });
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      AudioSys.enabled = !AudioSys.enabled;
+      if (!AudioSys.enabled) AudioSys.stopVoice();
+      e.target.textContent = AudioSys.enabled ? '🔊 有声' : '🔇 静音';
+    });
+    document.getElementById('btn-takeover').addEventListener('click', () => setTakeover(!state.takeover));
+    document.getElementById('tk-resume').addEventListener('click', () => setTakeover(false));
+    document.getElementById('tk-sky').addEventListener('click', () => { state.userYaw = 0; state.userPitch = 15; AudioSys.earcon('open'); });
+    document.getElementById('tk-left').addEventListener('click', () => { state.userYaw = -14; state.userPitch = 0; });
+    document.getElementById('tk-center').addEventListener('click', () => { state.userYaw = 0; state.userPitch = 0; });
+    document.getElementById('tk-right').addEventListener('click', () => { state.userYaw = 18; state.userPitch = 0; });
+    document.getElementById('tk-toggle-sleep').addEventListener('click', () => {
+      state.userSleep = !state.userSleep;
+      AudioSys.earcon(state.userSleep ? 'sleep' : 'wake');
+    });
+
+    // Interactive branch choices during Beat 3 notification arrival!
+    document.getElementById('btn-branch-open').addEventListener('click', () => {
+      state.notifBranch = 'open';
+      if (state.t < 21.0) state.t = 21.05;
+      AudioSys.earcon('open');
+    });
+    document.getElementById('btn-branch-ignore').addEventListener('click', () => {
+      state.notifBranch = 'ignored';
+      AudioSys.earcon('sleep');
+    });
+
+    document.querySelectorAll('.chap-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.takeover = false;
+        state.userSleep = false;
+        document.getElementById('takeover-bar').classList.add('hidden');
+        document.getElementById('pill-takeover').classList.add('hidden');
+        resetEventsForSeek(Number(b.dataset.jump));
+        state.playing = true;
+        document.getElementById('btn-play').textContent = '⏸ 暂停';
+        AudioSys.earcon('tick');
+      });
+    });
+
+    document.getElementById('scrubber-track').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const pct = clamp((e.clientX - r.left) / r.width, 0, 1);
+      resetEventsForSeek(pct * DURATION);
+      AudioSys.earcon('tick');
+    });
+
+    // Direct drag on canvas -> immediate manual head-turn takeover!
+    const wrap = document.getElementById('stage-wrap');
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      state.dragging = true;
+      state.dragX = e.clientX;
+      state.dragY = e.clientY;
+      if (!state.takeover) setTakeover(true);
+      wrap.setPointerCapture(e.pointerId);
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.dragX, dy = e.clientY - state.dragY;
+      state.dragX = e.clientX; state.dragY = e.clientY;
+      state.userYaw = clamp(state.userYaw + dx * 0.14, -26, 26);
+      state.userPitch = clamp(state.userPitch - dy * 0.12, -18, 20);
+    });
+    wrap.addEventListener('pointerup', () => { state.dragging = false; });
+
+    // Keyboard interaction in Takeover mode
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.takeover && state.t >= 20.8 && state.t < 26.8) {
+          state.replySent = true;
+          AudioSys.earcon('send');
+          AudioSys.speakNeural(VOICE_CLIP);
+        } else {
+          document.getElementById('btn-play').click();
+        }
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (state.t >= 20.8 && state.t < 26.8) {
+          state.replyFocus = (state.replyFocus + (e.key === 'ArrowDown' ? 1 : 2)) % 3;
+          AudioSys.earcon('tick');
+        }
+      }
+    });
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
