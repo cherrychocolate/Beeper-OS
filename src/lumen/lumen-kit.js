@@ -551,7 +551,7 @@ export function createLumen(tokens, canvas) {
         ctx.restore();
         // Right POI inspector column inside Z-GROUND-SANDBOX
         p.hair(z.x + 476, z.y + 44, z.x + 476, z.y1 - 34, { ink: 'ghost' });
-        p.text('周边地标 (←/→ 选)', z.x + 492, z.y + 60, { type: 'caption', ink: 'tertiary' });
+        p.text('周边地标', z.x + 492, z.y + 60, { type: 'caption', ink: 'tertiary' });
         list.slice(0, 3).forEach((poi, idx) => {
           const py = z.y + 110 + idx * 80;
           const on = idx === selIdx;
@@ -559,7 +559,7 @@ export function createLumen(tokens, canvas) {
           p.text(`${poi.index} · ${poi.name}`, z.x + 498, py - 4, { type: 'body', ink: on ? 'primary' : 'secondary', maxW: 186 });
           p.text(`${poi.distanceM}m · ${poi.note}`, z.x + 498, py + 22, { type: 'caption', ink: 'tertiary', maxW: 186 });
         });
-        p.text('抬头平视自动收起 · Space 一键导航', z.x + 12, z.y1 - 14, { type: 'caption', ink: 'tertiary' });
+        p.text('抬头平视自动收起 · 2.5D 导航沙盘', z.x + 12, z.y1 - 14, { type: 'caption', ink: 'tertiary' });
       },
     },
     A2UIWeatherBoard: {
@@ -586,8 +586,8 @@ export function createLumen(tokens, canvas) {
           p.hair(x0 + 16, y0 + 108, x0 + w - 16, y0 + 108, { ink: 'ghost' });
           p.text(bestWindow, x0 + 18, y0 + 132, { type: 'body', sem: 'memory', maxW: 256 });
           p.pill(x0 + w - 180, y0 + 116, 164, 36, { selected: true, sem: reminded ? 'vector' : 'intel' });
-          p.text(reminded ? '✓ 已设 16:00 提醒' : 'Space 设提醒', x0 + w - 98, y0 + 134, { type: 'caption', align: 'center', maxW: 156 });
-          p.text('Space×3 展开右侧 6 小时降水图 · ×2 返回', x0 + 18, y0 + h - 14, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+          p.text(reminded ? '✓ 已设 16:00 提醒' : '设 16:00 提醒', x0 + w - 98, y0 + 134, { type: 'caption', align: 'center', maxW: 156 });
+          p.text('16:15 阵雨峰值 74% · 可展开 6 小时降水图', x0 + 18, y0 + h - 14, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12;
@@ -609,7 +609,7 @@ export function createLumen(tokens, canvas) {
         p.text('16:15 阵雨峰值 74%', x, gy0 - 12, { type: 'caption', sem: 'intel' });
         p.text(bestWindow, x, z.y + 306, { type: 'body', sem: 'memory', maxW: z.w - 24 });
         p.pill(x, z.y + 340, 178, 38, { selected: true, sem: reminded ? 'vector' : 'intel' });
-        p.text(reminded ? '✓ 已设 16:00 提醒' : 'Space 设 16:00 提醒', x + 89, z.y + 359, { type: 'caption', align: 'center' });
+        p.text(reminded ? '✓ 已设 16:00 提醒' : '设 16:00 提醒', x + 89, z.y + 359, { type: 'caption', align: 'center' });
       },
     },
     A2UICitedBrief: {
@@ -638,7 +638,7 @@ export function createLumen(tokens, canvas) {
             p.text(lbl, px + pw / 2, y0 + 149, { type: 'caption', align: 'center', ink: on ? 'primary' : 'secondary' });
             px += pw + 10;
           });
-          p.text('↑↓←→ 切信源 · Space×3 展开右侧对照', x0 + 18, y0 + h - 16, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+          p.text('多源交叉核验 · 3 篇高价值信源', x0 + 18, y0 + h - 16, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -646,7 +646,7 @@ export function createLumen(tokens, canvas) {
           p.text(`信源 [${active.idx}] · ${active.pub}`, x, z.y + 18, { type: 'caption', sem: 'intel', maxW });
           p.hair(x, z.y + 38, z.x1 - 12, z.y + 38, { ink: 'ghost' });
           (active.body || [active.excerpt]).forEach((line, i) => p.text(line, x, z.y + 84 + i * 74, { type: 'body', ink: i === 0 ? 'primary' : 'secondary', maxW }));
-          p.text('Space×2 返回多源摘要', x, z.y1 - 24, { type: 'caption', ink: 'tertiary' });
+          p.text('光学全文阅读 · 零白底', x, z.y1 - 24, { type: 'caption', ink: 'tertiary' });
           return;
         }
         p.text(`A2UI 扩展信源 · ${topic}`, x, z.y + 18, { type: 'caption', ink: 'tertiary', maxW });
@@ -657,7 +657,7 @@ export function createLumen(tokens, canvas) {
           p.dot(x + 4, z.y + 114 + i * 38, { ink: 'tertiary', r: 2.5 });
           p.text(b, x + 16, z.y + 114 + i * 38, { type: 'body', ink: 'secondary', maxW: maxW - 18 });
         });
-        p.text('高价值信源 (←/→ 选)', x, z.y + 206, { type: 'caption', ink: 'tertiary', maxW });
+        p.text('高价值信源', x, z.y + 206, { type: 'caption', ink: 'tertiary', maxW });
         let px = x;
         srcs.forEach((s, i) => {
           const lbl = `[${s.idx}]${s.pub}`;
@@ -670,7 +670,7 @@ export function createLumen(tokens, canvas) {
         });
         p.text(active.excerpt, x, z.y + 306, { type: 'body', ink: 'primary', maxW });
         p.glyph('link', x + 10, z.y + 362, { sem: 'intel', ink: 'secondary' });
-        p.text(`Space 查看 ${active.pub} 原文`, x + 28, z.y + 362, { type: 'caption', sem: 'intel', maxW: maxW - 30 });
+        p.text(`阅读 ${active.pub} 原文`, x + 28, z.y + 362, { type: 'caption', sem: 'intel', maxW: maxW - 30 });
       },
     },
     A2UIVideoPlayer: {
@@ -697,7 +697,7 @@ export function createLumen(tokens, canvas) {
           p.path([[bx, barY], [bx + bw * Math.min(1, currentSec / durationSec), barY]], { stroke: 'vector', sem: 'intel', ink: 'primary' });
           chs.forEach((c, i) => p.dot(bx + (c.t / durationSec) * bw, barY, { sem: i === activeCh ? 'vector' : 'neutral', ink: i === activeCh ? 'primary' : 'tertiary', r: i === activeCh ? 4 : 2.5 }));
           p.text(`${(chs[activeCh] || chs[0]).lbl}`, bx, y0 + 234, { type: 'caption', sem: 'intel', maxW: 210 });
-          p.text(`Space×3 移至右侧伴随`, x0 + w - 16, y0 + 234, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 150 });
+          p.text(`支持步行转 PiR`, x0 + w - 16, y0 + 234, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 150 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -711,7 +711,7 @@ export function createLumen(tokens, canvas) {
         chs.forEach((c, i) => p.dot(x + (c.t / durationSec) * barW, barY, { sem: i === activeCh ? 'vector' : 'neutral', ink: i === activeCh ? 'primary' : 'tertiary', r: i === activeCh ? 4 : 2.5 }));
         p.text(`当前章节：${(chs[activeCh] || chs[0]).lbl}`, x, z.y + 272, { type: 'body', sem: 'intel', maxW });
         p.text(`00:${String(Math.floor(currentSec)).padStart(2, '0')} / 01:00`, x, z.y + 308, { type: 'caption', ink: 'secondary' });
-        p.text('←/→ 跳章节 · Space 播/停', x, z.y + 354, { type: 'caption', ink: 'tertiary', maxW });
+        p.text('三章节实景演示 · 步行自动转小窗', x, z.y + 354, { type: 'caption', ink: 'tertiary', maxW });
       },
     },
     A2UIPlaceMap: {
@@ -734,9 +734,9 @@ export function createLumen(tokens, canvas) {
           p.text(sel.name, x0 + 18, y0 + 66, { type: 'title', ink: 'primary', maxW: w - 36 });
           p.text(sel.note, x0 + 18, y0 + 100, { type: 'caption', ink: 'secondary', maxW: 240 });
           p.pill(x0 + w - 156, y0 + 82, 140, 36, { selected: true, sem: 'vector' });
-          p.text('Space 导航', x0 + w - 86, y0 + 100, { type: 'caption', align: 'center', maxW: 132 });
+          p.text('开始导航', x0 + w - 86, y0 + 100, { type: 'caption', align: 'center', maxW: 132 });
           p.hair(x0 + 16, y0 + 132, x0 + w - 16, y0 + 132, { ink: 'ghost' });
-          p.text('↑↓←→ 换备选 · Space×3 展开右侧小地图', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+          p.text('3 家安静咖啡馆 · 航向实时联动', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           return;
         }
         const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -759,7 +759,7 @@ export function createLumen(tokens, canvas) {
           p.text(`${pl.index} ${pl.name}`, x + 8, ry - 2, { type: 'body', ink: on ? 'primary' : 'secondary', maxW: 158 });
           p.text(`${pl.distanceM}m`, z.x1 - 16, ry - 2, { type: 'caption', align: 'right', sem: on ? 'vector' : 'neutral', ink: on ? 'primary' : 'tertiary' });
         });
-        p.text('Space 导航 · 低头看完整沙盘', x, z.y1 - 20, { type: 'caption', ink: 'tertiary', maxW });
+        p.text('低头展开完整 2.5D 街区沙盘', x, z.y1 - 20, { type: 'caption', ink: 'tertiary', maxW });
       },
     },
     EdgeCue: {
@@ -1053,7 +1053,7 @@ export function createLumen(tokens, canvas) {
         if (mode === 'feed') {
           p.dot(x0 + 18, y0 + 22, { sem: 'vector', r: 3.5 });
           p.text('通知与信息详情 · 视野正中展开', x0 + 32, y0 + 22, { type: 'caption', sem: 'vector', ink: 'primary', maxW: 290 });
-          p.text('←/→ 选条 · Space 进入', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
+          p.text('轻看板 · 2 条待处理', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
           p.hair(x0 + 14, y0 + 44, x0 + w - 14, y0 + 44, { ink: 'ghost' });
 
           const splitX = x0 + 236;
@@ -1077,7 +1077,7 @@ export function createLumen(tokens, canvas) {
           if (cur.summary.length > 10) p.text(cur.summary.slice(10), rx, y0 + 184, { type: 'body', ink: 'primary', maxW: 262 });
           p.hair(rx, y0 + 230, x0 + w - 16, y0 + 230, { ink: 'ghost' });
           p.pill(rx, y0 + 256, 256, 40, { selected: true, sem: cur.sem });
-          p.text(cur.type === '日程' ? 'Space · 进入日程待办交互' : 'Space · 进入消息回复面板', rx + 128, y0 + 276, { type: 'caption', align: 'center', sem: cur.sem, ink: 'primary', maxW: 244 });
+          p.text(cur.type === '日程' ? '进入日程待办' : '进入消息回复', rx + 128, y0 + 276, { type: 'caption', align: 'center', sem: cur.sem, ink: 'primary', maxW: 244 });
           p.text('读完下滑直接归零 · 0% 透视', rx, y0 + 332, { type: 'caption', ink: 'tertiary', maxW: 262 });
         } else if (mode === 'message-reply') {
           p.dot(x0 + 18, y0 + 22, { sem: 'vector', r: 3.5 });
@@ -1102,11 +1102,11 @@ export function createLumen(tokens, canvas) {
             p.pill(rx, py, 214, 42, { selected: sel, sem: sel ? 'vector' : 'neutral' });
             p.text(rTxt, rx + 14, py + 21, { type: 'caption', sem: sel ? 'vector' : 'neutral', ink: sel ? 'primary' : 'secondary', maxW: 192 });
           });
-          p.text(replySent ? '✓ 已发出 · 读完直接消失' : '←/→ 选回复 · Space 发送', rx, y0 + 318, { type: 'caption', sem: replySent ? 'vector' : 'neutral', ink: replySent ? 'primary' : 'tertiary', maxW: 214 });
+          p.text(replySent ? '✓ 已发出 · 读完即归零' : '快捷语义回复', rx, y0 + 318, { type: 'caption', sem: replySent ? 'vector' : 'neutral', ink: replySent ? 'primary' : 'tertiary', maxW: 214 });
         } else if (mode === 'schedule-todo') {
           p.dot(x0 + 18, y0 + 22, { sem: 'intel', r: 3.5 });
           p.text('‹ 日程与待办交互面板', x0 + 32, y0 + 22, { type: 'caption', sem: 'intel', ink: 'primary', maxW: 280 });
-          p.text('←/→ 选待办 · Space 勾选', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
+          p.text('今日待办', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
           p.hair(x0 + 14, y0 + 44, x0 + w - 14, y0 + 44, { ink: 'ghost' });
 
           const splitX = x0 + 236;
@@ -1156,7 +1156,7 @@ export function createLumen(tokens, canvas) {
           p.hair(rx, y0 + 186, x0 + w - 18, y0 + 186, { ink: 'ghost' });
           p.text('待办 1/3 完成 · 未读消息 2 条', rx, y0 + 220, { type: 'caption', sem: 'memory', ink: 'primary', maxW: 248 });
           p.pill(rx, y0 + 256, 246, 40, { selected: true, sem: 'intel' });
-          p.text('Space · 进入日程待办交互', rx + 123, y0 + 276, { type: 'caption', align: 'center', sem: 'intel', ink: 'primary', maxW: 232 });
+          p.text('查看日程待办', rx + 123, y0 + 276, { type: 'caption', align: 'center', sem: 'intel', ink: 'primary', maxW: 232 });
           p.text('零导航干扰 · 仅按需瞥见', rx, y0 + 332, { type: 'caption', ink: 'tertiary', maxW: 248 });
         }
       },
@@ -1351,7 +1351,7 @@ export function createLumen(tokens, canvas) {
                 const pw = Math.max(10, ((rx - x0) * Math.min(100, jb.progressPct)) / 100);
                 dp.path([[x0, jy + 22], [x0 + pw, jy + 22]], { sem: jb.sem || 'intel', stroke: 'vector', ink: 'primary' });
               });
-              dp.text('←/→ 切换表盘单模块', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text('后台任务运行中', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             } else if (slot === 'service') {
               dp.text(primaryService.kicker, x0, 66, { type: 'caption', sem: 'vector', ink: 'secondary', maxW: cw - 28 });
               dp.text(primaryService.metric, x0, 114, { type: 'hero', ink: 'primary', maxW: cw - 28 });
@@ -1360,12 +1360,12 @@ export function createLumen(tokens, canvas) {
             } else {
               const evSem = event.resolved ? 'vector' : (event.sem || 'memory');
               dp.text(event.resolved ? '✓ 表盘已处理完成' : event.text, x0, 76, { type: 'body', ink: 'primary', maxW: cw - 28 });
-              dp.text(event.resolved ? (event.resolvedText || '已归档同步') : (event.detail || 'Space 一键确认'), x0, 118, { type: 'caption', ink: 'secondary', maxW: cw - 28 });
+              dp.text(event.resolved ? (event.resolvedText || '已归档同步') : (event.detail || '等待确认'), x0, 118, { type: 'caption', ink: 'secondary', maxW: cw - 28 });
               dp.pill(x0, 156, 162, 42, { selected: !event.resolved, sem: evSem });
               dp.text(event.resolved ? '✓ 已完成' : (event.actionLabel || '采纳执行'), x0 + 81, 177, { type: 'caption', align: 'center', sem: evSem, ink: 'primary', maxW: 146 });
               dp.pill(x0 + 174, 156, 114, 42, { selected: false, sem: 'neutral' });
               dp.text('稍后', x0 + 231, 177, { type: 'caption', align: 'center', ink: 'secondary', maxW: 96 });
-              dp.text('Space 确认 · 放腕归零', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text('放下手腕即归零 · 0% APL', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             }
           },
           drawFront3D(proj, dp, { u1, v1, front3dN }) {
@@ -1550,7 +1550,7 @@ export function createLumen(tokens, canvas) {
                 dp.text(lbl, ax + pw / 2, 175, { type: 'caption', align: 'center', sem: sel ? evSem : 'neutral', ink: sel ? 'primary' : 'secondary', maxW: pw - 10 });
                 ax += pw + 10;
               });
-              dp.text('←/→ 选动作 · Space 执行', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text('移开视线即归零', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             }
           },
           drawFront3D(proj, dp, { u1, v1, front3dN }) {
@@ -1658,7 +1658,7 @@ export function createLumen(tokens, canvas) {
         feedback = '⚠ 锅温偏高，调小一档搅匀', feedbackSem = 'memory',
         items = ['✓ 菠萝 / 香蕉 / 奇亚籽', '✓ 抹茶粉 / 椰枣 / 蛋白粉', '○ 缺：杏仁奶 · 蜂蜜'],
         stepLabel = '步骤 2/3 · 实时监测中',
-        actionLabel = 'Space · 下一步校验',
+        actionLabel = '下一步校验',
         visibleBeats = 3,
         voiceProgress = 1,
         stepIdx = 0,
@@ -1907,7 +1907,7 @@ export function createLumen(tokens, canvas) {
                 dp.dot(bx + 14, by + bh / 2, { sem: a.sem, r: on ? 3.5 : 2.5, ink: on ? 'primary' : 'secondary' });
                 dp.text(shortLabel(a), bx + 26, by + bh / 2, { type: 'caption', sem: on ? a.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: bw - 34 });
               });
-              dp.text('Space×1 打开 · ×2 返回 · ×3 切视图', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text(`已选：${apps[sel].name}`, x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             },
           });
           return;
@@ -1917,7 +1917,7 @@ export function createLumen(tokens, canvas) {
           p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
           p.brackets(x0, y0, w, h, { sem: 'intel', ink: 'secondary', stroke: 'hair' });
           p.text(`⚡ 快捷启动 · ${dofLabel}`, x0 + 16, y0 + 18, { type: 'caption', sem: 'intel', maxW: 250 });
-          p.text('Space×1 秒开 · ×3 完整列表', x0 + w - 16, y0 + 18, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 220 });
+          p.text('高频快捷入口', x0 + w - 16, y0 + 18, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 220 });
           const qApps = apps.slice(0, 4);
           const cw = (w - 36 - 24) / 4;
           qApps.forEach((a, i) => {
@@ -1946,7 +1946,7 @@ export function createLumen(tokens, canvas) {
           p.text(a.sub, bx + 14, by + 70, { type: 'caption', ink: 'tertiary', maxW: cw - 24 });
         });
         p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-        p.text(`↑↓←→ 选应用 · Space×1 打开「${apps[sel].name}」· ×2 返回`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+        p.text(`共 ${apps.length} 个独立应用 · 当前聚焦「${apps[sel].name}」`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
       },
     },
     DashboardOverlay: {
@@ -1978,7 +1978,7 @@ export function createLumen(tokens, canvas) {
               dp.text(nextEvent, x0, 146, { type: 'caption', sem: 'memory', ink: 'primary', maxW: cw - 28 });
               dp.hair(x0, 166, rx, 166, { ink: 'ghost' });
               dp.text(`⚙ ${bgTask}`, x0, 190, { type: 'caption', sem: 'vector', ink: 'secondary', maxW: cw - 28 });
-              dp.text('Space×1 详情 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text('空间共面锚定中', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             },
           });
           return;
@@ -2005,7 +2005,7 @@ export function createLumen(tokens, canvas) {
           p.text(c.val, c.x + 12, c.y + 50, { type: 'caption', sem: on ? c.sem : 'neutral', ink: 'primary', maxW: c.w - 20 });
         });
         p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-        p.text('↑↓←→ 切卡片 · Space×1 详情 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+        p.text('个人常驻看板 · 实时同步', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
       },
     },
     ControlCenterPanel: {
@@ -2044,7 +2044,7 @@ export function createLumen(tokens, canvas) {
                 dp.pill(bx, by, bw, bh, { selected: i === fi || t.on, sem: t.sem });
                 dp.text(t.label, bx + bw / 2, by + bh / 2, { type: 'caption', align: 'center', sem: t.on ? t.sem : 'neutral', ink: i === fi ? 'primary' : 'secondary', maxW: bw - 12 });
               });
-              dp.text('Space×1 切换 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text('设备调控就绪', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             },
           });
           return;
@@ -2069,7 +2069,7 @@ export function createLumen(tokens, canvas) {
           p.text(t.label, tx + pw / 2, ty + ph / 2, { type: 'caption', align: 'center', sem: t.on ? t.sem : 'neutral', ink: i === fi ? 'primary' : 'secondary', maxW: pw - 16 });
         });
         p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-        p.text('↑↓←→ 选设备项 · Space×1 切换 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+        p.text(`光学防漏光已就绪 · 预计续航 5.4h`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
       },
     },
     NotificationCenterPanel: {
@@ -2108,7 +2108,7 @@ export function createLumen(tokens, canvas) {
                 dp.text(it.app, x0 + 24, ry + 15, { type: 'caption', sem: on ? it.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: cw - 60 });
                 dp.text(it.text, x0 + 24, ry + 34, { type: 'caption', ink: on ? 'primary' : 'tertiary', maxW: cw - 60 });
               });
-              dp.text('Space×1 处理 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+              dp.text('已读清空后 0% 残留', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
             },
           });
           return;
@@ -2125,11 +2125,11 @@ export function createLumen(tokens, canvas) {
           if (on) p.pill(x0 + 14, ry, w - 28, 50, { selected: true, sem: it.sem });
           p.dot(x0 + 28, ry + 16, { sem: it.sem, ink: on ? 'primary' : 'secondary', r: 3.5 });
           p.text(it.app, x0 + 40, ry + 16, { type: 'caption', sem: on ? it.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: 280 });
-          if (on) p.text(`Space ${it.action}`, x0 + w - 28, ry + 16, { type: 'caption', align: 'right', sem: it.sem, maxW: 130 });
+          if (on) p.text(it.action, x0 + w - 28, ry + 16, { type: 'caption', align: 'right', sem: it.sem, maxW: 130 });
           p.text(it.text, x0 + 40, ry + 38, { type: 'caption', ink: on ? 'primary' : 'tertiary', maxW: w - 68 });
         });
         p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-        p.text('↑↓ 选通知 · Space×1 处理 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+        p.text(`聚合 ${items.length} 条未读 · 清空后 0% 残留`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
       },
     },
     GlassesHomeFace: {

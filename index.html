@@ -235,6 +235,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
     body.presentation-mode #v3-pres-banner {
       display: flex !important;
     }
+    body.presentation-mode #v3-storyboard-card {
+      display: flex !important;
+    }
     @media (max-width: 1024px) {
       body.presentation-mode #v3-workspace-grid {
         grid-template-columns: 1fr !important;
@@ -327,13 +330,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <!-- Clean Hardware Ring / Temple Gesture Dock -->
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="v3-section-label mr-0.5">四向 + Space</span>
-                <button id="act-scrub-prev" class="v3-btn-soft tabular" title="键盘 ↑↓←→ 四向切换焦点">← 焦点</button>
-                <button id="act-scrub-next" class="v3-btn-soft tabular" title="键盘 ↑↓←→ 四向切换焦点">焦点 →</button>
-                <button id="act-tap" class="v3-btn-primary !py-1 !px-3" title="Space 单击：确认 / 打开">Space×1 确认</button>
-                <button id="act-back" class="v3-btn-soft" title="Space 双击：返回 / 收起">Space×2 返回</button>
-                <button id="act-pull" class="v3-btn-soft" title="Space 三击：更多展开">Space×3 更多展开</button>
-                <button id="act-voice" class="v3-btn-soft" title="Space 长按：唤醒语音 Personal Agent">Space长按 语音</button>
+                <span class="v3-section-label mr-0.5">四向焦点</span>
+                <button id="act-scrub-prev" class="v3-btn-soft tabular !px-2" title="左焦点 (←) / 主页：快捷应用">←</button>
+                <button id="act-focus-up" class="v3-btn-soft tabular !px-2" title="上焦点 (↑) / 主页：信息中心">↑</button>
+                <button id="act-focus-down" class="v3-btn-soft tabular !px-2" title="下焦点 (↓) / 主页：应用列表">↓</button>
+                <button id="act-scrub-next" class="v3-btn-soft tabular !px-2" title="右焦点 (→) / 主页：常驻看板">→</button>
+                <button id="act-tap" class="v3-btn-primary !py-1 !px-2.5" title="Space 单击：确认 / 打开">Space×1 确认</button>
+                <button id="act-back" class="v3-btn-soft !px-2.5" title="Space 双击：返回 / 收起">Space×2 返回</button>
+                <button id="act-pull" class="v3-btn-soft !px-2.5" title="Space 三击：更多展开">Space×3 展开</button>
+                <button id="act-voice" class="v3-btn-soft !px-2.5" title="Space 长按：唤醒语音 Personal Agent">Space长按 语音</button>
                 <button id="act-double" class="v3-btn-soft v3-framework-only">点赞 ❤</button>
                 <button id="act-clutch" class="v3-btn-soft v3-framework-only">C 离合器</button>
               </div>
@@ -375,6 +380,41 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <button id="btn-exit-presentation" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 font-semibold cursor-pointer">✕ 退出演示</button>
           </div>
 
+          <!-- Presentation-Only: One-Day Full Experience Storyboard Director (Auto-Play + Pause + Targeted Act Replay) -->
+          <div id="v3-storyboard-card" class="hidden v3-card p-3.5 flex-col gap-2.5 border-blue-200/80 bg-gradient-to-b from-blue-50/40 to-white">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span id="sb-time-pill" class="px-1.5 py-0.5 rounded bg-blue-600 text-white font-mono text-[10px] font-semibold shrink-0">08:00</span>
+                <span id="sb-act-title" class="font-semibold text-slate-900 truncate">Act 1 · 晨起唤醒</span>
+              </div>
+              <span id="sb-step-counter" class="font-mono text-[11px] text-slate-500 tabular shrink-0">1 / 33</span>
+            </div>
+            <div class="space-y-1">
+              <div id="sb-scene-title" class="text-xs font-semibold text-blue-700 leading-snug">OS0 · 眼镜主页表盘</div>
+              <p id="sb-narration" class="text-[11px] text-slate-600 leading-relaxed m-0"></p>
+            </div>
+            <!-- Auto-play progress bar -->
+            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="sb-progress-bar" class="h-full bg-blue-600 transition-all duration-150" style="width:0%"></div>
+            </div>
+            <!-- Transport Controls -->
+            <div class="flex items-center gap-1.5">
+              <button id="btn-sb-play" class="v3-btn-primary !py-1 !px-2.5 flex-1">⏸ 暂停演示</button>
+              <button id="btn-sb-prev" class="v3-btn-soft !py-1 !px-2" title="上一个场景">⏮</button>
+              <button id="btn-sb-next" class="v3-btn-soft !py-1 !px-2" title="下一个场景">⏭</button>
+              <button id="btn-sb-replay-act" class="v3-btn-soft !py-1 !px-2" title="定向重播当前幕">↻ 重播本幕</button>
+            </div>
+            <!-- 10-Act Targeted Segment Replay Pills -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between">
+                <span class="v3-section-label">One-Day 10 幕分段定向重播</span>
+                <span id="sb-dof-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">✨ 最佳 DoF</span>
+              </div>
+              <div id="sb-act-grid" class="grid grid-cols-2 gap-1"></div>
+              <div id="sb-scene-pills" class="flex flex-wrap gap-1 pt-1"></div>
+            </div>
+          </div>
+
           <!-- CARD 1: Spatial Operating Mode + Core Scenario Switcher (Always visible!) -->
           <div class="v3-card p-3.5 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -387,6 +427,21 @@ Check your Browserslist config to be sure that your targets are set up correctly
               <button id="mode-standard" data-spatial-mode="standard" class="px-2 py-1.5 rounded-lg bg-white text-blue-600 font-semibold shadow-sm cursor-pointer transition">常规 0/3/6</button>
               <button id="mode-marker-watch" data-spatial-mode="marker-watch" class="px-2 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-medium cursor-pointer transition">⌚ 手表 6DoF</button>
               <button id="mode-marker-desk" data-spatial-mode="marker-desk" class="px-2 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 font-medium cursor-pointer transition">▣ 桌面 6DoF</button>
+            </div>
+
+            <!-- Global DoF Governance Policy (Optimal Adaptive vs Global Override across ALL apps) -->
+            <div id="global-dof-policy-box" class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between gap-2">
+                <span class="v3-section-label">全局 DoF 策略</span>
+                <span id="global-dof-active-badge" class="font-mono text-[10px] text-blue-600 font-semibold">自适应最佳</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1">
+                <button data-global-dof="optimal" class="v3-btn-soft v3-btn-soft-active !py-1 !px-1 text-[11px]" title="按每个服务的最佳人因模式自动匹配 DoF">✨ 最佳路径</button>
+                <button data-global-dof="0dof" class="v3-btn-soft !py-1 !px-1 text-[11px]" title="关闭全局 3DoF 浮动，仅保留原生 6DoF 物理标签">0DoF 随眼</button>
+                <button data-global-dof="3dof-gimbal" class="v3-btn-soft !py-1 !px-1 text-[11px]" title="全局开启 3DoF 云台软跟随（转头柔和滞后，久看不晕）">3DoF 云台</button>
+                <button data-global-dof="3dof-pocket" class="v3-btn-soft !py-1 !px-1 text-[11px]" title="全局停靠右侧 +18° 侧边口袋（直视前方 0% 遮挡）">3DoF 口袋</button>
+              </div>
+              <div id="global-dof-rationale" class="text-[11px] text-slate-500 leading-snug"></div>
             </div>
 
             <!-- Dedicated 6DoF Marker Exclusive Controls (Visible ONLY in Watch / Desk Marker Mode) -->
@@ -1566,7 +1621,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             p.path([[uPt[0] - 8, uPt[1] + 9], [uPt[0], uPt[1] - 11], [uPt[0] + 8, uPt[1] + 9]], { closed: true, stroke: 'base', ink: 'primary' });
             ctx.restore();
             p.hair(z.x + 476, z.y + 44, z.x + 476, z.y1 - 34, { ink: 'ghost' });
-            p.text('周边地标 (←/→ 选)', z.x + 492, z.y + 60, { type: 'caption', ink: 'tertiary' });
+            p.text('周边地标', z.x + 492, z.y + 60, { type: 'caption', ink: 'tertiary' });
             list.slice(0, 3).forEach((poi, idx) => {
               const py = z.y + 110 + idx * 80, on = idx === selIdx;
               if (on) p.pill(z.x + 486, py - 24, 208, 62, { selected: true, sem: 'vector' });
@@ -1596,8 +1651,8 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.hair(x0 + 16, y0 + 108, x0 + w - 16, y0 + 108, { ink: 'ghost' });
               p.text(bestWindow, x0 + 18, y0 + 132, { type: 'body', sem: 'memory', maxW: 256 });
               p.pill(x0 + w - 180, y0 + 116, 164, 36, { selected: true, sem: reminded ? 'vector' : 'intel' });
-              p.text(reminded ? '✓ 已设 16:00 提醒' : 'Space 设提醒', x0 + w - 98, y0 + 134, { type: 'caption', align: 'center', maxW: 156 });
-              p.text('Space×3 展开右侧 6 小时降水图 · ×2 返回', x0 + 18, y0 + h - 14, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+              p.text(reminded ? '✓ 已设 16:00 提醒' : '设 16:00 提醒', x0 + w - 98, y0 + 134, { type: 'caption', align: 'center', maxW: 156 });
+              p.text('16:15 阵雨峰值 74% · 可展开 6 小时降水图', x0 + 18, y0 + h - 14, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
               return;
             }
             const z = zone('Z-A2UI'), x = z.x + 12;
@@ -1619,7 +1674,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             p.text('16:15 阵雨峰值 74%', x, gy0 - 12, { type: 'caption', sem: 'intel' });
             p.text(bestWindow, x, z.y + 306, { type: 'body', sem: 'memory', maxW: z.w - 24 });
             p.pill(x, z.y + 340, 178, 38, { selected: true, sem: reminded ? 'vector' : 'intel' });
-            p.text(reminded ? '✓ 已设 16:00 提醒' : 'Space 设 16:00 提醒', x + 89, z.y + 359, { type: 'caption', align: 'center' });
+            p.text(reminded ? '✓ 已设 16:00 提醒' : '设 16:00 提醒', x + 89, z.y + 359, { type: 'caption', align: 'center' });
           }
         },
         A2UICitedBrief: {
@@ -1648,7 +1703,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 p.text(lbl, px + pw / 2, y0 + 149, { type: 'caption', align: 'center', ink: on ? 'primary' : 'secondary' });
                 px += pw + 10;
               });
-              p.text('↑↓←→ 切信源 · Space×3 展开右侧对照', x0 + 18, y0 + h - 16, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+              p.text('多源交叉核验 · 3 篇高价值信源', x0 + 18, y0 + h - 16, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
               return;
             }
             const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -1656,7 +1711,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.text(`信源 [${active.idx}] · ${active.pub}`, x, z.y + 18, { type: 'caption', sem: 'intel', maxW });
               p.hair(x, z.y + 38, z.x1 - 12, z.y + 38, { ink: 'ghost' });
               active.body.forEach((line, i) => p.text(line, x, z.y + 84 + i * 74, { type: 'body', ink: i === 0 ? 'primary' : 'secondary', maxW }));
-              p.text('Space×2 返回多源摘要', x, z.y1 - 24, { type: 'caption', ink: 'tertiary' });
+              p.text('光学全文阅读 · 零白底', x, z.y1 - 24, { type: 'caption', ink: 'tertiary' });
               return;
             }
             p.text(`A2UI 扩展信源 · ${topic}`, x, z.y + 18, { type: 'caption', ink: 'tertiary', maxW });
@@ -1666,7 +1721,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.dot(x + 4, z.y + 114 + i * 38, { ink: 'tertiary', r: 2.5 });
               p.text(b, x + 16, z.y + 114 + i * 38, { type: 'body', ink: 'secondary', maxW: maxW - 18 });
             });
-            p.text('高价值信源 (←/→ 选)', x, z.y + 206, { type: 'caption', ink: 'tertiary', maxW });
+            p.text('高价值信源', x, z.y + 206, { type: 'caption', ink: 'tertiary', maxW });
             let px = x;
             srcs.forEach((s, i) => {
               const lbl = `[${s.idx}]${s.pub}`;
@@ -1678,7 +1733,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             });
             p.text(active.excerpt, x, z.y + 306, { type: 'body', ink: 'primary', maxW });
             p.glyph('link', x + 10, z.y + 362, { sem: 'intel', ink: 'secondary' });
-            p.text(`Space 查看 ${active.pub} 原文`, x + 28, z.y + 362, { type: 'caption', sem: 'intel', maxW: maxW - 30 });
+            p.text(`阅读 ${active.pub} 原文`, x + 28, z.y + 362, { type: 'caption', sem: 'intel', maxW: maxW - 30 });
           }
         },
         A2UIVideoPlayer: {
@@ -1717,7 +1772,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             chs.forEach((c, i) => p.dot(x + (c.t / durationSec) * barW, barY, { sem: i === activeCh ? 'vector' : 'neutral', ink: i === activeCh ? 'primary' : 'tertiary', r: i === activeCh ? 4 : 2.5 }));
             p.text(`章节：${(chs[activeCh] || chs[0]).lbl}`, x, z.y + 272, { type: 'body', sem: 'intel', maxW });
             p.text(`00:${String(Math.floor(currentSec)).padStart(2, '0')} / 01:00 · ${playing ? '播放中' : '已暂停'}`, x, z.y + 308, { type: 'caption', ink: 'secondary', maxW });
-            p.text('←/→ 跳章节 · Space 播/停', x, z.y + 354, { type: 'caption', ink: 'tertiary', maxW });
+            p.text('三章节实景演示 · 步行自动转小窗', x, z.y + 354, { type: 'caption', ink: 'tertiary', maxW });
           }
         },
         A2UIPlaceMap: {
@@ -1739,9 +1794,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.text(sel.name, x0 + 18, y0 + 66, { type: 'title', ink: 'primary', maxW: w - 36 });
               p.text(sel.note, x0 + 18, y0 + 100, { type: 'caption', ink: 'secondary', maxW: 240 });
               p.pill(x0 + w - 156, y0 + 82, 140, 36, { selected: true, sem: 'vector' });
-              p.text('Space 导航', x0 + w - 86, y0 + 100, { type: 'caption', align: 'center', maxW: 132 });
+              p.text('开始导航', x0 + w - 86, y0 + 100, { type: 'caption', align: 'center', maxW: 132 });
               p.hair(x0 + 16, y0 + 132, x0 + w - 16, y0 + 132, { ink: 'ghost' });
-              p.text('↑↓←→ 换备选 · Space×3 展开右侧小地图', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+              p.text('3 家安静咖啡馆 · 航向实时联动', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
               return;
             }
             const z = zone('Z-A2UI'), x = z.x + 12, maxW = z.w - 24;
@@ -1759,7 +1814,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.text(`${pl.index} ${pl.name}`, x + 8, ry - 2, { type: 'body', ink: on ? 'primary' : 'secondary', maxW: 158 });
               p.text(`${pl.distanceM}m`, z.x1 - 16, ry - 2, { type: 'caption', align: 'right', sem: on ? 'vector' : 'neutral', ink: on ? 'primary' : 'tertiary' });
             });
-            p.text('Space 导航 · 低头看完整沙盘', x, z.y1 - 20, { type: 'caption', ink: 'tertiary', maxW });
+            p.text('低头展开完整 2.5D 街区沙盘', x, z.y1 - 20, { type: 'caption', ink: 'tertiary', maxW });
           }
         },
         EdgeCue: {
@@ -2032,7 +2087,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             if (mode === 'feed') {
               p.dot(x0 + 18, y0 + 22, { sem: 'vector', r: 3.5 });
               p.text('通知与信息详情 · 视野正中展开', x0 + 32, y0 + 22, { type: 'caption', sem: 'vector', ink: 'primary', maxW: 290 });
-              p.text('←/→ 选条 · Space 进入', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
+              p.text('轻看板 · 2 条待处理', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
               p.hair(x0 + 14, y0 + 44, x0 + w - 14, y0 + 44, { ink: 'ghost' });
 
               const splitX = x0 + 236;
@@ -2054,7 +2109,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (cur.summary.length > 10) p.text(cur.summary.slice(10), rx, y0 + 184, { type: 'body', ink: 'primary', maxW: 262 });
               p.hair(rx, y0 + 230, x0 + w - 16, y0 + 230, { ink: 'ghost' });
               p.pill(rx, y0 + 256, 256, 40, { selected: true, sem: cur.sem });
-              p.text(cur.type === '日程' ? 'Space · 进入日程待办交互' : 'Space · 进入消息回复面板', rx + 128, y0 + 276, { type: 'caption', align: 'center', sem: cur.sem, ink: 'primary', maxW: 244 });
+              p.text(cur.type === '日程' ? '进入日程待办' : '进入消息回复', rx + 128, y0 + 276, { type: 'caption', align: 'center', sem: cur.sem, ink: 'primary', maxW: 244 });
               p.text('读完下滑直接归零 · 0% 透视', rx, y0 + 332, { type: 'caption', ink: 'tertiary', maxW: 262 });
             } else if (mode === 'message-reply') {
               p.dot(x0 + 18, y0 + 22, { sem: 'vector', r: 3.5 });
@@ -2079,11 +2134,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 p.pill(rx, py, 214, 42, { selected: sel, sem: sel ? 'vector' : 'neutral' });
                 p.text(rTxt, rx + 14, py + 21, { type: 'caption', sem: sel ? 'vector' : 'neutral', ink: sel ? 'primary' : 'secondary', maxW: 192 });
               });
-              p.text(replySent ? '✓ 已发出 · 读完直接消失' : '←/→ 选回复 · Space 发送', rx, y0 + 318, { type: 'caption', sem: replySent ? 'vector' : 'neutral', ink: replySent ? 'primary' : 'tertiary', maxW: 214 });
+              p.text(replySent ? '✓ 已发出 · 读完即归零' : '快捷语义回复', rx, y0 + 318, { type: 'caption', sem: replySent ? 'vector' : 'neutral', ink: replySent ? 'primary' : 'tertiary', maxW: 214 });
             } else if (mode === 'schedule-todo') {
               p.dot(x0 + 18, y0 + 22, { sem: 'intel', r: 3.5 });
               p.text('‹ 日程与待办交互面板', x0 + 32, y0 + 22, { type: 'caption', sem: 'intel', ink: 'primary', maxW: 280 });
-              p.text('←/→ 选待办 · Space 勾选', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
+              p.text('今日待办', x0 + w - 14, y0 + 22, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 210 });
               p.hair(x0 + 14, y0 + 44, x0 + w - 14, y0 + 44, { ink: 'ghost' });
 
               const splitX = x0 + 236;
@@ -2132,7 +2187,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.hair(rx, y0 + 186, x0 + w - 18, y0 + 186, { ink: 'ghost' });
               p.text('待办 1/3 完成 · 未读消息 2 条', rx, y0 + 220, { type: 'caption', sem: 'memory', ink: 'primary', maxW: 248 });
               p.pill(rx, y0 + 256, 246, 40, { selected: true, sem: 'intel' });
-              p.text('Space · 进入日程待办交互', rx + 123, y0 + 276, { type: 'caption', align: 'center', sem: 'intel', ink: 'primary', maxW: 232 });
+              p.text('查看日程待办', rx + 123, y0 + 276, { type: 'caption', align: 'center', sem: 'intel', ink: 'primary', maxW: 232 });
               p.text('零导航干扰 · 仅按需瞥见', rx, y0 + 332, { type: 'caption', ink: 'tertiary', maxW: 248 });
             }
           }
@@ -2303,7 +2358,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     const pw = Math.max(10, ((rx - x0) * Math.min(100, jb.progressPct)) / 100);
                     dp.path([[x0, jy + 22], [x0 + pw, jy + 22]], { sem: jb.sem || 'intel', stroke: 'vector', ink: 'primary' });
                   });
-                  dp.text('←/→ 切换表盘单模块', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text('后台任务运行中', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 } else if (slot === 'service') {
                   dp.text(primaryService.kicker, x0, 66, { type: 'caption', sem: 'vector', ink: 'secondary', maxW: cw - 28 });
                   dp.text(primaryService.metric, x0, 114, { type: 'hero', ink: 'primary', maxW: cw - 28 });
@@ -2312,12 +2367,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
                 } else {
                   const evSem = event.resolved ? 'vector' : (event.sem || 'memory');
                   dp.text(event.resolved ? '✓ 表盘已处理完成' : event.text, x0, 76, { type: 'body', ink: 'primary', maxW: cw - 28 });
-                  dp.text(event.resolved ? (event.resolvedText || '已归档同步') : (event.detail || 'Space 一键确认'), x0, 118, { type: 'caption', ink: 'secondary', maxW: cw - 28 });
+                  dp.text(event.resolved ? (event.resolvedText || '已归档同步') : (event.detail || '等待确认'), x0, 118, { type: 'caption', ink: 'secondary', maxW: cw - 28 });
                   dp.pill(x0, 156, 162, 42, { selected: !event.resolved, sem: evSem });
                   dp.text(event.resolved ? '✓ 已完成' : (event.actionLabel || '采纳执行'), x0 + 81, 177, { type: 'caption', align: 'center', sem: evSem, ink: 'primary', maxW: 146 });
                   dp.pill(x0 + 174, 156, 114, 42, { selected: false, sem: 'neutral' });
                   dp.text('稍后', x0 + 231, 177, { type: 'caption', align: 'center', ink: 'secondary', maxW: 96 });
-                  dp.text('Space 确认 · 放腕归零', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text('放下手腕即归零 · 0% APL', x0, ch - 18, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 }
               },
               drawFront3D(proj, dp, { u1, v1, front3dN }) {
@@ -2489,7 +2544,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     dp.text(lbl, ax + pw / 2, 175, { type: 'caption', align: 'center', sem: sel ? evSem : 'neutral', ink: sel ? 'primary' : 'secondary', maxW: pw - 10 });
                     ax += pw + 10;
                   });
-                  dp.text('←/→ 选动作 · Space 执行', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text('移开视线即归零', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 }
               },
               drawFront3D(proj, dp, { u1, v1, front3dN }) {
@@ -2569,7 +2624,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             title = '菠萝香蕉奇亚籽布丁', sub = '10 分钟 · 已识别 5 项食材',
             feedback = '⚠ 锅温偏高，调小一档搅匀', feedbackSem = 'memory',
             items = ['✓ 菠萝 / 香蕉 / 奇亚籽', '✓ 抹茶粉 / 椰枣 / 蛋白粉', '○ 缺：杏仁奶 · 蜂蜜'],
-            stepLabel = '步骤 2/3 · 实时监测中', actionLabel = 'Space · 下一步校验',
+            stepLabel = '步骤 2/3 · 实时监测中', actionLabel = '下一步校验',
             visibleBeats = 3, voiceProgress = 1, stepIdx = 0, expandedSide = false
           }) {
             const tSec = frame.time > 10000 ? frame.time * 0.001 : frame.time;
@@ -2808,7 +2863,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     dp.dot(bx + 14, by + bh / 2, { sem: a.sem, r: on ? 3.5 : 2.5, ink: on ? 'primary' : 'secondary' });
                     dp.text(shortLabel(a), bx + 26, by + bh / 2, { type: 'caption', sem: on ? a.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: bw - 34 });
                   });
-                  dp.text('Space×1 打开 · ×2 返回 · ×3 切视图', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text(`已选：${apps[sel].name}`, x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 }
               });
               return;
@@ -2818,7 +2873,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.path([[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], { closed: true, stroke: 'hair', ink: 'ghost' });
               p.brackets(x0, y0, w, h, { sem: 'intel', ink: 'secondary', stroke: 'hair' });
               p.text(`⚡ 快捷启动 · ${dofLabel}`, x0 + 16, y0 + 18, { type: 'caption', sem: 'intel', maxW: 250 });
-              p.text('Space×1 秒开 · ×3 完整列表', x0 + w - 16, y0 + 18, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 220 });
+              p.text('高频快捷入口', x0 + w - 16, y0 + 18, { type: 'caption', align: 'right', ink: 'tertiary', maxW: 220 });
               const qApps = apps.slice(0, 4);
               const cw = (w - 36 - 24) / 4;
               qApps.forEach((a, i) => {
@@ -2847,7 +2902,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.text(a.sub, bx + 14, by + 70, { type: 'caption', ink: 'tertiary', maxW: cw - 24 });
             });
             p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-            p.text(`↑↓←→ 选应用 · Space×1 打开「${apps[sel].name}」· ×2 返回`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+            p.text(`共 ${apps.length} 个独立应用 · 当前聚焦「${apps[sel].name}」`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           }
         },
         DashboardOverlay: {
@@ -2879,7 +2934,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                   dp.text(nextEvent, x0, 146, { type: 'caption', sem: 'memory', ink: 'primary', maxW: cw - 28 });
                   dp.hair(x0, 166, rx, 166, { ink: 'ghost' });
                   dp.text(`⚙ ${bgTask}`, x0, 190, { type: 'caption', sem: 'vector', ink: 'secondary', maxW: cw - 28 });
-                  dp.text('Space×1 详情 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text('空间共面锚定中', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 }
               });
               return;
@@ -2906,7 +2961,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.text(c.val, c.x + 12, c.y + 50, { type: 'caption', sem: on ? c.sem : 'neutral', ink: 'primary', maxW: c.w - 20 });
             });
             p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-            p.text('↑↓←→ 切卡片 · Space×1 详情 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+            p.text('个人常驻看板 · 实时同步', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           }
         },
         ControlCenterPanel: {
@@ -2945,7 +3000,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     dp.pill(bx, by, bw, bh, { selected: i === fi || t.on, sem: t.sem });
                     dp.text(t.label, bx + bw / 2, by + bh / 2, { type: 'caption', align: 'center', sem: t.on ? t.sem : 'neutral', ink: i === fi ? 'primary' : 'secondary', maxW: bw - 12 });
                   });
-                  dp.text('Space×1 切换 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text('设备调控就绪', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 }
               });
               return;
@@ -2970,7 +3025,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
               p.text(t.label, tx + pw / 2, ty + ph / 2, { type: 'caption', align: 'center', sem: t.on ? t.sem : 'neutral', ink: i === fi ? 'primary' : 'secondary', maxW: pw - 16 });
             });
             p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-            p.text('↑↓←→ 选设备项 · Space×1 切换 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+            p.text(`光学防漏光已就绪 · 预计续航 5.4h`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           }
         },
         NotificationCenterPanel: {
@@ -3009,7 +3064,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
                     dp.text(it.app, x0 + 24, ry + 15, { type: 'caption', sem: on ? it.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: cw - 60 });
                     dp.text(it.text, x0 + 24, ry + 34, { type: 'caption', ink: on ? 'primary' : 'tertiary', maxW: cw - 60 });
                   });
-                  dp.text('Space×1 处理 · ×2 返回', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
+                  dp.text('已读清空后 0% 残留', x0, ch - 16, { type: 'caption', ink: 'tertiary', maxW: cw - 28 });
                 }
               });
               return;
@@ -3026,11 +3081,11 @@ Check your Browserslist config to be sure that your targets are set up correctly
               if (on) p.pill(x0 + 14, ry, w - 28, 50, { selected: true, sem: it.sem });
               p.dot(x0 + 28, ry + 16, { sem: it.sem, ink: on ? 'primary' : 'secondary', r: 3.5 });
               p.text(it.app, x0 + 40, ry + 16, { type: 'caption', sem: on ? it.sem : 'neutral', ink: on ? 'primary' : 'secondary', maxW: 280 });
-              if (on) p.text(`Space ${it.action}`, x0 + w - 28, ry + 16, { type: 'caption', align: 'right', sem: it.sem, maxW: 130 });
+              if (on) p.text(it.action, x0 + w - 28, ry + 16, { type: 'caption', align: 'right', sem: it.sem, maxW: 130 });
               p.text(it.text, x0 + 40, ry + 38, { type: 'caption', ink: on ? 'primary' : 'tertiary', maxW: w - 68 });
             });
             p.hair(x0 + 16, y0 + h - 38, x0 + w - 16, y0 + h - 38, { ink: 'ghost' });
-            p.text('↑↓ 选通知 · Space×1 处理 · ×2 返回', x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
+            p.text(`聚合 ${items.length} 条未读 · 清空后 0% 残留`, x0 + 18, y0 + h - 18, { type: 'caption', ink: 'tertiary', maxW: w - 36 });
           }
         },
         GlassesHomeFace: {
@@ -4438,18 +4493,18 @@ Check your Browserslist config to be sure that your targets are set up correctly
             lumen.shell.mount({ id: 'rec-orb', component: 'TopRightOrb', priority: 'P2', level: 'dot', critical: true, props: { appType: 'ai', label: '附近活动', count: 1, sem: 'memory', expanded: false } });
             lumen.shell.mount({ id: 'rec-edge', component: 'EdgeCue', priority: 'P3', level: 'dot', props: { side: 'R', y: 260, sem: 'memory', mode: 'arc' } });
             lumen.shell.mount({ id: 'rec-fam', component: 'LumenFamiliar', priority: 'P2', level: 'dot', critical: true, props: { state: 'summoned' } });
-            lumen.shell.mount({ id: 'rec-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', critical: true, props: { mode: 'notify', sem: 'memory', sender: 'AI 主动发现', summary: '手冲杯测展 60m · 按 Space 展开' } });
+            lumen.shell.mount({ id: 'rec-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', critical: true, props: { mode: 'notify', sem: 'memory', sender: 'AI 主动发现', summary: '手冲杯测展 · 前方 60m' } });
           } else if (step === 1) {
             const bp = lumen.project6DoF(8, 1.2, st.head);
             if (bp.visible) lumen.shell.mount({ id: 'rec-pin', component: 'LandmarkPin', priority: 'P2', level: 'dot', props: { x: bp.x, y: bp.y, revealed: false, sem: 'memory' } });
             lumen.shell.mount({ id: 'rec-orb', component: 'TopRightOrb', priority: 'P2', level: 'dot', critical: true, props: { appType: 'ai', label: '活动详情', count: 1, sem: 'memory', expanded: true } });
             lumen.shell.mount({ id: 'rec-fam', component: 'LumenFamiliar', priority: 'P2', level: 'dot', critical: true, props: { state: 'pointing', pointTo: [134, 300] } });
             lumen.shell.mount({ id: 'rec-a2ui', component: 'ProactiveA2UIWindow', priority: 'P1', level: 'card', pulled: true, critical: true, props: { stage: 'open', focusAction: st.focusIdx } });
-            lumen.shell.mount({ id: 'rec-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', pulled: true, critical: true, props: { mode: 'answer', text: '←/→ 选动作 · Space 确认' } });
+            lumen.shell.mount({ id: 'rec-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', pulled: true, critical: true, props: { mode: 'answer', text: '已生成 3 项快速操作' } });
           } else if (step === 2) {
             lumen.shell.mount({ id: 'rec-fam', component: 'LumenFamiliar', priority: 'P2', level: 'dot', critical: true, props: { state: 'confirm' } });
             lumen.shell.mount({ id: 'rec-a2ui', component: 'ProactiveA2UIWindow', priority: 'P1', level: 'card', pulled: true, critical: true, props: { stage: 'receipt', focusAction: st.focusIdx, receiptText: st.proactiveReceiptText } });
-            lumen.shell.mount({ id: 'rec-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', pulled: true, critical: true, props: { mode: 'answer', text: '✓ 已执行 · Space 归档静默' } });
+            lumen.shell.mount({ id: 'rec-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', pulled: true, critical: true, props: { mode: 'answer', text: '✓ 已预约 · 即将静默归档' } });
           } else {
             lumen.shell.mount({ id: 'rec-archive-strip', component: 'AlwaysOnStrip', priority: 'P2', level: 'line', critical: true, props: { position: 'top', label: st.proactiveArchiveLabel, distText: '60m · 14:35', glyph: 'turnRight', sem: 'vector', arrived: false } });
             lumen.shell.mount({ id: 'rec-fam', component: 'LumenFamiliar', priority: 'P3', level: 'dot', critical: true, props: { state: 'dormant' } });
@@ -4464,7 +4519,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
           const step = st.chainStep % 3;
           if (step === 0) {
             lumen.shell.mount({ id: 'm6-edge', component: 'EdgeCue', priority: 'P3', level: 'dot', props: { side: 'R', y: 360, sem: 'memory', mode: 'arc' } });
-            lumen.shell.mount({ id: 'm6-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', critical: true, props: { mode: 'notify', sem: 'memory', sender: '6DoF 标靶路由', summary: 'AI 洞察已送达展台 · Space 查看' } });
+            lumen.shell.mount({ id: 'm6-cap', component: 'GlanceCapsule', priority: 'P2', level: 'line', critical: true, props: { mode: 'notify', sem: 'memory', sender: '6DoF 标靶路由', summary: 'AI 洞察已投递至桌面展台' } });
           } else if (step === 1) {
             const pose = getDeskSlamPose();
             const basis = lumen.buildSlamBasis(pose);
@@ -4593,7 +4648,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
             // Stage 1: Proactive Environmental Side Push (Z-RAIL-R + EdgeCue, Z-CORE 100% clear)
             lumen.shell.mount({ id: 'ao-edge', component: 'EdgeCue', priority: 'P2', level: 'dot', props: { side: 'R', y: 240, sem: 'intel', mode: 'arc' } });
             lumen.shell.mount({ id: 'ao-side', component: 'RailWidget', priority: 'P2', level: 'line', critical: true, props: { side: 'R', slot: 0, value: `${distLeft}m`, label: '洗手间 · 前右', glanced: true } });
-            lumen.shell.mount({ id: 'ao-side2', component: 'RailWidget', priority: 'P3', level: 'line', props: { side: 'R', slot: 1, value: 'B1', label: 'Space 伴随', glanced: true } });
+            lumen.shell.mount({ id: 'ao-side2', component: 'RailWidget', priority: 'P3', level: 'line', props: { side: 'R', slot: 1, value: 'B1', label: '开启伴随', glanced: true } });
           } else {
             // Stage 2 / 3: Always-On Continuous Companion Strip at TOP or BOTTOM (strictly outside Z-CLEAR!)
             lumen.shell.mount({
@@ -4818,7 +4873,13 @@ Check your Browserslist config to be sure that your targets are set up correctly
       presentationMode: false, // V3 Presentation Mode: Maximized stage + focused right settings drawer!
       osOverlay: null,         // null | 'app-quick' | 'app-grid' | 'dashboard' | 'control' | 'notify'
       osAppLaunchMode: 'grid', // 'quick' | 'grid'
-      osDoFMode: '0dof',       // '0dof' | '3dof-gimbal' | '3dof-pocket' | '6dof-watch' | '6dof-desk'
+      osDoFMode: '0dof',
+      globalDofPolicy: 'optimal', // 'optimal' | '0dof' | '3dof-gimbal' | '3dof-pocket'
+      sbPlaying: false,
+      sbIndex: 0,
+      sbElapsedMs: 0,
+      sbLastTickTs: 0,
+      sbCueStage: 0,       // '0dof' | '3dof-gimbal' | '3dof-pocket' | '6dof-watch' | '6dof-desk'
       osFocusIdx: 0,
       deviceBrightnessPct: 78,
       deviceDnd: false,
@@ -5253,11 +5314,278 @@ Check your Browserslist config to be sure that your targets are set up correctly
       syncToolbarUI();
     }
 
+    // ═══════════════════════════════════════════════════════════════════════════
+    // GLOBAL DoF GOVERNANCE MATRIX + 10-ACT COMPLETE ONE-DAY STORYBOARD ENGINE
+    // ═══════════════════════════════════════════════════════════════════════════
+    function resolveOptimalDoF(sc, st) {
+      if (st.spatialMode === 'marker-watch') return { mode: '6dof-watch', label: '6DoF 手表互斥', reason: '抬腕锚定表盘，放下手腕瞬间 0% APL' };
+      if (st.spatialMode === 'marker-desk') return { mode: '6dof-desk', label: '6DoF 桌面展台互斥', reason: '注视展台展开 3D 宠物/看板，移目即归零' };
+      if (st.osOverlay) return { mode: '0dof', label: '0DoF 居中瞬态工具', reason: '系统四向面板属 3–8 秒高频操作，居中即用即收' };
+      if (sc.id === 'os-home') {
+        const walking = (st.speedMps || 0) > 0.35;
+        return walking
+          ? { mode: '0dof', label: '0DoF 顶部天幕 (步行安全)', reason: '步行自动折叠静态 Pin，中心与地面 0% 遮挡' }
+          : { mode: '3dof-gimbal', label: '3DoF 云台表盘 (静止)', reason: '静止微晃不粘脸，走动自动切 0DoF 顶部天幕' };
+      }
+      if (sc.cat === 'live') return { mode: '6dof-world', label: '原生 6DoF 物理空间锚定', reason: '食材/展品/零件/棋盘标签必须死锁真实物体' };
+      if (sc.cat === 'vui') return { mode: '3dof-gimbal', label: '3DoF 云台对话 (可存侧袋)', reason: '对话微晃不晕，居中主答、三击扩展右侧详情' };
+      if (sc.id === 'notify-6dof') return { mode: '6dof-desk', label: '6DoF 跨空间标靶投递', reason: '空中零弹窗，静默路由至桌面展台' };
+      if (sc.id === 'notify-3dof' || sc.id === 't2-ambient' || sc.id === 't2-sandbox') {
+        return { mode: '3dof-gimbal', label: '3DoF 侧轨/云台 + 6DoF 括号', reason: '正视现实 0 干扰，转头瞥见轻服务与物体括号' };
+      }
+      if (sc.id === 't1-nav' || sc.id === 't1-nav-fusion') {
+        return { mode: '0dof', label: '0DoF 安全 HUD + 6DoF 路面人字纹', reason: 'HUD 随眼保安全，箭头钉路面，低头展 2.5D 沙盘' };
+      }
+      if (sc.cat === '1' || sc.id === 'notify-0dof' || sc.id === 't2-alwayson') {
+        return { mode: '0dof', label: '0DoF 外围避中心', reason: '步行移动绝不强迫转头，读完 0% 零残留' };
+      }
+      if (sc.cat === '3') {
+        const walking = (st.speedMps || 0) >= 1.05;
+        return walking
+          ? { mode: '0dof', label: '0DoF PiR 步行降级', reason: '起身走动自动缩为角落小窗，优先现实安全' }
+          : { mode: '3dof-gimbal', label: '3DoF 云台大屏 (静坐防晕)', reason: '沙发静坐如悬空影院，微微转头不晃眼' };
+      }
+      return { mode: '0dof', label: '0DoF 随眼', reason: '轻量化随眼显示' };
+    }
+
+    function getEffectiveGlobalDoF(sc, st) {
+      const opt = resolveOptimalDoF(sc, st);
+      if (st.spatialMode !== 'standard') return opt;
+      if (sc.cat === 'live') return opt; // Physical 6DoF world tags NEVER degrade to 3DoF floating cards
+      if (st.globalDofPolicy === 'optimal') return opt;
+      if (st.globalDofPolicy === '0dof') return { mode: '0dof', label: '0DoF 全局随眼 (已覆盖)', reason: '已关闭全局 3DoF 浮动；物理 6DoF 箭头/标签仍保持空间锚定' };
+      if (st.globalDofPolicy === '3dof-gimbal') return { mode: '3dof-gimbal', label: '3DoF 全局云台 (已覆盖)', reason: '全局开启 3DoF 云台软跟随（拖拽画面转头可体验柔和滞后）' };
+      if (st.globalDofPolicy === '3dof-pocket') return { mode: '3dof-pocket', label: '3DoF 全局口袋 +18° (已覆盖)', reason: '界面停靠右侧 +18° 侧袋，直视前方 0% 遮挡，右转头唤出' };
+      return opt;
+    }
+
+    const STORYBOARD_ACTS = [
+      {
+        id: 'act-1', time: '08:00', title: 'Act 1 · 晨起表盘与系统面板',
+        beats: [
+          { sc: 'os-home', dur: 5200, title: 'OS0 · 点亮眼镜主页表盘', narration: '戴上眼镜点亮顶部天幕表盘（0.38% APL），下半屏 82% 现实完全通透；随后展示抬头天空带。', cue: 'home-sky' },
+          { sc: 'os-apps', dur: 4800, title: 'OS1 · 快捷启动条 & 应用列表', narration: '左划呼出高频快捷启动条，三击展开居中 6 应用光雕网格，随时启动独立应用。', cue: 'apps-toggle' },
+          { sc: 'os-dashboard', dur: 4200, title: 'OS2 · 个人常驻看板', narration: '右划查看时间、阵雨预警、下场评审日程与后台 Agent 进度。' },
+          { sc: 'os-control', dur: 4400, title: 'OS3 · 全局控制与设备调控', narration: '实时调控入眼亮度、语音播报、勿扰专注与防漏光隐私模式。', cue: 'ctrl-dim' },
+          { sc: 'os-notify', dur: 4800, title: 'OS4 · 通知中心与 0% 零残留', narration: '上划进入聚合通知中心，全部已读清空后画面严格归零（0.00% APL）。', cue: 'notif-clear' }
+        ]
+      },
+      {
+        id: 'act-2', time: '08:30', title: 'Act 2 · 晨间厨房 Live AI',
+        beats: [
+          { sc: 'live-cooking', dur: 6000, title: 'L1 · 智能学习做饭 (6DoF 食材+纠偏)', narration: '6DoF 锚定厨台食材与煎锅温控，随眼神停留渐进释放步骤与实时火候纠偏。', cue: 'live-deepen' },
+          { sc: 'live-english', dur: 5200, title: 'L5 · 实时实景英语陪练', narration: '注视餐桌实物自动浮现 6DoF 词标，居中轻教练引导情景跟读与连读纠音。', cue: 'live-deepen' }
+        ]
+      },
+      {
+        id: 'act-3', time: '09:15', title: 'Act 3 · 出门前 VUI 语音助手',
+        beats: [
+          { sc: 'vui-weather', dur: 5400, title: 'V1 · 问天气 + 6 小时降水图', narration: '长按 Space 唤醒光灵，居中先给极简结论，三击展开右侧完整 6 小时降水趋势。', cue: 'vui-expand' },
+          { sc: 'vui-news', dur: 5200, title: 'V2 · 问新闻 + 高价值信源下钻', narration: '多源交叉核验，支持展开右侧信源对照与无白底光学全文阅读器。', cue: 'vui-expand' },
+          { sc: 'vui-video', dur: 5200, title: 'V3 · 视频教程播放 (步行转 PiR)', narration: '暗部透明羽化视频教程；起身步行时自动缩至右下角 Z-INTEL PiR 小窗。', cue: 'walk-pir' },
+          { sc: 'vui-cafe', dur: 5400, title: 'V4 · 找安静咖啡店 + 联动地图', narration: '3DoF 云台推荐 3 家安静咖啡馆，三击展开右侧小地图对比，一键切入步行导航。', cue: 'vui-expand' }
+        ]
+      },
+      {
+        id: 'act-4', time: '09:40', title: 'Act 4 · 步行通勤与融合导航',
+        beats: [
+          { sc: 't1-oneday-walk', dur: 6400, title: '1A/N1 · 步行通知 One Day 全链路', narration: '非导航步行仅亮右上角 1% 圆标 → 居中展开详情与回消息 → 读完直接 0% 消失。', cue: 'chain-full' },
+          { sc: 't1-walk-board', dur: 4400, title: '1B · 步行居中轻信息看板', narration: '步行中主动瞥一眼日程待办，居中双栏光雕窗，看完即收零斜视。' },
+          { sc: 't1-nav', dur: 4600, title: '1C · VOR 步行导航 + 路口人字纹', narration: '人脑 VOR 稳定前进光流，路口距离实时递减并浮现路面 6DoF 人字纹。' },
+          { sc: 't1-intel', dur: 4400, title: '1D · 步行语音 + Z-INTEL 微地图', narration: '行走中询问洗手间，光灵指向右下角航向朝上微地图，中心 0 遮挡。' },
+          { sc: 't1-nav-fusion', dur: 7400, title: '1E · 1C+1D 融合导航 (+低头沙盘+抬头天空)', narration: '全模态融合：语音 + 基础 HUD + 微地图 + 路面人字纹；自动演示低头 2.5D 沙盘与抬头天空带！', cue: 'fusion-pitch' }
+        ]
+      },
+      {
+        id: 'act-5', time: '10:05', title: 'Act 5 · 6DoF 手表标靶互斥',
+        beats: [
+          { sc: 'os-home', spatial: 'marker-watch', dur: 6800, title: '⌚ 6DoF 手表表盘互斥模式', narration: '抬腕自动激活手表 6DoF 立体全息窗（主服务 → 后台任务 → 通知流），常规 HUD 归零，放腕 0% APL。', cue: 'watch-cycle' }
+        ]
+      },
+      {
+        id: 'act-6', time: '10:30', title: 'Act 6 · 城市轻感知与咖啡馆',
+        beats: [
+          { sc: 't2-alwayson', dur: 5600, title: '2A · Always-On 找洗手间伴随', narration: '环境识别右侧轻推提示 → 转为顶/底部极轻持续伴随条 → 抵达后自动熄灭。', cue: 'chain-full' },
+          { sc: 'notify-3dof', dur: 5800, title: 'N2 · AI 主动推荐完整闭环', narration: '3DoF 侧边微提示 → 用户确认居中展开 A2UI 卡片 → 预约回执 → 静默归档。', cue: 'chain-full' },
+          { sc: 't2-ambient', dur: 5000, title: '2B · 注视物体括号 + 3DoF 侧轨', narration: '静坐咖啡馆：正视只对注视的咖啡杯亮四角括号，左右转头瞥见 3DoF 侧轨微件。', cue: 'yaw-glance' },
+          { sc: 't2-sandbox', dur: 4600, title: '2C · 主动出发低语 + 2.5D 沙盘', narration: '临近出发前 5 分钟低语提醒，右侧展开 2.5D 站点路线沙盘。' }
+        ]
+      },
+      {
+        id: 'act-7', time: '14:00', title: 'Act 7 · 桌面展台 6DoF 工作舱',
+        beats: [
+          { sc: 'os-home', spatial: 'marker-desk', dur: 6800, title: '▣ 6DoF 桌面展台互斥 (3D 宠物+看板)', narration: '注视桌面展台展开 3D 立体虚拟宠物与固定看板，头位左右绕行呈现真 6DoF 视差。', cue: 'desk-orbit' },
+          { sc: 'notify-6dof', dur: 5600, title: 'N3 · 6DoF 跨空间通知静默投递', narration: '空中零弹窗打扰，AI 洞察静默路由至桌面展台，转头锁焦处理后回正归零。', cue: 'chain-full' }
+        ]
+      },
+      {
+        id: 'act-8', time: '16:30', title: 'Act 8 · 午后生活 Live AI 四场景',
+        beats: [
+          { sc: 'live-museum', dur: 5200, title: 'L2 · 智能看展 (6DoF 细节导览)', narration: '随视角移动锁定画作细节，停留后逐步展开创作背景与光影解析。', cue: 'live-deepen' },
+          { sc: 'live-shopping', dur: 5000, title: 'L3 · 商超货架并行比价与避雷', narration: '6DoF 货架并行条直观对比配料与性价比，无挡板卡片遮挡商品。', cue: 'live-deepen' },
+          { sc: 'live-manual', dur: 5200, title: 'L4 · 智能说明书 (6DoF 组装纠错)', narration: '分步高亮实体零件装配位，实时检测漏装垫片并给出纠偏。', cue: 'live-deepen' },
+          { sc: 'live-copilot', dur: 5000, title: 'L6 · 实时棋盘博弈提示器', narration: '6DoF 棋盘投影最优走法箭头与胜率评估条，边下边看零遮挡。', cue: 'live-deepen' }
+        ]
+      },
+      {
+        id: 'act-9', time: '20:30', title: 'Act 9 · 晚间静坐轻阅读 (3DoF 云台)',
+        beats: [
+          { sc: 't3-wa', dur: 4600, title: '3B · WhatsApp 零气泡消息流', narration: '去除白底气泡，3DoF 云台悬浮线程 + 底部快捷语义回复。' },
+          { sc: 't3-news', dur: 4600, title: '3C · News 分块语义阅读器', narration: '整页翻阅取代易晕滚动，琥珀高亮「与你有关」个人洞察。' },
+          { sc: 't3-reddit', dur: 4600, title: '3D · Reddit 二级发丝评论树', narration: '最多 2 级缩进 + 1px 发丝竖线，极低光负荷轻松刷帖。' }
+        ]
+      },
+      {
+        id: 'act-10', time: '21:45', title: 'Act 10 · 晚间影音与矢量街机',
+        beats: [
+          { sc: 't3-ig', dur: 4600, title: '3A · Instagram 4:5 漂浮舞台', narration: '剥离白框与顶栏，照片暗部透明融入夜晚客厅环境。' },
+          { sc: 't3-tiktok', dur: 5600, title: '3E · TikTok 9:16 + 起身自动转 PiR', narration: '静坐 3DoF 大屏刷短视频；起身走动自动缩为角落 PiR 小窗保安全！', cue: 'walk-pir' },
+          { sc: 't3-game', dur: 5000, title: '3F · Mini-Game 实时矢量街机', narration: '纯发光矢量线框街机游戏，零光雾收官完整一天体验。' }
+        ]
+      }
+    ];
+
+    const STORYBOARD_FLAT = [];
+    STORYBOARD_ACTS.forEach((act, actIdx) => {
+      act.beats.forEach((b, beatIdx) => {
+        STORYBOARD_FLAT.push({ ...b, actIdx, beatIdx, actId: act.id, actTime: act.time, actTitle: act.title });
+      });
+    });
+
+    function runStoryboardBeat(idx, autoPlay = true) {
+      const clamped = ((idx % STORYBOARD_FLAT.length) + STORYBOARD_FLAT.length) % STORYBOARD_FLAT.length;
+      state.sbIndex = clamped;
+      state.sbElapsedMs = 0;
+      state.sbCueStage = 0;
+      state.sbLastTickTs = performance.now();
+      state.sbPlaying = autoPlay;
+      const item = STORYBOARD_FLAT[clamped];
+
+      // Reset transient pose & overlays cleanly
+      state.osOverlay = null;
+      state.vuiExpandedSide = false;
+      state.liveExpandedSide = false;
+      state.pulledCard = false;
+      if (state.globalDofPolicy === 'optimal') state.osDoFMode = '0dof';
+      setCamTarget([0, 0, 0]); setYawTarget(0); setPitchTarget(0);
+
+      if (item.spatial === 'marker-watch') {
+        selectScenario('t1-nav', true);
+        setSpatialMode('marker-watch');
+        state.watchSlot = 'service';
+        state.wristRaised = true;
+      } else if (item.spatial === 'marker-desk') {
+        selectScenario('t2-ambient', true);
+        setSpatialMode('marker-desk');
+        state.deskSlot = 'pet';
+        setYawTarget(6.5); setPitchTarget(-1.5);
+      } else {
+        selectScenario(item.sc, false);
+        if (item.sc === 'os-apps') { state.osOverlay = 'app-quick'; state.osAppLaunchMode = 'quick'; }
+        else if (item.sc === 'os-dashboard') state.osOverlay = 'dashboard';
+        else if (item.sc === 'os-control') state.osOverlay = 'control';
+        else if (item.sc === 'os-notify') { state.osOverlay = 'notify'; state.osNotifsCleared = false; }
+      }
+      // Keep gimbal synchronized on beat start
+      state.gimbalYaw = state.head.yawDeg;
+      state.gimbalPitch = state.head.pitchDeg;
+      syncStoryboardUI();
+      syncToolbarUI();
+    }
+
+    function stepStoryboardCue(item, pct) {
+      if (!item.cue) return;
+      if (item.cue === 'home-sky' && pct > 0.52 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; setPitchTarget(24);
+      } else if (item.cue === 'apps-toggle' && pct > 0.45 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; state.osOverlay = 'app-grid'; state.osAppLaunchMode = 'grid'; state.morphStart = performance.now(); syncToolbarUI();
+      } else if (item.cue === 'ctrl-dim' && pct > 0.48 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; state.deviceBrightnessPct = 42; state.devicePrivacyGlow = true; syncToolbarUI();
+      } else if (item.cue === 'ctrl-dim' && pct > 0.85 && state.sbCueStage === 1) {
+        state.sbCueStage = 2; state.deviceBrightnessPct = 78; state.devicePrivacyGlow = false; syncToolbarUI();
+      } else if (item.cue === 'notif-clear' && pct > 0.62 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; state.osNotifsCleared = true; syncToolbarUI();
+      } else if (item.cue === 'live-deepen' && pct > 0.32 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; enterLiveDepth(2, performance.now());
+      } else if (item.cue === 'vui-expand' && pct > 0.50 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; state.vuiExpandedSide = true; state.vuiStartTs = performance.now() - 3200; state.morphStart = performance.now(); syncToolbarUI();
+      } else if (item.cue === 'walk-pir' && pct > 0.50 && state.sbCueStage === 0) {
+        state.sbCueStage = 1; state.speedMps = 1.35; document.getElementById('slider-speed').value = '1.35'; syncToolbarUI();
+      } else if (item.cue === 'chain-full') {
+        if (pct > 0.28 && state.sbCueStage === 0) { state.sbCueStage = 1; advanceChainStep(); }
+        else if (pct > 0.58 && state.sbCueStage === 1) { state.sbCueStage = 2; advanceChainStep(); }
+        else if (pct > 0.84 && state.sbCueStage === 2) { state.sbCueStage = 3; advanceChainStep(); }
+      } else if (item.cue === 'fusion-pitch') {
+        if (pct > 0.36 && state.sbCueStage === 0) { state.sbCueStage = 1; setPitchTarget(-26); }
+        else if (pct > 0.72 && state.sbCueStage === 1) { state.sbCueStage = 2; setPitchTarget(24); }
+      } else if (item.cue === 'watch-cycle') {
+        if (pct > 0.33 && state.sbCueStage === 0) { state.sbCueStage = 1; state.watchSlot = 'jobs'; setYawTarget(-8); syncToolbarUI(); }
+        else if (pct > 0.66 && state.sbCueStage === 1) { state.sbCueStage = 2; state.watchSlot = 'notify'; setYawTarget(6); syncToolbarUI(); }
+      } else if (item.cue === 'desk-orbit') {
+        if (pct > 0.32 && state.sbCueStage === 0) { state.sbCueStage = 1; setCamTarget([-0.22, 0, 0]); }
+        else if (pct > 0.64 && state.sbCueStage === 1) { state.sbCueStage = 2; state.deskSlot = 'widget'; setCamTarget([0.20, 0, 0]); syncToolbarUI(); }
+      } else if (item.cue === 'yaw-glance') {
+        if (pct > 0.35 && state.sbCueStage === 0) { state.sbCueStage = 1; setYawTarget(-16); }
+        else if (pct > 0.70 && state.sbCueStage === 1) { state.sbCueStage = 2; setYawTarget(16); }
+      }
+    }
+
+    function syncStoryboardUI() {
+      const item = STORYBOARD_FLAT[state.sbIndex] || STORYBOARD_FLAT[0];
+      const timeEl = document.getElementById('sb-time-pill');
+      const actEl = document.getElementById('sb-act-title');
+      const cntEl = document.getElementById('sb-step-counter');
+      const scEl = document.getElementById('sb-scene-title');
+      const narEl = document.getElementById('sb-narration');
+      const playBtn = document.getElementById('btn-sb-play');
+      const dofBadge = document.getElementById('sb-dof-badge');
+      if (timeEl) timeEl.textContent = item.actTime;
+      if (actEl) actEl.textContent = item.actTitle;
+      if (cntEl) cntEl.textContent = `${state.sbIndex + 1} / ${STORYBOARD_FLAT.length}`;
+      if (scEl) scEl.textContent = item.title;
+      if (narEl) narEl.textContent = item.narration;
+      if (playBtn) playBtn.textContent = state.sbPlaying ? '⏸ 暂停演示' : '▶ 继续播放';
+      const eff = getEffectiveGlobalDoF(currentScenario(), state);
+      if (dofBadge) dofBadge.textContent = eff.label;
+
+      const grid = document.getElementById('sb-act-grid');
+      if (grid) {
+        grid.innerHTML = STORYBOARD_ACTS.map((a, idx) => {
+          const on = idx === item.actIdx;
+          return `<button type="button" data-sb-act="${idx}" class="text-left px-2 py-1 rounded-lg border text-[11px] truncate transition cursor-pointer ${on ? 'bg-blue-600 text-white border-blue-600 font-semibold' : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300'}">${a.time} ${a.title.replace(/^Act \d+ · /, '')}</button>`;
+        }).join('');
+        grid.querySelectorAll('[data-sb-act]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const aIdx = Number(b.dataset.sbAct);
+            const firstFlat = STORYBOARD_FLAT.findIndex((x) => x.actIdx === aIdx);
+            if (firstFlat >= 0) runStoryboardBeat(firstFlat, true);
+          });
+        });
+      }
+      const pills = document.getElementById('sb-scene-pills');
+      if (pills) {
+        const act = STORYBOARD_ACTS[item.actIdx];
+        pills.innerHTML = act.beats.map((b, bi) => {
+          const flatIdx = STORYBOARD_FLAT.findIndex((x) => x.actIdx === item.actIdx && x.beatIdx === bi);
+          const on = flatIdx === state.sbIndex;
+          return `<button type="button" data-sb-flat="${flatIdx}" class="px-2 py-0.5 rounded-md border text-[10px] transition cursor-pointer ${on ? 'bg-blue-50 text-blue-700 border-blue-300 font-semibold' : 'bg-slate-50 text-slate-500 border-slate-200 hover:text-slate-800'}">${b.title.split(' · ')[0]}</button>`;
+        }).join('');
+        pills.querySelectorAll('[data-sb-flat]').forEach((b) => {
+          b.addEventListener('click', () => runStoryboardBeat(Number(b.dataset.sbFlat), true));
+        });
+      }
+    }
+
     function setPresentationMode(on) {
       state.presentationMode = !!on;
       document.body.classList.toggle('presentation-mode', state.presentationMode);
-      if (state.presentationMode && state.activeTab !== 'viewport') {
-        document.getElementById('tab-btn-viewport')?.click();
+      if (state.presentationMode) {
+        if (state.activeTab !== 'viewport') document.getElementById('tab-btn-viewport')?.click();
+        runStoryboardBeat(0, true);
+      } else {
+        state.sbPlaying = false;
+        SoundEngine.stop();
+        syncStoryboardUI();
       }
       SoundEngine.earcon('confirm');
     }
@@ -5530,7 +5858,17 @@ Check your Browserslist config to be sure that your targets are set up correctly
           b.className = b.dataset.osDof === effDof ? 'v3-btn-soft v3-btn-soft-active !py-1 !px-1.5' : 'v3-btn-soft !py-1 !px-1.5';
         });
         const dofNames = { '0dof': '0DoF 随眼', '3dof-gimbal': '3DoF 云台', '3dof-pocket': '3DoF 口袋 +18°', '6dof-watch': '6DoF 手表表盘', '6dof-desk': '6DoF 桌面展台' };
-        const pill = document.getElementById('os-active-dof-pill');
+        // Sync Global DoF Policy selector & live rationale
+      const effGlobalDoF = getEffectiveGlobalDoF(currentScenario(), state);
+      document.querySelectorAll('[data-global-dof]').forEach((b) => {
+        b.className = b.dataset.globalDof === state.globalDofPolicy ? 'v3-btn-soft v3-btn-soft-active !py-1 !px-1 text-[11px]' : 'v3-btn-soft !py-1 !px-1 text-[11px]';
+      });
+      const gdBadge = document.getElementById('global-dof-active-badge');
+      const gdReason = document.getElementById('global-dof-rationale');
+      if (gdBadge) gdBadge.textContent = effGlobalDoF.label;
+      if (gdReason) gdReason.textContent = effGlobalDoF.reason;
+
+      const pill = document.getElementById('os-active-dof-pill');
         if (pill) pill.textContent = `当前锚定：${dofNames[effDof] || '0DoF'}`;
         const badge = document.getElementById('os-panel-mode-badge');
         if (badge) badge.textContent = dofNames[effDof] || '0DoF';
@@ -5710,7 +6048,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       if (locked) {
         const petMeta = {
           working:  { label: '工作中 · 整理纪要', progress: 76, sub: '已汇总 3 份文档 · 指标已对齐' },
-          alerting: { label: '发现新提示！',     progress: 100, sub: '展示台有新洞察 · Space 处理' },
+          alerting: { label: '发现新提示！',     progress: 100, sub: '展示台有新洞察待确认' },
           focus:    { label: '专注番茄 · 18:40', progress: 64, sub: '屏蔽非 P0 · 距小憩 6 分钟' },
           confirm:  { label: '已为你处理完成',   progress: 100, sub: '摘要已归档 · 移目即回零' }
         }[st.petState] || { label: '工作中 · 整理纪要', progress: 76, sub: '已汇总 3 份文档 · 指标已对齐' };
@@ -5805,7 +6143,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const vuiPlacement = (st.vuiExpandedSide || mode === '3dof-pocket' || mode === '3dof-scene-anchor') ? 'side' : 'center';
       // Deduplicate bottom GlanceCapsule when centered A2UI card already shows the primary answer (ADR-005)
       if (effBoardAlpha > 0.35 && vuiPlacement === 'center' && (phase === 'responding' || phase === 'followup')) {
-        capProps = { mode: 'answer', text: '↑↓←→ 切换 · Space×1 确认 · ×3 展开右侧详情' };
+        capProps = { mode: 'answer', text: script.title || '光灵已响应 · 可展开右侧详情' };
       }
       const pointTarget = (effBoardAlpha > 0.25 && vuiPlacement === 'side')
         ? [Math.max(240, Math.min(760, 504 + a2uiDx)), Math.max(120, Math.min(480, 300 + a2uiDy))]
@@ -6014,6 +6352,55 @@ Check your Browserslist config to be sure that your targets are set up correctly
             if (state.injectViolation) {
               lumen.shell.mount({ id: 'bad-push', component: 'MapSandbox', priority: 'P2', level: 'card', pulled: false, props: { title: '违规强推面板', dist: '50m', place: '未经用户 Pull' } });
               lumen.shell.mount({ id: 'bad-center', component: 'LandmarkPin', priority: 'P2', level: 'dot', props: { x: 370, y: 295, revealed: true, name: '违规中央文字', fact: '侵入 Z-CLEAR / Z-CORE' } });
+            }
+          }
+        }
+
+        // Universal Global DoF Policy Transform (applies uniformly across OS / VUI / Tier 1-3 while preserving native 6DoF world tags & P0 safety!)
+        if (!isMarkerMode && !state.panicCleared) {
+          const effDoF = getEffectiveGlobalDoF(sc, state);
+          if (effDoF.mode === '3dof-gimbal' || effDoF.mode === '3dof-pocket') {
+            const gDx = (state.gimbalYaw - state.head.yawDeg) * lumen.PPD;
+            const gDy = (state.head.pitchDeg - state.gimbalPitch) * lumen.PPD * 0.65;
+            const dYawP = 18 - state.head.yawDeg;
+            const pDist = Math.hypot(dYawP, -state.head.pitchDeg);
+            const tP = Math.min(1, Math.max(0, (15 - pDist) / 8.5));
+            const pAlpha = tP * tP * (3 - 2 * tP);
+            const pDx = dYawP * lumen.PPD;
+            const pDy = state.head.pitchDeg * lumen.PPD * 0.6;
+            let anyPocketHidden = false;
+            lumen.shell.surfaces.forEach((s) => {
+              if (s.priority === 'P0' || s.comp.meta.layer === 'world' || s.component === 'EdgeCue' || s.component === 'SkyCanopy' || s.component === 'GroundSandbox') return;
+              if (s.spatial3DoF) return; // Already positioned by dedicated 3DoF handler
+              if (effDoF.mode === '3dof-gimbal') {
+                s.spatial3DoF = true;
+                s.dx = (s.dx || 0) + gDx;
+                s.dy = (s.dy || 0) + gDy;
+              } else if (effDoF.mode === '3dof-pocket') {
+                s.spatial3DoF = true;
+                s.dx = (s.dx || 0) + pDx;
+                s.dy = (s.dy || 0) + pDy;
+                s.alpha = (s.alpha ?? 1) * pAlpha;
+                if (pAlpha < 0.08) anyPocketHidden = true;
+              }
+            });
+            if (anyPocketHidden) {
+              lumen.shell.mount({ id: 'global-pocket-cue', component: 'EdgeCue', priority: 'P2', level: 'dot', props: { side: 'R', y: 300, sem: 'intel', mode: 'arc' } });
+            }
+          }
+        }
+
+        // Presentation Mode One-Day Storyboard Auto-Play Engine
+        if (state.presentationMode && state.sbPlaying) {
+          const item = STORYBOARD_FLAT[state.sbIndex];
+          if (item) {
+            state.sbElapsedMs += dt * 1000;
+            const pct = Math.min(1, state.sbElapsedMs / item.dur);
+            const bar = document.getElementById('sb-progress-bar');
+            if (bar) bar.style.width = `${(pct * 100).toFixed(1)}%`;
+            stepStoryboardCue(item, pct);
+            if (state.sbElapsedMs >= item.dur) {
+              runStoryboardBeat(state.sbIndex + 1, true);
             }
           }
         }
@@ -6429,6 +6816,37 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     document.getElementById('act-scrub-prev').addEventListener('click', () => doDirectionalFocus(-1, 0));
     document.getElementById('act-scrub-next').addEventListener('click', () => doDirectionalFocus(1, 0));
+    document.getElementById('act-focus-up')?.addEventListener('click', () => doDirectionalFocus(0, -1));
+    document.getElementById('act-focus-down')?.addEventListener('click', () => doDirectionalFocus(0, 1));
+    document.querySelectorAll('[data-global-dof]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.globalDofPolicy = b.dataset.globalDof;
+        if (state.spatialMode !== 'standard') setSpatialMode('standard');
+        state.gimbalYaw = state.head.yawDeg;
+        state.gimbalPitch = state.head.pitchDeg;
+        if (state.globalDofPolicy === '3dof-pocket') setYawTarget(18);
+        else setYawTarget(0);
+        if (state.globalDofPolicy === '0dof' || state.globalDofPolicy === 'optimal') state.osDoFMode = '0dof';
+        else if (state.globalDofPolicy === '3dof-gimbal') state.osDoFMode = '3dof-gimbal';
+        else if (state.globalDofPolicy === '3dof-pocket') state.osDoFMode = '3dof-pocket';
+        SoundEngine.earcon('confirm');
+        syncToolbarUI();
+        if (state.presentationMode) syncStoryboardUI();
+      });
+    });
+    document.getElementById('btn-sb-play')?.addEventListener('click', () => {
+      state.sbPlaying = !state.sbPlaying;
+      state.sbLastTickTs = performance.now();
+      SoundEngine.earcon('confirm');
+      syncStoryboardUI();
+    });
+    document.getElementById('btn-sb-prev')?.addEventListener('click', () => runStoryboardBeat(state.sbIndex - 1, state.sbPlaying));
+    document.getElementById('btn-sb-next')?.addEventListener('click', () => runStoryboardBeat(state.sbIndex + 1, state.sbPlaying));
+    document.getElementById('btn-sb-replay-act')?.addEventListener('click', () => {
+      const cur = STORYBOARD_FLAT[state.sbIndex];
+      const firstInAct = STORYBOARD_FLAT.findIndex((x) => x.actIdx === cur.actIdx);
+      runStoryboardBeat(firstInAct >= 0 ? firstInAct : 0, true);
+    });
     document.getElementById('act-pull').addEventListener('click', doExpandMore);
     document.getElementById('act-tap').addEventListener('click', doTapConfirm);
     document.getElementById('act-double').addEventListener('click', () => { state.liked = !state.liked; SoundEngine.earcon('confirm'); });
