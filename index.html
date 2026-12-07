@@ -3,11 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lumen Shell v2 · 800×600 光波导全能 Personal Agent 与立体空间框架工作台</title>
-  <meta name="description" content="Executable System UI Framework Workbench v2: VOR-stabilized forward walking, overcast default, pitch-gated SkyCanopy & GroundSandbox, embodied LumenFamiliar 5-phase VUI x A2UI with real audio, and 23 governed optical components." />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <title>Lumen Shell v2.3 · 800×600 光波导全能 Personal Agent 与立体空间框架工作台</title>
+  <meta name="description" content="Executable System UI Framework Workbench v2.3: VOR-stabilized forward walking, overcast default, context-gated SkyCanopy & GroundSandbox (ADR-005), centered-first VUI, 6 polymorphic Live AI modes with Neural TTS, and 6DoF SLAM markers." />
+  <script src="./assets/tailwindcss.min.js"></script>
   <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f6f7f9;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --border: #dfe4ec;
+      --card-border: #edf1f6;
+      --primary: #0f172a;
+      --primary-foreground: #f8fafc;
+      --secondary: #eef2f7;
+      --code-foreground: #0284c7;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        --background: #0d1016;
+        --card: #141821;
+        --foreground: #eef2f7;
+        --muted-foreground: #94a3b8;
+        --border: #262e3d;
+        --card-border: #1d2330;
+        --primary: #f1f5f9;
+        --primary-foreground: #0d1016;
+        --secondary: #1d2433;
+        --code-foreground: #38bdf8;
+        --success: #34d399;
+        --warning: #fbbf24;
+        --error: #fb7185;
+      }
+    }
+    :root.dark {
+      color-scheme: dark;
+      --background: #0d1016;
+      --card: #141821;
+      --foreground: #eef2f7;
+      --muted-foreground: #94a3b8;
+      --border: #262e3d;
+      --card-border: #1d2330;
+      --primary: #f1f5f9;
+      --primary-foreground: #0d1016;
+      --secondary: #1d2433;
+      --code-foreground: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #fb7185;
+    }
+    :root.light {
+      color-scheme: light;
+    }
     * { box-sizing: border-box; }
+    html, body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
     .tabular { font-variant-numeric: tabular-nums; }
     canvas.optical-screen {
       image-rendering: auto;
@@ -25,10 +84,10 @@
     <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-3 border-b border-[var(--border)]">
       <div class="space-y-1">
         <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
-          Lumen Shell v2.2 · 光波导系统 UI、Live AI 实时视觉与 6DoF SLAM 标靶工作台
+          Lumen Shell v2.3 · 光波导系统 UI、多态 Live AI 与 6DoF SLAM 标靶工作台
         </h1>
         <p class="text-xs text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
-          真实运行参考内核 <code class="text-[var(--code-foreground)]">lumen-kit.js v2.2</code>（32 受控组件 · 800×600 / 30° FoV）：默认<strong>阴天 3,000 lux</strong>、<strong>VOR 前进光流</strong>、<strong>6 大实时多模态 Live AI（做饭/看展/导购/说明书/英语/下棋辅助）</strong>、<strong>零残留 One Day 圆标</strong>，以及偏心紧凑（≤300×400）的 <strong>真 6DoF SLAM 立体标靶（手表 / 桌面展台）</strong>。
+          真实运行参考内核 <code class="text-[var(--code-foreground)]">lumen-kit.js v2.3</code>（32 受控组件 · 800×600 / 30° FoV）：默认<strong>阴天 3,000 lux</strong>、<strong>VOR 前进光流</strong>、<strong>居中优先 VUI</strong>、<strong>6 大多态可变高 Live AI（内嵌神经网络人声）</strong>、<strong>零残留 One Day 圆标</strong>、<strong>ADR-005 俯仰上下文门控</strong>，以及偏心紧凑（≤300×400）的 <strong>真 6DoF SLAM 立体标靶</strong>。
         </p>
       </div>
       <nav id="main-tabs" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap bg-[var(--card)] border border-[var(--border)] rounded-lg p-1 text-xs" aria-label="Workbench Sections">
