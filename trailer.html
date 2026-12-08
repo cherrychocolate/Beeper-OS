@@ -112,25 +112,25 @@
         </div>
       </div>
 
-      <!-- 800x600 Optical Waveguide Stage -->
+      <!-- 800x600 Pure Optical Waveguide Stage (ZERO non-glasses overlays inside!) -->
       <div class="cinema-frame w-full aspect-[4/3]" id="stage-wrap">
         <canvas id="cinema-canvas" width="800" height="600" class="w-full h-full block"></canvas>
+      </div>
 
-        <!-- Minimal Cinema Action Cue & Subtitle Overlay (Bottom cinema letterbox) -->
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 p-3.5 flex flex-col items-center gap-1 bg-gradient-to-t from-black/78 via-black/32 to-transparent">
-          <div id="action-cue-pill" class="px-3 py-1 rounded-full bg-black/70 border border-white/20 text-[12px] font-medium text-sky-200 backdrop-blur-md shadow-lg">
+      <!-- External Director Storyboard & Live Interactive Branch Bar (Strictly OUTSIDE glasses POV!) -->
+      <div class="mt-2 glass-bar rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+          <span id="action-cue-pill" class="px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-[11px] font-medium text-sky-200 whitespace-nowrap">
             ● 08:30 周六清晨 · 默认熄屏纯现实（0.00% APL）
-          </div>
-          <div id="cinema-subtitle" class="text-[13px] sm:text-[14px] text-white/95 font-medium text-center max-w-[740px] drop-shadow-[0_1px_6px_rgba(0,0,0,0.92)]">
+          </span>
+          <span id="cinema-subtitle" class="text-[12px] text-slate-300 truncate">
             平时默认 0% 熄屏，世界完全通透；先轻抬头看今日安排，再决定是否让 AI 协助做早餐。
-          </div>
+          </span>
         </div>
-
-        <!-- Contextual Interactive Branch Controls (2-way or 3-way live decision override!) -->
-        <div id="branch-controls" class="hidden absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
-          <button type="button" id="btn-branch-1" class="px-3 py-1 rounded-full bg-emerald-500/95 hover:bg-emerald-400 text-slate-950 text-xs font-semibold shadow-lg cursor-pointer transition">👆 确认展开</button>
-          <button type="button" id="btn-branch-2" class="hidden px-3 py-1 rounded-full bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-xs font-semibold shadow-lg cursor-pointer transition">📋 备选</button>
-          <button type="button" id="btn-branch-no" class="px-3 py-1 rounded-full bg-black/72 hover:bg-black/88 border border-white/25 text-slate-100 text-xs font-medium backdrop-blur-md cursor-pointer transition">✕ 不用了</button>
+        <div id="branch-controls" class="hidden flex flex-wrap items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-branch-1" class="px-2.5 py-1 rounded-full bg-emerald-500/95 hover:bg-emerald-400 text-slate-950 text-[11px] font-semibold shadow cursor-pointer transition">👆 确认展开</button>
+          <button type="button" id="btn-branch-2" class="hidden px-2.5 py-1 rounded-full bg-sky-500/90 hover:bg-sky-400 text-slate-950 text-[11px] font-semibold shadow cursor-pointer transition">📋 备选</button>
+          <button type="button" id="btn-branch-no" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-slate-100 text-[11px] font-medium cursor-pointer transition">✕ 不用了</button>
         </div>
       </div>
     </div>
@@ -273,7 +273,7 @@
       earcon(kind) {
         const m = {
           tick: [680], swipe: [580, 740], like: [783.99, 1046.5], tip: [659.25, 880],
-          wake: [523.25, 659.25], sleep: [523.25, 392], dismiss: [440, 329.63],
+          wake: [523.25, 659.25], thinking: [392], sleep: [523.25, 392], dismiss: [440, 329.63],
           arrive: [587.33, 783.99, 1046.5], watchBuzz: [587.33, 880, 1174.66],
           open: [523.25, 783.99], send: [587.33, 880], step: [152], lock: [659.25, 987.77]
         };
@@ -797,7 +797,7 @@
     function drawSmartRingBadge(c, alpha, gestureLabel, pulseT) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
-      const rx = 44, ry = 466;
+      const rx = 24, ry = 442;
       S01.glassCard(c, rx, ry, 232, 48, { r: 24, tint: 'sky', focused: true });
       const rPulse = (pulseT % 1);
       c.strokeStyle = `rgba(125, 211, 252, ${(1 - rPulse) * 0.85})`; c.lineWidth = 1.6;
@@ -902,21 +902,23 @@
         c.restore();
       }
 
-      const bx = 112, by = 468, bw = 576, bh = 56;
-      S01.glassCard(c, bx, by, bw, bh, { r: 28, focused: false });
+      // ZERO LEFT PANEL! Unified Bottom Voice & Step Progress Capsule (Z-CAPSULE) + Expressive LumenFamiliar Robot Beside It!
+      const bx = 136, by = 516, bw = 556, bh = 54;
       const speaking = AudioSys.isSpeaking() || (t >= 21.5 && t <= 31.2);
+      drawLumenFamiliar(c, { cx: 102, cy: by + bh / 2, state: speaking ? 'speaking' : 'confirm', t, alpha: 1 });
+      S01.glassCard(c, bx, by, bw, bh, { r: 27, focused: false });
       for (let i = 0; i < 4; i++) {
         const barH = speaking ? (7 + Math.abs(Math.sin(t * 7.5 + i * 1.3)) * 14) : 5;
         c.fillStyle = '#38BDF8';
-        roundRectPath(c, bx + 22 + i * 6, by + 28 - barH / 2, 3.5, barH, 2); c.fill();
+        roundRectPath(c, bx + 20 + i * 6, by + 27 - barH / 2, 3.5, barH, 2); c.fill();
       }
       const stepLabel = step2P > 0.5
         ? '步骤 2/3 · 下黄油与蛋液，小火慢推 40s'
         : '步骤 1/3 · 中火预热铸铁锅至 165°C ✓';
-      S01.text(c, stepLabel, bx + 54, by + 20, { size: 13, weight: 600, color: '#FFFFFF', maxW: 360 });
-      const segW = 108, segY = by + 38;
+      S01.text(c, stepLabel, bx + 52, by + 19, { size: 13, weight: 600, color: '#FFFFFF', maxW: 346 });
+      const segW = 102, segY = by + 37;
       for (let s = 0; s < 3; s++) {
-        const sxSeg = bx + 54 + s * (segW + 8);
+        const sxSeg = bx + 52 + s * (segW + 8);
         c.fillStyle = 'rgba(255,255,255,0.18)';
         roundRectPath(c, sxSeg, segY, segW, 5, 2.5); c.fill();
         const fill = s === 0 ? 1 : s === 1 ? clamp((t - 26.5) / 8.0, 0, 1) : 0;
@@ -925,7 +927,7 @@
           roundRectPath(c, sxSeg, segY, segW * fill, 5, 2.5); c.fill();
         }
       }
-      S01.glassPill(c, bx + bw - 148, by + 14, 134, 28, { amber: true, label: '🥚 鸡蛋剩 4 颗 · 已记', size: 11 });
+      S01.glassPill(c, bx + bw - 146, by + 13, 134, 28, { amber: true, label: '🥚 鸡蛋剩 4 颗 · 已记', size: 11 });
       c.restore();
     }
 
@@ -981,110 +983,181 @@
       c.restore();
     }
 
-    // ─── CH 3 (NEW!): Personal Agent VUI (LumenFamiliar) + A2UI + Smart Ring Multi-Option Destination & Transport Planning! ───
-    function drawLumenFamiliarOrb(c, cx, cy, r, t, speaking) {
+    // ─── Unified Exploration Lab Voice Assistant: Expressive LumenFamiliar Robot (Z-FAMILIAR) + Bottom GlanceCapsule (Z-CAPSULE) ───
+    function drawLumenFamiliar(c, { cx = 176, cy = 546, state = 'speaking', t = 0, alpha = 1, pointTo = null } = {}) {
+      if (alpha <= 0.02) return;
       c.save();
-      const pulse = speaking ? (1 + Math.sin(t * 7.5) * 0.14) : (1 + Math.sin(t * 3.0) * 0.05);
-      // Soft luminous outer halo
-      const g = c.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.7 * pulse);
-      g.addColorStop(0, 'rgba(125, 211, 252, 0.92)');
-      g.addColorStop(0.5, 'rgba(56, 189, 248, 0.36)');
-      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r * 1.7 * pulse, 0, Math.PI * 2); c.fill();
-      // Dynamic orbital voice ribbons
-      c.strokeStyle = 'rgba(255, 255, 255, 0.92)'; c.lineWidth = 1.6;
-      c.beginPath(); c.ellipse(cx, cy, r * pulse, r * 0.56, t * 1.6, 0, Math.PI * 2); c.stroke();
-      c.strokeStyle = 'rgba(134, 239, 172, 0.85)'; c.lineWidth = 1.3;
-      c.beginPath(); c.ellipse(cx, cy, r * 0.92, r * 0.45 * pulse, -t * 1.2 + 0.7, 0, Math.PI * 2); c.stroke();
-      c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(cx, cy, r * 0.28, 0, Math.PI * 2); c.fill();
+      c.globalAlpha *= alpha;
+      const rBase = state === 'dormant' ? 10 : 16;
+      const isConfirm = state === 'confirm', isThink = state === 'thinking';
+      const isListen = state === 'listening', isSpeak = state === 'speaking' || state === 'pointing';
+      const col = isConfirm ? '#4ADE80' : isThink ? '#7DD3FC' : '#38BDF8';
+      const pulse = isListen
+        ? (0.4 + 0.6 * Math.abs(Math.sin(t * 9.5))) * 5.5
+        : isSpeak
+          ? (0.45 + 0.55 * Math.sin(t * 13.0)) * 4.2
+          : Math.sin(t * 2.4) * 1.4;
+
+      // Soft ambient aura glow
+      const aura = c.createRadialGradient(cx, cy, 4, cx, cy, rBase + 16);
+      aura.addColorStop(0, isConfirm ? 'rgba(74, 222, 128, 0.36)' : 'rgba(56, 189, 248, 0.34)');
+      aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      c.fillStyle = aura; c.beginPath(); c.arc(cx, cy, rBase + 16, 0, Math.PI * 2); c.fill();
+
+      // Dynamic expressive outer shell (matches index.html LumenFamiliar!)
+      if (isThink) {
+        const a = t * 4.6;
+        // Dual counter-rotating thinking arcs (cyan + violet) for unmistakable dynamic thinking feel!
+        c.strokeStyle = 'rgba(125, 211, 252, 0.96)'; c.lineWidth = 2.4; c.lineCap = 'round';
+        c.beginPath(); c.arc(cx, cy, rBase + 4.5, a, a + 1.9); c.stroke();
+        c.strokeStyle = 'rgba(167, 139, 250, 0.90)'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(cx, cy, rBase + 4.5, a + Math.PI, a + Math.PI + 1.5); c.stroke();
+        // Orbiting thought spark dot
+        const sx = cx + Math.cos(a) * (rBase + 9), sy = cy + Math.sin(a) * (rBase + 9);
+        c.fillStyle = '#E0F2FE'; c.beginPath(); c.arc(sx, sy, 2.4, 0, Math.PI * 2); c.fill();
+      } else {
+        c.strokeStyle = col; c.lineWidth = 2.0;
+        c.beginPath(); c.arc(cx, cy, rBase + pulse * 0.55, 0, Math.PI * 2); c.stroke();
+        if (isListen || isSpeak) {
+          c.strokeStyle = isConfirm ? 'rgba(134,239,172,0.42)' : 'rgba(125,211,252,0.38)'; c.lineWidth = 1.2;
+          c.beginPath(); c.arc(cx, cy, rBase + pulse + 5.5, 0, Math.PI * 2); c.stroke();
+        }
+      }
+
+      // Expressive miniature robot head / visor inside the halo
+      c.fillStyle = 'rgba(15, 23, 42, 0.62)';
+      c.beginPath(); c.arc(cx, cy, rBase - 1.5, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(240, 248, 255, 0.55)'; c.lineWidth = 1.1; c.stroke();
+
+      // Cute expressive glowing eyes (glancing thoughtfully when thinking, pointing right toward A2UI, blinking naturally!)
+      const gazeX = state === 'pointing' ? 3.4 : isThink ? Math.sin(t * 3.4) * 2.8 : 0;
+      const gazeY = isThink ? -2.2 : state === 'summoned' ? -2.0 : 0;
+      const blink = ((t * 1000) % 4400) < 130;
+      if (blink) {
+        c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.8; c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(cx - 6.5 + gazeX, cy + gazeY); c.lineTo(cx - 2.0 + gazeX, cy + gazeY);
+        c.moveTo(cx + 2.0 + gazeX, cy + gazeY); c.lineTo(cx + 6.5 + gazeX, cy + gazeY);
+        c.stroke();
+      } else {
+        c.fillStyle = isConfirm ? '#86EFAC' : '#FFFFFF';
+        const er = isThink ? 2.1 : 2.5;
+        c.beginPath(); c.arc(cx - 4.4 + gazeX, cy + gazeY, er, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(cx + 4.4 + gazeX, cy + gazeY, er, 0, Math.PI * 2); c.fill();
+      }
+
+      // Subtle dashed pointer ray from robot up toward A2UI card when pointing!
+      if (state === 'pointing' && pointTo) {
+        c.strokeStyle = 'rgba(125, 211, 252, 0.45)'; c.lineWidth = 1.3; c.setLineDash([4, 5]);
+        c.beginPath(); c.moveTo(cx + 16, cy - 12); c.quadraticCurveTo(cx + 64, cy - 58, pointTo[0], pointTo[1]); c.stroke();
+        c.setLineDash([]);
+      }
       c.restore();
     }
 
+    function drawBottomVoiceCapsule(c, { alpha = 1, mode = 'answer', text = '', t = 0, pointTo = null } = {}) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha;
+      const w = 436, h = 48, x0 = 208, y0 = 522, cy = y0 + h / 2;
+      const famState = mode === 'listening' ? 'listening' : mode === 'thinking' ? 'thinking' : mode === 'confirm' ? 'confirm' : pointTo ? 'pointing' : 'speaking';
+      drawLumenFamiliar(c, { cx: x0 - 30, cy, state: famState, t, alpha: 1, pointTo });
+
+      S01.glassCard(c, x0, y0, w, h, { r: 24, tint: mode === 'confirm' ? 'emerald' : null, focused: mode === 'listening' || mode === 'thinking' });
+      S01.appBadge(c, x0 + 24, cy, 12, mode === 'confirm' ? 'nav' : 'ai');
+      if (mode === 'listening') {
+        S01.text(c, text || '请讲…', x0 + 46, cy, { size: 13, weight: 500, color: '#FFFFFF', maxW: w - 108 });
+        for (let i = 0; i < 5; i++) {
+          const bh = 5 + Math.abs(Math.sin(t * 9.5 + i * 1.15)) * 15;
+          c.fillStyle = '#38BDF8';
+          roundRectPath(c, x0 + w - 50 + i * 7, cy - bh / 2, 3.2, bh, 1.6); c.fill();
+        }
+      } else if (mode === 'thinking') {
+        S01.text(c, text || '正在思考与检索…', x0 + 46, cy, { size: 13, weight: 500, color: '#E0F2FE', maxW: w - 104 });
+        for (let i = 0; i < 3; i++) {
+          const ph = 0.35 + 0.65 * Math.abs(Math.sin(t * 4.8 + i * 0.9));
+          c.fillStyle = `rgba(125, 211, 252, ${ph.toFixed(2)})`;
+          c.beginPath(); c.arc(x0 + w - 42 + i * 11, cy, 2.2 + ph * 1.6, 0, Math.PI * 2); c.fill();
+        }
+      } else {
+        S01.text(c, text, x0 + 46, cy, { size: 13, weight: 500, color: '#FFFFFF', maxW: w - 64 });
+      }
+      c.restore();
+    }
+
+    // ─── CH 3: Personal Agent VUI (Bottom GlanceCapsule + Expressive Robot Familiar) + A2UI + Smart Ring Planning! ───
     function drawVuiA2uiPlanning(c, { alpha, dx, dy, t, stage, focusWalk, confirmedMode }) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
+
+      // 1. Mid-Space A2UI Cards (Follows spatial mode dx/dy; ZERO top header banner!)
       c.save(); c.translate(dx, dy);
-
-      // Top Voice Assistant Header Pill (LumenFamiliar Fluid Orb + Live User/Agent Transcript)
-      const speaking = AudioSys.isSpeaking() || stage === 'compact' || stage === 'launch';
-      S01.glassCard(c, 148, 42, 504, 62, { r: 31, tint: 'sky', focused: stage === 'wake' });
-      drawLumenFamiliarOrb(c, 182, 73, 14, t, speaking);
-      if (stage === 'wake') {
-        S01.text(c, '🎤 熄屏直唤 Lumen 语音助手 · 正在聆听', 210, 62, { size: 12, weight: 600, color: '#BAE6FD' });
-        S01.text(c, '“去现代艺术展前，顺路找家手冲咖啡馆，走路还是打车？”', 210, 84, { size: 13, weight: 500, color: '#FFFFFF', maxW: 424 });
-      } else if (stage === 'compact') {
-        S01.text(c, 'Lumen Agent · 已生成 A2UI 沿途出行方案', 210, 62, { size: 12, weight: 600, color: '#86EFAC' });
-        S01.text(c, '挑了 2 家高分店（步行 8 分钟 vs 一键叫车 6 分钟）', 210, 84, { size: 13, color: '#FFFFFF', maxW: 424 });
-      } else if (stage === 'expanded') {
-        S01.text(c, 'A2UI 扩展对比看板 · 戒指交互选择中', 210, 62, { size: 12, weight: 600, color: '#FDE68A' });
-        S01.text(c, '可对比实时座位数、顺路度、叫车费 ¥22 与步行舒适度', 210, 84, { size: 13, color: '#FFFFFF', maxW: 424 });
-      } else {
-        S01.text(c, confirmedMode === 'ride' ? '🚕 专车已呼叫 · 3 分钟接驾' : '↱ 路线已锁定 · 即将开启实景步行导航', 210, 62, { size: 12, weight: 600, color: '#86EFAC' });
-        S01.text(c, confirmedMode === 'ride' ? '目的地：青山烘焙馆 → 现代艺术馆（舒适专车 ¥22）' : '樱花通手冲馆 (途经点) → 现代艺术馆东门 · 步行 8 min', 210, 84, { size: 13, color: '#FFFFFF', maxW: 424 });
-      }
-
-      // STAGE 2: Compact A2UI 2-Card Summary (Agent proposes 2 shops + Walk vs Ride!)
       if (stage === 'compact') {
-        const y0 = 122;
-        // Option 1: Sakuradori Pour-Over (Walk 8 min)
-        S01.glassCard(c, 118, y0, 274, 184, { r: 24, tint: 'emerald', focused: true });
+        const y0 = 134;
+        S01.glassCard(c, 118, y0, 274, 188, { r: 24, tint: 'emerald', focused: true });
         S01.text(c, '★ 顺路推荐 · 步行 8 min', 136, y0 + 26, { size: 12, weight: 600, color: '#86EFAC' });
         S01.text(c, '☕ 樱花通手冲馆', 136, y0 + 58, { size: 18, weight: 600, color: '#FFFFFF' });
         S01.text(c, '4.9★ · 520m · 窗边有空位', 136, y0 + 88, { size: 13, color: 'rgba(232,244,255,0.9)' });
-        S01.text(c, '喝完步行 3 分钟直达艺术馆东门', 136, y0 + 112, { size: 12, color: 'rgba(210,235,245,0.8)' });
-        S01.glassPill(c, 136, y0 + 136, 112, 30, { emerald: true, label: '🚶 步行 8m', size: 12 });
-        S01.glassPill(c, 256, y0 + 136, 118, 30, { label: '0 元 · 18°阴', size: 11 });
+        S01.text(c, '喝完步行 3 分钟直达艺术馆东门', 136, y0 + 114, { size: 12, color: 'rgba(210,235,245,0.82)' });
+        S01.glassPill(c, 136, y0 + 140, 112, 30, { emerald: true, label: '🚶 步行 8m', size: 12 });
+        S01.glassPill(c, 256, y0 + 140, 118, 30, { label: '0 元 · 18°阴', size: 11 });
 
-        // Option 2: Aoyama Bakery Cafe (Ride 6 min ¥22)
-        S01.glassCard(c, 408, y0, 274, 184, { r: 24 });
+        S01.glassCard(c, 408, y0, 274, 188, { r: 24 });
         S01.text(c, '🚕 一键叫车 · 6 min 直达', 426, y0 + 26, { size: 12, weight: 600, color: '#FDE68A' });
         S01.text(c, '🥐 青山烘焙馆', 426, y0 + 58, { size: 18, weight: 600, color: '#FFFFFF' });
         S01.text(c, '4.7★ · 1.4km · 现烤丹麦酥', 426, y0 + 88, { size: 13, color: 'rgba(232,244,255,0.88)' });
-        S01.text(c, '附近专车 3 分钟可达楼下路口', 426, y0 + 112, { size: 12, color: 'rgba(210,235,245,0.78)' });
-        S01.glassPill(c, 426, y0 + 136, 116, 30, { amber: true, label: '🚕 叫车 ¥22', size: 12 });
-        S01.glassPill(c, 550, y0 + 136, 114, 30, { label: '略绕路 +400m', size: 11 });
+        S01.text(c, '附近专车 3 分钟可达楼下路口', 426, y0 + 114, { size: 12, color: 'rgba(210,235,245,0.78)' });
+        S01.glassPill(c, 426, y0 + 140, 116, 30, { amber: true, label: '🚕 叫车 ¥22', size: 12 });
+        S01.glassPill(c, 550, y0 + 140, 114, 30, { label: '略绕路 +400m', size: 11 });
 
-        S01.glassPill(c, 236, 326, 328, 34, { sky: true, active: true, focused: t >= 73.0, label: '💍 轻点智能戒指 · 展开完整对比信息看板', size: 12 });
-      }
-
-      // STAGE 3: Expanded A2UI Interactive Detail Board (User uses Smart Ring to inspect & pick Walk vs Ride!)
-      if (stage === 'expanded') {
-        const x0 = 92, y0 = 118, w = 616, h = 304;
+        S01.glassPill(c, 236, 342, 328, 34, { sky: true, active: true, focused: t >= 73.0, label: '💍 轻点智能戒指 · 展开完整对比信息看板', size: 12 });
+      } else if (stage === 'expanded') {
+        const x0 = 92, y0 = 96, w = 616, h = 308;
         S01.glassCard(c, x0, y0, w, h, { r: 28, focused: true });
         S01.text(c, 'A2UI 实时决策看板 · 目的地与出行方式联动', x0 + 22, y0 + 26, { size: 13, weight: 600, color: '#7DD3FC' });
         S01.text(c, '💍 戒指左右滑切换方案 · 轻捏确认', x0 + w - 22, y0 + 26, { size: 11, align: 'right', color: '#BAE6FD' });
         c.strokeStyle = 'rgba(255,255,255,0.14)'; c.beginPath(); c.moveTo(x0 + 20, y0 + 48); c.lineTo(x0 + w - 20, y0 + 48); c.stroke();
 
-        // Left Detailed Column: Sakuradori Pour-Over (Walk)
-        S01.glassCard(c, x0 + 20, y0 + 62, 280, 174, { r: 20, tint: focusWalk ? 'emerald' : null, focused: focusWalk });
+        S01.glassCard(c, x0 + 20, y0 + 62, 280, 176, { r: 20, tint: focusWalk ? 'emerald' : null, focused: focusWalk });
         S01.text(c, '☕ 樱花通手冲馆（4.9★）', x0 + 36, y0 + 86, { size: 16, weight: 600, color: '#FFFFFF' });
         S01.text(c, '• 招牌：93°C 浅烘耶加雪菲手冲', x0 + 36, y0 + 116, { size: 12, color: 'rgba(232,244,255,0.92)' });
         S01.text(c, '• 实时客流：窗边空位 4 席（免等位）', x0 + 36, y0 + 140, { size: 12, color: '#BBF7D0' });
         S01.text(c, '• 衔接展馆：步行 3 分钟即到艺术馆东门', x0 + 36, y0 + 164, { size: 12, color: 'rgba(226,240,252,0.86)' });
-        S01.glassPill(c, x0 + 34, y0 + 188, 250, 34, { active: focusWalk, emerald: true, focused: focusWalk, label: focusWalk ? '👆 确认：步行 8 min 导航' : '🚶 步行 8 min (0 元)', size: 12 });
+        S01.glassPill(c, x0 + 34, y0 + 190, 250, 34, { active: focusWalk, emerald: true, focused: focusWalk, label: focusWalk ? '👆 确认：步行 8 min 导航' : '🚶 步行 8 min (0 元)', size: 12 });
 
-        // Right Detailed Column: Aoyama Bakery (Ride-hailing)
-        S01.glassCard(c, x0 + 316, y0 + 62, 280, 174, { r: 20, tint: !focusWalk ? 'amber' : null, focused: !focusWalk });
+        S01.glassCard(c, x0 + 316, y0 + 62, 280, 176, { r: 20, tint: !focusWalk ? 'amber' : null, focused: !focusWalk });
         S01.text(c, '🥐 青山烘焙馆（4.7★）', x0 + 332, y0 + 86, { size: 16, weight: 600, color: '#FFFFFF' });
         S01.text(c, '• 招牌：海盐可颂 + 拿铁套餐', x0 + 332, y0 + 116, { size: 12, color: 'rgba(232,244,255,0.9)' });
         S01.text(c, '• 实时接驾：舒适专车 3 分钟到达楼下', x0 + 332, y0 + 140, { size: 12, color: '#FDE68A' });
         S01.text(c, '• 衔接展馆：距艺术馆需再乘车 5 分钟', x0 + 332, y0 + 164, { size: 12, color: 'rgba(226,240,252,0.82)' });
-        S01.glassPill(c, x0 + 330, y0 + 188, 250, 34, { active: !focusWalk, amber: true, focused: !focusWalk, label: !focusWalk ? '👆 确认：一键叫车 (¥22)' : '🚕 一键叫车 6 min (¥22)', size: 12 });
+        S01.glassPill(c, x0 + 330, y0 + 190, 250, 34, { active: !focusWalk, amber: true, focused: !focusWalk, label: !focusWalk ? '👆 确认：一键叫车 (¥22)' : '🚕 一键叫车 6 min (¥22)', size: 12 });
 
-        // Bottom Mini Route Comparison Bar inside A2UI Board
-        S01.text(c, '天气协同：当前 18° 阴天微风，16:15 前无雨 → 步行沿樱花通体验最佳', x0 + w / 2, y0 + h - 28, { size: 12, align: 'center', color: '#86EFAC' });
+        S01.text(c, '天气协同：当前 18° 阴天微风，16:15 前无雨 → 步行沿樱花通体验最佳', x0 + w / 2, y0 + h - 26, { size: 12, align: 'center', color: '#86EFAC' });
+      } else if (stage === 'launch') {
+        S01.glassCard(c, 198, 168, 404, 114, { r: 26, tint: confirmedMode === 'ride' ? 'amber' : 'emerald', focused: true });
+        S01.appBadge(c, 232, 208, 15, confirmedMode === 'ride' ? 'taxi' : 'nav');
+        S01.text(c, confirmedMode === 'ride' ? '✓ 已一键呼叫舒适专车 · 沪A·8829' : '✓ 已锁定途经点：樱花通手冲馆', 258, 200, { size: 16, weight: 600, color: '#FFFFFF' });
+        S01.text(c, confirmedMode === 'ride' ? '预计 3 分钟到达楼下路口 · 车费约 ¥22' : '终点：现代艺术馆东门 · 520m · 步行 8 分钟', 258, 226, { size: 13, color: 'rgba(232,244,255,0.9)' });
+        S01.text(c, confirmedMode === 'ride' ? '推门下楼即可上车 →' : '推门即刻接管 VOR 实景路面导航 →', 400, 260, { size: 12, align: 'center', color: '#BBF7D0' });
       }
-
-      // STAGE 4: Launch Lock Pill Transitioning Directly into Navigation!
-      if (stage === 'launch') {
-        S01.glassCard(c, 198, 134, 404, 114, { r: 26, tint: confirmedMode === 'ride' ? 'amber' : 'emerald', focused: true });
-        S01.appBadge(c, 232, 174, 15, confirmedMode === 'ride' ? 'taxi' : 'nav');
-        S01.text(c, confirmedMode === 'ride' ? '✓ 已一键呼叫舒适专车 · 沪A·8829' : '✓ 已锁定途经点：樱花通手冲馆', 258, 166, { size: 16, weight: 600, color: '#FFFFFF' });
-        S01.text(c, confirmedMode === 'ride' ? '预计 3 分钟到达楼下路口 · 车费约 ¥22' : '终点：现代艺术馆东门 · 520m · 步行 8 分钟', 258, 192, { size: 13, color: 'rgba(232,244,255,0.9)' });
-        S01.text(c, confirmedMode === 'ride' ? '推门下楼即可上车 →' : '推门即刻接管 VOR 实景路面导航 →', 400, 226, { size: 12, align: 'center', color: '#BBF7D0' });
-      }
-
       c.restore();
+
+      // 2. Unified Bottom Voice Dialogue Capsule (Z-CAPSULE) + Expressive LumenFamiliar Robot (Z-FAMILIAR) Beside It!
+      if (stage === 'wake') {
+        drawBottomVoiceCapsule(c, { alpha: 1, mode: 'listening', text: '“去现代艺术展前，顺路找家手冲咖啡馆，走路还是打车？”', t });
+      } else if (stage === 'thinking') {
+        drawBottomVoiceCapsule(c, { alpha: 1, mode: 'thinking', text: '正在检索沿途高分咖啡馆与实时打车/步行路线…', t });
+      } else if (stage === 'compact') {
+        drawBottomVoiceCapsule(c, { alpha: 1, mode: 'answer', text: '已挑 2 家沿途店：步行 8 分钟手冲馆 vs 叫车 6 分钟烘焙馆', t, pointTo: [255 + dx, 326 + dy] });
+      } else if (stage === 'expanded') {
+        drawBottomVoiceCapsule(c, { alpha: 1, mode: 'answer', text: '已展开 A2UI 对比看板 · 用戒指左右滑选定方案', t, pointTo: [280 + dx, 404 + dy] });
+      } else {
+        drawBottomVoiceCapsule(c, {
+          alpha: 1, mode: 'confirm',
+          text: confirmedMode === 'ride' ? '✓ 已呼叫舒适专车 · 3 分钟后楼下路口接驾' : '✓ 已锁定樱花通手冲馆 → 正在开启实景步行导航',
+          t
+        });
+      }
+
       c.restore();
     }
 
@@ -1317,14 +1390,10 @@
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
       const sx = -yaw * 10, sy = pitch * 10;
-      const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
-      S01.glassPill(c, 268, 28, 264, 30, {
-        amber: phase === 1 || phase === 2, emerald: phase === 3,
-        label: phase === 1 ? '   Live AI 导览 · 伴随轻声讲解' : phase === 2 ? '   Live AI · 检测到驻足凝视金箔漩涡' : '   Live AI · 已展开三层厚涂拆解',
-        size: 11
-      });
-      c.fillStyle = phase === 3 ? `rgba(134, 239, 172, ${(0.6 + pulse * 0.4).toFixed(2)})` : `rgba(252, 211, 77, ${(0.6 + pulse * 0.4).toFixed(2)})`;
-      c.beginPath(); c.arc(286, 43, 3.6 + pulse * 1.4, 0, Math.PI * 2); c.fill();
+
+      if (phase === 1) {
+        drawBottomVoiceCapsule(c, { alpha: 1, mode: 'answer', text: 'Live AI 导览 · 主墙《星轨漩涡》可先远观蓝金节奏', t });
+      }
 
       if (phase === 2) {
         const dwellP = smooth(185.5, 189.0, t);
@@ -1340,6 +1409,13 @@
         S01.text(c, '要听 1989 巴黎故事并看笔触拆解吗？', 520, 250, { size: 12, color: 'rgba(226,240,252,0.86)', maxW: 232 });
         S01.glassPill(c, 520, 278, 128, 34, { active: true, emerald: focusYes, amber: !focusYes, focused: focusYes, label: '想听，展开细节', size: 12 });
         S01.glassPill(c, 656, 278, 98, 34, { label: '先自己看', size: 12 });
+
+        const thinkingBeat = t < 187.2;
+        drawBottomVoiceCapsule(c, {
+          alpha: 1, mode: thinkingBeat ? 'thinking' : 'answer',
+          text: thinkingBeat ? '检测到你在金箔漩涡前驻足，正在调取作品档案…' : '想听《星轨漩涡》创作故事并看三层厚涂拆解吗？',
+          t, pointTo: thinkingBeat ? null : [286 + sx, 336 + sy]
+        });
       }
 
       if (phase === 3 && deepP > 0.02) {
@@ -1362,6 +1438,8 @@
         S01.text(c, '• 3 层厚涂形成随视角变化的金光', 518, 256, { size: 12, color: 'rgba(232,244,255,0.92)', maxW: 236 });
         S01.text(c, '• 右移两步可见侧面金属折光质感', 518, 280, { size: 12, color: 'rgba(216,232,248,0.84)', maxW: 236 });
         S01.glassPill(c, 518, 314, 236, 34, { emerald: true, active: true, label: '✓ 已收录画作与讲解进周六相册', size: 12 });
+
+        drawBottomVoiceCapsule(c, { alpha: 1, mode: 'confirm', text: '✓ 已标出三层厚涂结构，并同步收录进周六相册', t });
         c.restore();
       }
       c.restore();
@@ -1722,14 +1800,23 @@
         const dx = isG ? clamp((state.gimbalYaw - state.yaw) * 12.0, -96, 96) : 0;
         const dy = isG ? clamp((state.pitch - state.gimbalPitch) * 8.0, -44, 44) : 0;
 
-        if (t < 61.0) {
-          // Direct Screen-Off Voice Wake (Zero Home Screen Needed!)
+        if (t < 60.4) {
+          // Direct Screen-Off Voice Wake (Bottom GlanceCapsule + Expressive Listening Robot Familiar!)
           if (!state.takeover && t >= 58.4) triggerOnce('c3-wk', () => AudioSys.earcon('wake'));
           if (!state.userSleep) drawVuiA2uiPlanning(hCtx, { alpha: smooth(58.2, 58.8, t), dx, dy, t, stage: 'wake', focusWalk: true, confirmedMode: 'walk' });
           setCinemaUI(
-            '🎤 熄屏直接开口唤醒语音助手（无需先点亮主页！）',
-            '用户主动对话：“Hey Lumen，去现代艺术展前，找一家顺路的手冲咖啡馆，看看走路还是打车过去？”',
-            '● 语音助手直唤', true, 2
+            '🎤 熄屏直唤底部语音胶囊 + 光灵小机器人（与探索实验室完全一致！）',
+            '“Hey Lumen，去现代艺术展前，找一家顺路的手冲咖啡馆，看看走路还是打车过去？”',
+            '● 语音直唤 · 聆听中', true, 2
+          );
+        } else if (t < 62.8) {
+          // Explicit Dynamic Thinking Phase (Rotating dual arcs + thoughtful eyes + 3 pulsing dots!)
+          if (!state.takeover) triggerOnce('c3-thk', () => AudioSys.earcon('thinking'));
+          if (!state.userSleep) drawVuiA2uiPlanning(hCtx, { alpha: 1, dx, dy, t, stage: 'thinking', focusWalk: true, confirmedMode: 'walk' });
+          setCinemaUI(
+            '🧠 光灵小机器人动态思考态（双环旋动 + 眼神思索 + 底部检索胶囊）',
+            '正在实时检索沿途高分咖啡馆空位、18° 阴天步行路线与附近专车接驾时间…',
+            '● 光灵思考检索中', true, 2
           );
         } else if (t < 75.5) {
           // Turn 1: Agent Voice + Compact A2UI 2-Option Proposal (Walk vs Ride-Hailing!)
