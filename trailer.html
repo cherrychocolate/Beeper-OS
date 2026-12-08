@@ -322,26 +322,29 @@
       c.closePath();
     }
 
+    // Authentic Beeper Style 01 × Apple Vision Pro Achromatic Glass Tokens (ZERO neon colored borders!)
     const TOK = {
-      ink: '#EDF6F9',
-      inkSub: 'rgba(237, 246, 249, 0.72)',
-      inkDim: 'rgba(237, 246, 249, 0.42)',
-      hair: 'rgba(237, 246, 249, 0.24)',
-      vector: '#34D399',
-      memory: '#FBBF24',
-      intel: '#38BDF8',
+      ink: '#FFFFFF',
+      inkSub: 'rgba(255, 255, 255, 0.70)',
+      inkDim: 'rgba(255, 255, 255, 0.46)',
+      hair: 'rgba(255, 255, 255, 0.18)',
+      rim: 'rgba(255, 255, 255, 0.26)',
+      rimFocus: 'rgba(255, 255, 255, 0.76)',
+      vector: '#4ADE80',  // Surgical dot / active nav route ONLY — never borders!
+      memory: '#FBBF24',  // Surgical dot ONLY — never borders!
+      intel: '#38BDF8',   // Active AI voice aura ONLY — never card borders!
       alert: '#FB7185'
     };
 
     const S01 = {
-      // Strictly monoline vector icon library (design/tokens.json: gridPx 24, strokePx 2, fill: false) — ZERO color emojis!
+      // Strictly monoline vector icon library (fill: false) — ZERO color emojis!
       icon(c, name, cx, cy, r = 8, color = TOK.ink) {
         c.save();
         c.translate(Math.round(cx), Math.round(cy));
         const s = r / 8;
         c.strokeStyle = color;
         c.fillStyle = color;
-        c.lineWidth = Math.max(1.4, 1.75 * Math.min(1.15, s));
+        c.lineWidth = Math.max(1.35, 1.65 * Math.min(1.15, s));
         c.lineCap = 'round';
         c.lineJoin = 'round';
         c.beginPath();
@@ -411,67 +414,94 @@
         }
         c.restore();
       },
-      // Optical-etched no-backdrop card (design/tokens.json: black=transparent, selectedFill=0.04, 1px hairline)
-      glassCard(c, x, y, w, h, { r = 18, focused = false, tint = null, alpha = 1 } = {}) {
+      // Apple Vision Pro / Beeper Style 01 Neutral Specular Glass Card — ALWAYS neutral white rim, NEVER neon colored borders!
+      // (aiPulse: true ONLY for active AI voice listening/thinking dynamic shimmering rim!)
+      glassCard(c, x, y, w, h, { r = 22, focused = false, alpha = 1, aiPulse = false, t = 0 } = {}) {
         c.save();
         c.globalAlpha *= alpha;
-        const rr = Math.min(r, 22);
+        const rr = Math.min(r, w / 2, h / 2);
         roundRectPath(c, x, y, w, h, rr);
-        const sig = tint === 'emerald' ? TOK.vector : tint === 'sky' ? TOK.intel : tint === 'amber' ? TOK.memory : tint === 'rose' ? TOK.alert : TOK.ink;
-        // Pure additive optics: #000 transparent interior with ultra-subtle 0.04..0.07 luminous sheen ONLY
-        if (focused || tint) {
-          c.fillStyle = tint === 'emerald' ? 'rgba(52, 211, 153, 0.06)'
-            : tint === 'sky' ? 'rgba(56, 189, 248, 0.06)'
-            : tint === 'amber' ? 'rgba(251, 191, 36, 0.06)'
-            : tint === 'rose' ? 'rgba(251, 113, 133, 0.06)'
-            : 'rgba(237, 246, 249, 0.05)';
-          c.fill();
+        const g = c.createLinearGradient(x, y, x, y + h);
+        g.addColorStop(0, focused ? 'rgba(42, 48, 58, 0.56)' : 'rgba(32, 37, 46, 0.46)');
+        g.addColorStop(1, focused ? 'rgba(22, 26, 34, 0.48)' : 'rgba(18, 22, 29, 0.38)');
+        c.fillStyle = g;
+        c.fill();
+
+        // Top specular glass highlight edge (Signature Vision Pro / Style 01 refraction rim)
+        if (w > rr * 2 + 6) {
+          c.save();
+          c.beginPath();
+          c.moveTo(x + rr, y + 0.75);
+          c.lineTo(x + w - rr, y + 0.75);
+          c.strokeStyle = focused ? 'rgba(255, 255, 255, 0.52)' : 'rgba(255, 255, 255, 0.34)';
+          c.lineWidth = 1;
+          c.stroke();
+          c.restore();
         }
-        c.strokeStyle = focused ? sig : tint ? `${sig}99` : 'rgba(237, 246, 249, 0.34)';
-        c.lineWidth = focused ? 1.5 : 1.0;
+
+        roundRectPath(c, x, y, w, h, rr);
+        if (aiPulse) {
+          // Dynamic breathing Siri / Apple Intelligence voice rim ONLY during active AI voice listening/thinking!
+          const nowT = t || (performance.now() * 0.001);
+          const sh = Math.sin(nowT * 3.4) * 0.5 + 0.5;
+          const rg = c.createLinearGradient(x, y, x + w, y + h);
+          rg.addColorStop(0, `rgba(125, 211, 252, ${(0.55 + sh * 0.4).toFixed(2)})`);
+          rg.addColorStop(0.5, `rgba(255, 255, 255, ${(0.75 + sh * 0.2).toFixed(2)})`);
+          rg.addColorStop(1, `rgba(196, 181, 253, ${(0.50 + (1 - sh) * 0.42).toFixed(2)})`);
+          c.strokeStyle = rg;
+          c.lineWidth = 1.65;
+        } else {
+          // Pure achromatic neutral white specular rim (ZERO colored borders!)
+          c.strokeStyle = focused ? 'rgba(255, 255, 255, 0.62)' : 'rgba(255, 255, 255, 0.22)';
+          c.lineWidth = focused ? 1.25 : 0.9;
+        }
         c.stroke();
         c.restore();
       },
-      // Hollow optical capsule (stroke.capsuleOutline = 1.5, selectedFill = 0.04..0.10, ZERO chunky painted web buttons!)
-      glassPill(c, x, y, w, h, { active = false, focused = false, emerald = false, amber = false, sky = false, rose = false, label = '', size = 13, alpha = 1 } = {}) {
+      // Apple Vision Pro / Beeper Style 01 Neutral Pill — Frosted Pure White when focused, Subtle Translucent Glass otherwise (ZERO colored borders!)
+      glassPill(c, x, y, w, h, { active = false, focused = false, label = '', size = 12.5, alpha = 1 } = {}) {
         c.save();
         c.globalAlpha *= alpha;
         roundRectPath(c, x, y, w, h, h / 2);
-        const sig = emerald ? TOK.vector : amber ? TOK.memory : sky ? TOK.intel : rose ? TOK.alert : TOK.ink;
-        if (focused || active) {
-          c.fillStyle = emerald ? 'rgba(52, 211, 153, 0.14)'
-            : amber ? 'rgba(251, 191, 36, 0.14)'
-            : sky ? 'rgba(56, 189, 248, 0.14)'
-            : rose ? 'rgba(251, 113, 133, 0.14)'
-            : 'rgba(237, 246, 249, 0.10)';
+        if (focused) {
+          c.fillStyle = 'rgba(255, 255, 255, 0.92)';
           c.fill();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+          c.lineWidth = 1;
+          c.stroke();
+        } else if (active) {
+          c.fillStyle = 'rgba(255, 255, 255, 0.20)';
+          c.fill();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+          c.lineWidth = 0.95;
+          c.stroke();
+        } else {
+          c.fillStyle = 'rgba(255, 255, 255, 0.10)';
+          c.fill();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.20)';
+          c.lineWidth = 0.85;
+          c.stroke();
         }
-        c.strokeStyle = focused ? TOK.ink : (active || emerald || amber || sky || rose) ? sig : 'rgba(237, 246, 249, 0.36)';
-        c.lineWidth = focused ? 1.65 : 1.2;
-        c.stroke();
         if (label) {
-          c.font = `${focused || active ? 600 : 500} ${size}px ${FONT}`;
-          c.fillStyle = focused ? TOK.ink : (emerald || amber || sky || rose) ? sig : 'rgba(237, 246, 249, 0.88)';
+          c.font = `${focused ? 600 : 500} ${size}px ${FONT}`;
+          c.fillStyle = focused ? '#0B0F17' : 'rgba(255, 255, 255, 0.94)';
           c.textAlign = 'center'; c.textBaseline = 'middle';
           c.fillText(label, Math.round(x + w / 2), Math.round(y + h / 2 + 0.5), w - 16);
         }
         c.restore();
       },
-      // Clean monoline optical glyph ring (fill: false per tokens.json!)
+      // Neutral Vision Pro Frosted Glass Icon Disc (Pure white monoline icon — ZERO colored neon rings!)
       appBadge(c, cx, cy, r, kind = 'whatsapp') {
         c.save();
-        const col = (kind === 'whatsapp' || kind === 'nav' || kind === 'watch') ? TOK.vector
-          : (kind === 'taxi' || kind === 'lounge' || kind === 'live') ? TOK.memory
-          : (kind === 'promo' || kind === 'video') ? TOK.alert
-          : TOK.intel;
         c.beginPath(); c.arc(Math.round(cx), Math.round(cy), r, 0, Math.PI * 2);
-        c.strokeStyle = col; c.lineWidth = 1.4; c.stroke();
-        S01.icon(c, kind, cx, cy, r * 0.58, col);
+        c.fillStyle = 'rgba(255, 255, 255, 0.14)'; c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.28)'; c.lineWidth = 0.9; c.stroke();
+        S01.icon(c, kind, cx, cy, r * 0.58, '#FFFFFF');
         c.restore();
       },
-      brackets(c, x, y, w, h, color = TOK.intel, len = 12) {
+      brackets(c, x, y, w, h, color = 'rgba(255, 255, 255, 0.78)', len = 12) {
         c.save();
-        c.strokeStyle = color; c.lineWidth = 1.8; c.lineCap = 'round';
+        c.strokeStyle = color; c.lineWidth = 1.5; c.lineCap = 'round';
         [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([px, py, sx, sy]) => {
           c.beginPath(); c.moveTo(px + sx * len, py); c.lineTo(px, py); c.lineTo(px, py + sy * len); c.stroke();
         });
@@ -506,11 +536,11 @@
       { id: 8, start: 285, end: 304, clock: '周六 20:30' }
     ];
 
-    // Pure Additive Waveguide In-Eye Brightness Calibration (uniform lens transmittance T_wg + additive high-nit MicroLED gain!)
+    // Calibrated In-Eye Brightness Presets (natural vibrant reality + crisp high-nit Vision Pro glass contrast!)
     const NIT_PRESETS = {
-      standard: { label: '1200 nits', dayDim: 0.24, nightDim: 0.12, hudExtraDim: 0.08, addBoost: 0.22 },
-      bright:   { label: '3000 nits', dayDim: 0.38, nightDim: 0.18, hudExtraDim: 0.10, addBoost: 0.50 },
-      ultra:    { label: '5000 nits', dayDim: 0.48, nightDim: 0.24, hudExtraDim: 0.12, addBoost: 0.72 }
+      standard: { label: '1200 nits', dayDim: 0.14, nightDim: 0.08, hudExtraDim: 0.04, addBoost: 0.08 },
+      bright:   { label: '3000 nits', dayDim: 0.22, nightDim: 0.10, hudExtraDim: 0.06, addBoost: 0.18 },
+      ultra:    { label: '5000 nits', dayDim: 0.30, nightDim: 0.14, hudExtraDim: 0.08, addBoost: 0.30 }
     };
 
     const state = {
@@ -884,21 +914,9 @@
       const isRound2 = cloudStatus === 'round2';
       const pickA = cloudPlan === 'A';
 
-      // Pure optical-etched borderless semantic block (zero dark fill: #000 transparent, 0.05 luminous focus wash + 2px signal bar)
-      const semBlock = (x, y, bw, bh, accent, focused = false) => {
-        c.save();
-        if (focused) {
-          c.fillStyle = 'rgba(237, 246, 249, 0.06)';
-          roundRectPath(c, x, y, bw, bh, 10); c.fill();
-        }
-        if (accent) {
-          c.fillStyle = accent;
-          roundRectPath(c, x, y + 6, 2.4, bh - 12, 1.2); c.fill();
-        }
-        c.strokeStyle = focused ? 'rgba(237, 246, 249, 0.42)' : 'rgba(237, 246, 249, 0.14)';
-        c.lineWidth = focused ? 1.15 : 0.85;
-        roundRectPath(c, x, y, bw, bh, 10); c.stroke();
-        c.restore();
+      // Vision Pro / Beeper Style 01 Neutral Specular Glass Block (ZERO colored borders or neon bars!)
+      const semBlock = (x, y, bw, bh, _accent, focused = false) => {
+        S01.glassCard(c, x, y, bw, bh, { r: 16, focused });
       };
 
       // 1. Borderless Compact Agent Session Header (Y: 108..126)
@@ -921,7 +939,7 @@
       ];
       let tx = x0;
       traces.forEach((tr) => {
-        c.strokeStyle = 'rgba(52, 211, 153, 0.48)'; c.lineWidth = 1;
+        c.strokeStyle = 'rgba(255, 255, 255, 0.20)'; c.lineWidth = 0.9;
         roundRectPath(c, tx, 163, tr.w, 20, 6); c.stroke();
         S01.text(c, tr.lbl, tx + tr.w / 2, 173, { size: 10, weight: 500, align: 'center', color: TOK.vector });
         tx += tr.w + 8;
@@ -984,8 +1002,9 @@
     // ─── Ride-Hailing Optical-Etched Pickup MiniMap + Proactive Arrival Alert + Borderless Expanded Detail ───
     function drawPickupMiniMap(c, x, y, w, h, pickupDistM, t, arrived = true) {
       c.save();
-      c.strokeStyle = 'rgba(237, 246, 249, 0.28)'; c.lineWidth = 1;
-      roundRectPath(c, x, y, w, h, 10); c.stroke();
+      c.fillStyle = 'rgba(18, 22, 30, 0.36)';
+      c.strokeStyle = 'rgba(255, 255, 255, 0.20)'; c.lineWidth = 0.9;
+      roundRectPath(c, x, y, w, h, 10); c.fill(); c.stroke();
 
       // Clean wireframe street axes
       const ux = x + w * 0.28, uy = y + h * 0.78;
@@ -1027,8 +1046,8 @@
       }
       S01.glassCard(c, x, y, w, h, { r: 16, tint: 'emerald', focused: true, alpha: ease });
       S01.appBadge(c, x + 25, y + 24, 11, 'taxi');
-      S01.text(c, '专车已到达上车点', x + 44, y + 22, { size: 12, weight: 600, color: TOK.vector });
-      S01.text(c, '等待中', x + 266, y + 22, { size: 10.5, align: 'right', color: TOK.memory });
+      S01.text(c, '专车已到达上车点', x + 44, y + 22, { size: 12, weight: 600, color: TOK.ink });
+      S01.text(c, '等待中', x + 266, y + 22, { size: 10.5, align: 'right', color: TOK.inkSub });
 
       // Crisp etched license plate outline + vehicle + distance
       c.strokeStyle = 'rgba(237, 246, 249, 0.45)'; c.lineWidth = 1.1;
@@ -1052,21 +1071,16 @@
       const isArrived = rideStatus === 'arrived';
       const needsNav = pickupDistM > 15;
 
-      const semBlock = (x, y, bw, bh, accent, focused = false) => {
-        c.save();
-        if (focused) { c.fillStyle = 'rgba(237, 246, 249, 0.06)'; roundRectPath(c, x, y, bw, bh, 10); c.fill(); }
-        if (accent) { c.fillStyle = accent; roundRectPath(c, x, y + 6, 2.4, bh - 12, 1.2); c.fill(); }
-        c.strokeStyle = focused ? 'rgba(237, 246, 249, 0.40)' : 'rgba(237, 246, 249, 0.14)';
-        c.lineWidth = focused ? 1.1 : 0.85;
-        roundRectPath(c, x, y, bw, bh, 10); c.stroke();
-        c.restore();
+      // Vision Pro / Beeper Style 01 Neutral Specular Glass Block (ZERO colored borders or neon bars!)
+      const semBlock = (x, y, bw, bh, _accent, focused = false) => {
+        S01.glassCard(c, x, y, bw, bh, { r: 16, focused });
       };
 
       // 1. Borderless Header
       const yTop = 108;
       c.fillStyle = isArrived ? TOK.vector : TOK.memory;
       c.beginPath(); c.arc(x0 + 5, yTop, 3.2, 0, Math.PI * 2); c.fill();
-      S01.text(c, isArrived ? 'RIDE · 专车已到达上车点' : 'RIDE · 专车正赶来', x0 + 15, yTop, { size: 11.5, weight: 600, color: isArrived ? TOK.vector : TOK.memory });
+      S01.text(c, isArrived ? 'RIDE · 专车已到达上车点' : 'RIDE · 专车正赶来', x0 + 15, yTop, { size: 11.5, weight: 600, color: TOK.ink });
       S01.text(c, isArrived ? '已等待 00:18' : '约 3 分钟到达', x0 + w, yTop, { size: 10.5, align: 'right', color: TOK.inkSub });
       c.strokeStyle = TOK.hair; c.lineWidth = 1;
       c.beginPath(); c.moveTo(x0, yTop + 13); c.lineTo(x0 + w, yTop + 13); c.stroke();
@@ -1078,12 +1092,12 @@
       S01.text(c, '沪A·8829', x0 + 66, 155, { size: 16, weight: 700, align: 'center', color: TOK.ink });
       S01.text(c, '白色 极氪 001', x0 + 130, 148, { size: 13, weight: 600, color: TOK.ink });
       S01.text(c, '李师傅 · 4.9★ · 尾号 3092', x0 + 130, 166, { size: 11, color: TOK.inkSub });
-      S01.text(c, isArrived ? '已停靠路边双闪 · 免费等待 3 分钟 · 车内 22°C' : '距上车点 1.1km · 预计 3 分钟后抵达樱花通东口', x0 + 12, 192, { size: 10.5, color: isArrived ? TOK.vector : TOK.memory, maxW: w - 22 });
+      S01.text(c, isArrived ? '已停靠路边双闪 · 免费等待 3 分钟 · 车内 22°C' : '距上车点 1.1km · 预计 3 分钟后抵达樱花通东口', x0 + 12, 192, { size: 10.5, color: TOK.inkSub, maxW: w - 22 });
 
       // 3. Block 2 — Pickup Location + Distance + Embedded Mini-Map
       semBlock(x0, 215, w, 108, TOK.intel, false);
       S01.text(c, '上车点：樱花通东口南侧', x0 + 12, 232, { size: 12.5, weight: 600, color: TOK.ink, maxW: 210 });
-      S01.text(c, needsNav ? `距你当前位置 ${Math.round(pickupDistM)}m（步行约 1 min）` : `你已在车旁（距上车点 ${Math.round(pickupDistM)}m）`, x0 + 12, 254, { size: 11.5, color: TOK.vector, maxW: 210 });
+      S01.text(c, needsNav ? `距你当前位置 ${Math.round(pickupDistM)}m（步行约 1 min）` : `你已在车旁（距上车点 ${Math.round(pickupDistM)}m）`, x0 + 12, 254, { size: 11.5, color: TOK.ink, maxW: 210 });
       S01.text(c, '目的地：青山烘焙馆', x0 + 12, 278, { size: 11, color: TOK.ink, maxW: 210 });
       S01.text(c, '预计车程 6 min · 一口价 ¥22', x0 + 12, 299, { size: 10.5, color: TOK.inkSub, maxW: 210 });
       drawPickupMiniMap(c, x0 + w - 114, 224, 104, 90, pickupDistM, t, isArrived);
@@ -1117,14 +1131,14 @@
       const autoLabel = skyTimer > 0 && skyTimer < 2.95 ? ` · ${skyTimer.toFixed(1)}s` : '';
       S01.text(c, `${heading} · 5G · 94%${autoLabel}`, 724, yBar, { size: 11.5, align: 'right', color: TOK.inkSub });
 
-      // Shrinking 3.0s auto-dismiss hairline
-      c.strokeStyle = 'rgba(237,246,249,0.16)'; c.lineWidth = 1;
+      // Shrinking 3.0s neutral white hairline
+      c.strokeStyle = 'rgba(255,255,255,0.14)'; c.lineWidth = 1;
       c.beginPath(); c.moveTo(76, 42); c.lineTo(724, 42); c.stroke();
       const timerFrac = clamp(skyTimer / 3.0, 0, 1);
       if (timerFrac > 0.02) {
         const barW = 648 * timerFrac;
-        c.fillStyle = rideStatus === 'arrived' ? TOK.vector : rideStatus === 'en_route' ? TOK.memory : TOK.intel;
-        roundRectPath(c, 400 - barW / 2, 41.2, barW, 1.6, 0.8); c.fill();
+        c.fillStyle = 'rgba(255, 255, 255, 0.68)';
+        roundRectPath(c, 400 - barW / 2, 41.2, barW, 1.4, 0.7); c.fill();
       }
 
       const TAB_META = {
@@ -1160,11 +1174,9 @@
 
           c.save();
           if (it.e > 0.25) {
-            S01.glassCard(c, x0, y0, it.w, it.h, { r: it.r, tint: meta.tint, focused: it.e > 0.65 });
+            S01.glassCard(c, x0, y0, it.w, it.h, { r: it.r, focused: it.e > 0.65 });
           } else {
-            c.strokeStyle = 'rgba(237, 246, 249, 0.38)';
-            c.lineWidth = 1.15;
-            roundRectPath(c, x0, y0, it.w, it.h, it.r); c.stroke();
+            S01.glassCard(c, x0, y0, it.w, it.h, { r: it.r, focused: false });
           }
 
           // Shrunk sibling monoline vector circle icon + subtle signal dot + label below
@@ -1185,10 +1197,10 @@
             if (it.kind === 'ride') {
               const isArr = rideStatus === 'arrived';
               S01.appBadge(c, x0 + 24, y0 + 24, 10, 'taxi');
-              S01.text(c, isArr ? '专车已到 · 沪A·8829' : '专车 3 min · 沪A·8829', x0 + 40, y0 + 24, { size: 12, weight: 600, color: isArr ? TOK.vector : TOK.memory, maxW: 196 });
+              S01.text(c, isArr ? '专车已到 · 沪A·8829' : '专车 3 min · 沪A·8829', x0 + 40, y0 + 24, { size: 12, weight: 600, color: TOK.ink, maxW: 196 });
               S01.text(c, isArr ? `${Math.round(ridePickupDistM)}m` : '1.1km', x0 + it.w - 14, y0 + 24, { size: 10.5, weight: 600, align: 'right', color: TOK.ink });
               S01.text(c, isArr ? `白色极氪 001 · 樱花通东口 (距你 ${Math.round(ridePickupDistM)}m)` : '白色极氪 001 · 正在驶向樱花通东口', x0 + 16, y0 + 51, { size: 11.5, color: TOK.ink, maxW: it.w - 30 });
-              S01.text(c, isArr ? '点按查看详情与上车点导航 ›' : '点按展开车辆详情与地图 ›', x0 + it.w - 14, y0 + 75, { size: 10, align: 'right', color: isArr ? TOK.vector : TOK.memory });
+              S01.text(c, isArr ? '点按查看详情与上车点导航 ›' : '点按展开车辆详情与地图 ›', x0 + it.w - 14, y0 + 75, { size: 10, align: 'right', color: TOK.inkSub });
             } else if (it.kind === 'weather') {
               S01.text(c, '18°', x0 + 18, y0 + 36, { size: 34, weight: 300, color: TOK.ink });
               S01.text(c, '阴 · 16:15 阵雨', x0 + 18, y0 + 70, { size: 10.5, color: TOK.memory });
@@ -1225,12 +1237,9 @@
           const meta = TAB_META[kind];
           const on = idx === clamp(activeTab, 0, 2);
           const pw = on ? 104 : 68;
-          if (on) { c.fillStyle = 'rgba(237, 246, 249, 0.08)'; roundRectPath(c, bx, pillY, pw, 26, 13); c.fill(); }
-          c.strokeStyle = on ? TOK.ink : 'rgba(237, 246, 249, 0.24)';
-          c.lineWidth = on ? 1.3 : 0.9;
-          roundRectPath(c, bx, pillY, pw, 26, 13); c.stroke();
-          S01.icon(c, meta.icon, bx + 18, pillY + 13, 6.2, on ? meta.dotCol : TOK.inkSub);
-          S01.text(c, meta.label, bx + 31, pillY + 13, { size: 11, weight: on ? 600 : 400, color: on ? TOK.ink : TOK.inkSub });
+          S01.glassCard(c, bx, pillY, pw, 26, { r: 13, focused: on });
+          S01.icon(c, meta.icon, bx + 18, pillY + 13, 6.2, on ? '#FFFFFF' : TOK.inkSub);
+          S01.text(c, meta.label, bx + 31, pillY + 13, { size: 11, weight: on ? 600 : 400, color: on ? '#FFFFFF' : TOK.inkSub });
           bx += pw + 8;
         });
 
@@ -1245,7 +1254,7 @@
           hrs.forEach(([tm, temp, rn], i) => {
             const hx = x0 + i * 87;
             if (i === 2) { c.fillStyle = 'rgba(251, 191, 36, 0.08)'; roundRectPath(c, hx, 124, 80, 68, 10); c.fill(); }
-            c.strokeStyle = i === 2 ? TOK.memory : 'rgba(237, 246, 249, 0.18)'; c.lineWidth = 1;
+            c.strokeStyle = i === 2 ? 'rgba(255, 255, 255, 0.50)' : 'rgba(255, 255, 255, 0.18)'; c.lineWidth = 1;
             roundRectPath(c, hx, 124, 80, 68, 10); c.stroke();
             S01.text(c, tm, hx + 40, 140, { size: 10.5, align: 'center', color: TOK.inkSub });
             S01.text(c, temp, hx + 40, 159, { size: 14, weight: 600, align: 'center', color: TOK.ink });
@@ -1327,41 +1336,42 @@
         : TOK.intel;
 
       if (arriveP < 0.96) {
-        c.strokeStyle = sigCol; c.save(); c.globalAlpha *= (1 - arriveP) * 0.85; c.lineWidth = 1.4;
+        c.strokeStyle = 'rgba(255, 255, 255, 0.55)'; c.save(); c.globalAlpha *= (1 - arriveP) * 0.8; c.lineWidth = 1.2;
         c.beginPath(); c.arc(x + 25, y + 25, 13 + arriveP * 20, 0, Math.PI * 2); c.stroke();
         c.restore();
       }
 
-      S01.glassCard(c, x, y, w, h, { r: 25, tint: focusNo ? 'rose' : tint, focused: focusYes || focusNo, alpha: ease });
+      S01.glassCard(c, x, y, w, h, { r: 25, focused: focusYes || focusNo, alpha: ease });
 
       const icx = x + 25, icy = y + 25;
       if (kind === 'whatsapp' || kind === 'promo') {
         S01.appBadge(c, icx, icy, 12.5, kind);
       } else {
-        // Pure luminous monoline micro-familiar ring + blinking eyes (zero dark fill!)
-        const pulse = Math.sin(nowT * 3.8) * 1.1;
-        c.strokeStyle = sigCol; c.lineWidth = 1.6;
-        c.beginPath(); c.arc(icx, icy, 12.5 + pulse * 0.35, 0, Math.PI * 2); c.stroke();
+        // Vision Pro neutral frosted ring + expressive blinking white Codex-pet eyes
+        const pulse = Math.sin(nowT * 3.8) * 0.9;
+        c.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        c.beginPath(); c.arc(icx, icy, 12.5 + pulse * 0.3, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.36)'; c.lineWidth = 1.0; c.stroke();
         const blink = ((nowT * 1000) % 4200) < 120;
         const gxE = Math.sin(nowT * 2.1) * 1.3;
         if (blink) {
-          c.strokeStyle = TOK.ink; c.lineWidth = 1.5; c.lineCap = 'round';
-          c.beginPath(); c.moveTo(icx - 4.8 + gxE, icy); c.lineTo(icx - 1.5 + gxE, icy); c.moveTo(icx + 1.5 + gxE, icy); c.lineTo(icx + 4.8 + gxE, icy); c.stroke();
+          c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(icx - 4.6 + gxE, icy); c.lineTo(icx - 1.4 + gxE, icy); c.moveTo(icx + 1.4 + gxE, icy); c.lineTo(icx + 4.6 + gxE, icy); c.stroke();
         } else {
-          c.fillStyle = TOK.ink;
-          c.beginPath(); c.arc(icx - 3.2 + gxE, icy, 1.8, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.arc(icx + 3.2 + gxE, icy, 1.8, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#FFFFFF';
+          c.beginPath(); c.arc(icx - 3.1 + gxE, icy, 1.75, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(icx + 3.1 + gxE, icy, 1.75, 0, Math.PI * 2); c.fill();
         }
       }
 
-      S01.text(c, header, x + 46, y + 16, { size: 10.5, weight: 600, color: sigCol, maxW: 138 });
-      S01.text(c, shortTeaser, x + 46, y + 34, { size: 13, weight: 500, color: TOK.ink, maxW: 138 });
+      S01.text(c, header, x + 46, y + 16, { size: 10.5, weight: 500, color: TOK.inkSub, maxW: 138 });
+      S01.text(c, shortTeaser, x + 46, y + 34, { size: 13, weight: 600, color: TOK.ink, maxW: 138 });
 
       const rx = x + w - 18, ry = y + 25;
       if (focusNo) {
-        S01.text(c, '✕', rx, ry, { size: 12.5, weight: 600, align: 'center', color: TOK.alert });
+        S01.text(c, '✕', rx, ry, { size: 12.5, weight: 600, align: 'center', color: TOK.ink });
       } else {
-        S01.text(c, '›', rx, ry, { size: 16, weight: 500, align: 'center', color: focusYes ? TOK.vector : TOK.inkSub });
+        S01.text(c, '›', rx, ry, { size: 16, weight: 500, align: 'center', color: focusYes ? '#FFFFFF' : TOK.inkDim });
       }
       c.restore();
     }
@@ -1666,7 +1676,7 @@
       const localPt = pointTo ? [pointTo[0] - dx, pointTo[1] - dy] : null;
       drawLumenFamiliar(c, { cx: x0 - 30, cy, state: famState, t, alpha: 1, pointTo: localPt });
 
-      S01.glassCard(c, x0, y0, w, h, { r: 24, tint: mode === 'confirm' ? 'emerald' : null, focused: mode === 'listening' || mode === 'thinking' });
+      S01.glassCard(c, x0, y0, w, h, { r: 24, focused: mode === 'listening' || mode === 'thinking', aiPulse: mode === 'listening' || mode === 'thinking', t });
       S01.appBadge(c, x0 + 24, cy, 12, mode === 'confirm' ? 'nav' : 'ai');
       if (mode === 'listening') {
         S01.text(c, text || '请讲…', x0 + 46, cy, { size: 13, weight: 500, color: '#FFFFFF', maxW: w - 108 });
@@ -1693,15 +1703,9 @@
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
 
-      // Pure optical-etched borderless semantic block (zero dark fill!)
-      const semBlock = (x, y, bw, bh, accent, focused = false) => {
-        c.save();
-        if (focused) { c.fillStyle = 'rgba(237, 246, 249, 0.06)'; roundRectPath(c, x, y, bw, bh, 10); c.fill(); }
-        if (accent) { c.fillStyle = accent; roundRectPath(c, x, y + 6, 2.4, bh - 12, 1.2); c.fill(); }
-        c.strokeStyle = focused ? 'rgba(237, 246, 249, 0.42)' : 'rgba(237, 246, 249, 0.14)';
-        c.lineWidth = focused ? 1.15 : 0.85;
-        roundRectPath(c, x, y, bw, bh, 10); c.stroke();
-        c.restore();
+      // Vision Pro / Beeper Style 01 Neutral Specular Glass Block (ZERO colored borders or neon bars!)
+      const semBlock = (x, y, bw, bh, _accent, focused = false) => {
+        S01.glassCard(c, x, y, bw, bh, { r: 16, focused });
       };
 
       // 1. Right-Side Vertical Top-to-Bottom A2UI Waterfall (Left 54% stays open reality!)
@@ -1710,7 +1714,7 @@
         if (stage === 'compact') {
           const x0 = 436, w = 340;
           c.fillStyle = TOK.intel; c.beginPath(); c.arc(x0 + 5, 98, 3.2, 0, Math.PI * 2); c.fill();
-          S01.text(c, 'A2UI · 沿途咖啡馆 · 2 选 1', x0 + 15, 98, { size: 11, weight: 600, color: TOK.intel });
+          S01.text(c, '沿途咖啡馆 · 2 选 1', x0 + 15, 98, { size: 11, weight: 600, color: TOK.inkSub });
           if (modeBadge) S01.text(c, modeBadge, x0 + w, 98, { size: 10, align: 'right', color: TOK.inkSub });
           c.strokeStyle = TOK.hair; c.lineWidth = 1;
           c.beginPath(); c.moveTo(x0, 111); c.lineTo(x0 + w, 111); c.stroke();
@@ -1718,14 +1722,14 @@
           // Option 1 (Top)
           semBlock(x0, 120, w, 90, TOK.vector, true);
           S01.text(c, '樱花通手冲馆', x0 + 12, 137, { size: 14, weight: 600, color: TOK.ink });
-          S01.text(c, '步行 8 min · 0 元', x0 + w - 10, 137, { size: 11, weight: 600, align: 'right', color: TOK.vector });
+          S01.text(c, '步行 8 min · 0 元', x0 + w - 10, 137, { size: 11, weight: 500, align: 'right', color: TOK.inkSub });
           S01.text(c, '4.9★ · 520m · 窗边有空位 · 18° 阴微风', x0 + 12, 161, { size: 11.5, color: TOK.ink, maxW: w - 22 });
           S01.text(c, '喝完步行 3 分钟直达现代艺术馆东门', x0 + 12, 183, { size: 11, color: TOK.inkSub, maxW: w - 22 });
 
           // Option 2 (Bottom)
           semBlock(x0, 218, w, 86, TOK.memory, false);
           S01.text(c, '青山烘焙馆', x0 + 12, 235, { size: 14, weight: 600, color: TOK.ink });
-          S01.text(c, '叫车 6 min · ¥22', x0 + w - 10, 235, { size: 11, weight: 600, align: 'right', color: TOK.memory });
+          S01.text(c, '叫车 6 min · ¥22', x0 + w - 10, 235, { size: 11, weight: 500, align: 'right', color: TOK.inkSub });
           S01.text(c, '4.7★ · 1.4km · 现烤海盐可颂', x0 + 12, 259, { size: 11.5, color: TOK.ink, maxW: w - 22 });
           S01.text(c, '附近专车 3 分钟接驾 · 略绕路 +400m', x0 + 12, 281, { size: 11, color: TOK.inkSub, maxW: w - 22 });
 
@@ -1738,7 +1742,7 @@
           c.strokeStyle = TOK.hair; c.lineWidth = 1;
           c.beginPath(); c.moveTo(x0, 85); c.lineTo(x0 + w, 85); c.stroke();
 
-          c.strokeStyle = 'rgba(52, 211, 153, 0.34)'; c.lineWidth = 0.9;
+          c.strokeStyle = 'rgba(255, 255, 255, 0.18)'; c.lineWidth = 0.9;
           roundRectPath(c, x0, 93, w, 22, 6); c.stroke();
           S01.text(c, '18° 阴微风 · 16:15 前无雨 · 沿樱花通步行体验最佳', x0 + 10, 104, { size: 10.5, color: TOK.vector, maxW: w - 18 });
 
@@ -1958,7 +1962,7 @@
         // FULL-FoV BORDERLESS VERTICAL EDITORIAL WATERFALL (x: 56..744, y: 32..566 — utilizes the full 800×600 optical canvas!)
         const x0 = 56, w = 688;
         S01.appBadge(c, x0 + 12, 36, 11, 'news');
-        S01.text(c, '科技与艺术早报 · 沉浸瀑布流', x0 + 30, 36, { size: 12.5, weight: 600, color: '#7DD3FC' });
+        S01.text(c, '科技与艺术早报', x0 + 30, 36, { size: 13, weight: 600, color: '#FFFFFF' });
         S01.text(c, '光学硬件 · 策展 · 建筑', x0 + 236, 36, { size: 11, color: 'rgba(216,232,248,0.68)' });
         S01.text(c, `${flipP > 0.5 ? '2' : '1'} / 5${modeBadge ? ' · ' + modeBadge : ''}`, x0 + w, 36, { size: 11, align: 'right', color: 'rgba(226,240,252,0.80)' });
         c.strokeStyle = 'rgba(226,240,252,0.18)'; c.lineWidth = 1;
@@ -1975,48 +1979,41 @@
           const distFade = clamp(1 - Math.abs((sy + sh / 2) - 210) / 460, 0.42, 1);
           c.save();
           c.globalAlpha *= distFade;
-          // Pure optical-etched borderless editorial block (zero dark fill, #000 transparent interior!)
-          if (focused) {
-            c.fillStyle = 'rgba(237, 246, 249, 0.05)';
-            roundRectPath(c, x0, sy, w, sh, 14); c.fill();
-          }
-          c.fillStyle = accent;
-          roundRectPath(c, x0, sy + 14, 2.8, sh - 28, 1.4); c.fill();
-          c.strokeStyle = focused ? 'rgba(237, 246, 249, 0.36)' : 'rgba(237, 246, 249, 0.14)';
-          c.lineWidth = focused ? 1.15 : 0.85;
-          roundRectPath(c, x0, sy, w, sh, 14); c.stroke();
+          // Vision Pro / Beeper Style 01 Neutral Specular Glass Editorial Sheet (ZERO neon colored borders or vertical bars!)
+          S01.glassCard(c, x0, sy, w, sh, { r: 22, focused });
 
-          // Left editorial typography column (464px)
-          S01.text(c, tag, x0 + 20, sy + 24, { size: 11.5, weight: 600, color: tagCol });
-          S01.text(c, title, x0 + 20, sy + 52, { size: 18, weight: 600, color: titleCol, maxW: 454 });
+          // Left editorial typography column (464px) — clean achromatic white hierarchy
+          S01.text(c, tag, x0 + 22, sy + 26, { size: 11.5, weight: 500, color: TOK.inkSub });
+          S01.text(c, title, x0 + 22, sy + 54, { size: 18, weight: 600, color: TOK.ink, maxW: 450 });
           lines.forEach((ln, idx) => {
-            S01.text(c, ln, x0 + 20, sy + 86 + idx * 24, { size: 13, weight: 500, color: TOK.ink, maxW: 454 });
+            S01.text(c, ln, x0 + 22, sy + 88 + idx * 24, { size: 13, weight: 400, color: 'rgba(255, 255, 255, 0.86)', maxW: 450 });
           });
-          S01.glassPill(c, x0 + 20, sy + 172, meta.w, 28, { sky: meta.sky, amber: meta.amber, emerald: meta.emerald, active: focused, label: meta.label, size: 11.5 });
-          S01.text(c, meta.readTime, x0 + 28 + meta.w, sy + 186, { size: 11.5, weight: 500, color: TOK.inkSub });
+          S01.glassPill(c, x0 + 22, sy + 172, meta.w, 28, { active: true, focused: false, label: meta.label, size: 11.5 });
+          S01.text(c, meta.readTime, x0 + 30 + meta.w, sy + 186, { size: 11.5, weight: 400, color: TOK.inkSub });
 
-          // Right optical wireframe illustration block (184×178, zero heavy gradient box!)
+          // Right calm monochrome frosted glass visual inset (184×178)
           const tx = x0 + w - 202, ty = sy + 20, tw = 184, th = 178;
           c.save();
-          c.strokeStyle = 'rgba(237, 246, 249, 0.22)'; c.lineWidth = 1;
-          roundRectPath(c, tx, ty, tw, th, 12); c.stroke();
+          c.fillStyle = 'rgba(255, 255, 255, 0.06)';
+          c.strokeStyle = 'rgba(255, 255, 255, 0.16)'; c.lineWidth = 0.9;
+          roundRectPath(c, tx, ty, tw, th, 14); c.fill(); c.stroke();
           if (thumbKind === 'optics') {
-            c.strokeStyle = TOK.intel; c.lineWidth = 1.8;
-            c.beginPath(); c.moveTo(tx + 18, ty + 128); c.lineTo(tx + 72, ty + 52); c.lineTo(tx + 128, ty + 112); c.lineTo(tx + 166, ty + 48); c.stroke();
-            c.strokeStyle = 'rgba(237, 246, 249, 0.34)'; c.lineWidth = 1;
+            c.strokeStyle = 'rgba(255, 255, 255, 0.82)'; c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(tx + 20, ty + 126); c.lineTo(tx + 72, ty + 54); c.lineTo(tx + 128, ty + 110); c.lineTo(tx + 164, ty + 50); c.stroke();
+            c.strokeStyle = 'rgba(255, 255, 255, 0.24)'; c.lineWidth = 1;
             roundRectPath(c, tx + 34, ty + 38, 116, 94, 10); c.stroke();
-            S01.text(c, '86% T · 38g', tx + tw / 2, ty + th - 18, { size: 11, weight: 600, align: 'center', color: TOK.intel });
+            S01.text(c, '86% T · 38g', tx + tw / 2, ty + th - 18, { size: 11, weight: 500, align: 'center', color: TOK.inkSub });
           } else if (thumbKind === 'art') {
-            c.strokeStyle = TOK.memory; c.lineWidth = 2.4;
-            c.beginPath(); c.arc(tx + 92, ty + 82, 42, 0.2, Math.PI * 1.75); c.stroke();
-            c.strokeStyle = TOK.intel; c.lineWidth = 1.8;
-            c.beginPath(); c.arc(tx + 92, ty + 82, 24, 1.1, Math.PI * 2.5); c.stroke();
-            S01.text(c, '《星轨漩涡》1989', tx + tw / 2, ty + th - 18, { size: 11, weight: 600, align: 'center', color: TOK.memory });
+            c.strokeStyle = 'rgba(255, 255, 255, 0.84)'; c.lineWidth = 2.0;
+            c.beginPath(); c.arc(tx + 92, ty + 82, 40, 0.2, Math.PI * 1.75); c.stroke();
+            c.strokeStyle = 'rgba(255, 255, 255, 0.42)'; c.lineWidth = 1.4;
+            c.beginPath(); c.arc(tx + 92, ty + 82, 22, 1.1, Math.PI * 2.5); c.stroke();
+            S01.text(c, '《星轨漩涡》1989', tx + tw / 2, ty + th - 18, { size: 11, weight: 500, align: 'center', color: TOK.inkSub });
           } else {
-            c.strokeStyle = TOK.vector; c.lineWidth = 1.6;
+            c.strokeStyle = 'rgba(255, 255, 255, 0.65)'; c.lineWidth = 1.4;
             c.strokeRect(tx + 32, ty + 38, 120, 92);
             c.beginPath(); c.moveTo(tx + 92, ty + 38); c.lineTo(tx + 92, ty + 130); c.moveTo(tx + 32, ty + 84); c.lineTo(tx + 152, ty + 84); c.stroke();
-            S01.text(c, '京都 · 光影建筑', tx + tw / 2, ty + th - 18, { size: 11, weight: 600, align: 'center', color: TOK.vector });
+            S01.text(c, '京都 · 光影建筑', tx + tw / 2, ty + th - 18, { size: 11, weight: 500, align: 'center', color: TOK.inkSub });
           }
           c.restore();
           c.restore();
@@ -2337,7 +2334,7 @@
       if (!voidMode) mainCtx.drawImage(bgCanvas, 0, 0, W, H);
       mainCtx.save();
       if (obs) {
-        mainCtx.globalCompositeOperation = voidMode ? 'source-over' : 'screen';
+        mainCtx.globalCompositeOperation = 'source-over';
         mainCtx.drawImage(hudCanvas, 200, 150, 400, 300);
         if (!voidMode && nit.addBoost > 0) {
           mainCtx.globalCompositeOperation = 'lighter';
@@ -2346,12 +2343,12 @@
           mainCtx.globalAlpha = 1;
         }
         mainCtx.globalCompositeOperation = 'source-over';
-        mainCtx.strokeStyle = 'rgba(237,246,249,0.45)'; mainCtx.setLineDash([5, 4]);
+        mainCtx.strokeStyle = 'rgba(255,255,255,0.40)'; mainCtx.setLineDash([5, 4]);
         mainCtx.strokeRect(200, 150, 400, 300); mainCtx.setLineDash([]);
         S01.text(mainCtx, '30° 光波导入眼窗 (60° 旁观实景)', 204, 138, { size: 12, weight: 500, color: TOK.ink });
       } else {
-        // Pure Additive Optical Waveguide: #000 = 100% transparent, luminous calligraphy boosted by high-nit MicroLED gain!
-        mainCtx.globalCompositeOperation = voidMode ? 'source-over' : 'screen';
+        // Vision Pro / Beeper Style 01 Achromatic Glass + High-Nit MicroLED Luminance Pass
+        mainCtx.globalCompositeOperation = 'source-over';
         mainCtx.drawImage(hudCanvas, 0, 0, W, H);
         if (!voidMode && nit.addBoost > 0) {
           mainCtx.globalCompositeOperation = 'lighter';
