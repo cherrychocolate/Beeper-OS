@@ -82,13 +82,14 @@
       <button type="button" data-trailer="watch" class="tab-pill px-2.5 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white">⌚ D · 手表+摆件</button>
     </div>
 
-    <!-- View Mode + Lab Link -->
+    <!-- View Mode + In-Eye Brightness + Lab Link -->
     <div class="flex items-center gap-2 text-xs">
       <div class="flex items-center gap-0.5 p-0.5 rounded-lg bg-white/5 border border-white/10">
         <button type="button" data-view="eye" class="view-btn px-2 py-1 rounded-md bg-white/90 text-slate-950 font-semibold cursor-pointer">30° 眼镜</button>
         <button type="button" data-view="observer" class="view-btn px-2 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">60° 旁观</button>
         <button type="button" data-view="void" class="view-btn px-2 py-1 rounded-md text-slate-300 hover:text-white cursor-pointer">#000 光学</button>
       </div>
+      <button type="button" id="btn-nit" class="px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/45 text-amber-200 font-semibold cursor-pointer transition" title="切换眼镜入眼亮度（光学对比度）">☀️ 3000 nits</button>
       <a href="./index.html" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-medium no-underline transition">🔬 探索实验室</a>
     </div>
   </header>
@@ -112,9 +113,9 @@
         </div>
       </div>
 
-      <!-- 800x600 Pure Optical Waveguide Stage (ZERO non-glasses overlays inside!) -->
+      <!-- 800x600 Logical (1600x1200 2x Retina) Pure Optical Waveguide Stage (ZERO non-glasses overlays inside!) -->
       <div class="cinema-frame w-full aspect-[4/3]" id="stage-wrap">
-        <canvas id="cinema-canvas" width="800" height="600" class="w-full h-full block"></canvas>
+        <canvas id="cinema-canvas" width="1600" height="1200" class="w-full h-full block"></canvas>
       </div>
 
       <!-- External Director Storyboard & Live Interactive Branch Bar (Strictly OUTSIDE glasses POV!) -->
@@ -215,12 +216,16 @@
     // Audio-sync boundary checkpoints: never chop off Xiaoxiao mid-sentence across turns or chapters!
     const HOLD_POINTS = [21.5, 40.0, 58.0, 68.5, 83.5, 102.0, 116.5, 132.0, 160.0, 182.0, 198.5, 212.0, 221.5, 234.5, 247.2, 250.0, 278.5, 285.0, 301.6];
 
+    const DPR = 2;
     const mainCanvas = document.getElementById('cinema-canvas');
+    mainCanvas.width = W * DPR; mainCanvas.height = H * DPR;
     const mainCtx = mainCanvas.getContext('2d', { willReadFrequently: true });
-    const hudCanvas = document.createElement('canvas'); hudCanvas.width = W; hudCanvas.height = H;
+    const hudCanvas = document.createElement('canvas'); hudCanvas.width = W * DPR; hudCanvas.height = H * DPR;
     const hCtx = hudCanvas.getContext('2d', { willReadFrequently: true });
-    const bgCanvas = document.createElement('canvas'); bgCanvas.width = W; bgCanvas.height = H;
+    const bgCanvas = document.createElement('canvas'); bgCanvas.width = W * DPR; bgCanvas.height = H * DPR;
     const bCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
+    const aplCanvas = document.createElement('canvas'); aplCanvas.width = 80; aplCanvas.height = 60;
+    const aplCtx = aplCanvas.getContext('2d', { willReadFrequently: true });
 
     // ─── Load 6 Real Photorealistic 16:9 First-Person POV Backdrops ───
     const IMAGES = {
@@ -324,26 +329,26 @@
         roundRectPath(c, x, y, w, h, r);
         const g = c.createLinearGradient(x, y, x, y + h);
         if (tint === 'emerald') {
-          g.addColorStop(0, 'rgba(34, 197, 94, 0.30)');
-          g.addColorStop(1, 'rgba(16, 185, 129, 0.16)');
+          g.addColorStop(0, 'rgba(6, 36, 26, 0.62)');
+          g.addColorStop(1, 'rgba(8, 24, 22, 0.48)');
         } else if (tint === 'sky') {
-          g.addColorStop(0, 'rgba(56, 132, 224, 0.44)');
-          g.addColorStop(0.55, 'rgba(72, 118, 178, 0.32)');
-          g.addColorStop(1, 'rgba(32, 54, 92, 0.38)');
+          g.addColorStop(0, 'rgba(8, 28, 56, 0.66)');
+          g.addColorStop(0.55, 'rgba(10, 26, 48, 0.56)');
+          g.addColorStop(1, 'rgba(6, 16, 34, 0.52)');
         } else if (tint === 'amber') {
-          g.addColorStop(0, 'rgba(245, 166, 48, 0.34)');
-          g.addColorStop(1, 'rgba(180, 83, 9, 0.18)');
+          g.addColorStop(0, 'rgba(42, 24, 6, 0.62)');
+          g.addColorStop(1, 'rgba(26, 16, 6, 0.48)');
         } else if (tint === 'rose') {
-          g.addColorStop(0, 'rgba(244, 63, 94, 0.24)');
-          g.addColorStop(1, 'rgba(159, 18, 57, 0.14)');
+          g.addColorStop(0, 'rgba(46, 10, 22, 0.62)');
+          g.addColorStop(1, 'rgba(28, 8, 16, 0.48)');
         } else {
-          g.addColorStop(0, 'rgba(232, 240, 250, 0.22)');
-          g.addColorStop(1, 'rgba(186, 206, 232, 0.12)');
+          g.addColorStop(0, 'rgba(6, 16, 32, 0.58)');
+          g.addColorStop(1, 'rgba(8, 18, 34, 0.44)');
         }
         c.fillStyle = g;
         c.fill();
-        c.strokeStyle = focused ? 'rgba(255, 255, 255, 0.96)' : 'rgba(240, 248, 255, 0.42)';
-        c.lineWidth = focused ? 2.4 : 1.1;
+        c.strokeStyle = focused ? 'rgba(255, 255, 255, 0.98)' : tint === 'emerald' ? 'rgba(110, 231, 183, 0.78)' : tint === 'sky' ? 'rgba(125, 211, 252, 0.78)' : tint === 'amber' ? 'rgba(252, 211, 77, 0.78)' : tint === 'rose' ? 'rgba(253, 164, 175, 0.78)' : 'rgba(232, 246, 255, 0.62)';
+        c.lineWidth = focused ? 2.2 : 1.25;
         c.stroke();
         c.restore();
       },
@@ -351,16 +356,16 @@
         c.save();
         c.globalAlpha *= alpha;
         roundRectPath(c, x, y, w, h, h / 2);
-        c.fillStyle = emerald ? 'rgba(34, 197, 94, 0.36)' : amber ? 'rgba(245, 166, 48, 0.36)' : sky ? 'rgba(56, 189, 248, 0.30)' : rose ? 'rgba(244, 63, 94, 0.32)' : active ? 'rgba(240, 248, 255, 0.28)' : 'rgba(220, 234, 248, 0.13)';
+        c.fillStyle = emerald ? 'rgba(16, 185, 129, 0.58)' : amber ? 'rgba(245, 158, 11, 0.56)' : sky ? 'rgba(14, 165, 233, 0.54)' : rose ? 'rgba(244, 63, 94, 0.54)' : active ? 'rgba(14, 30, 56, 0.68)' : 'rgba(8, 18, 36, 0.54)';
         c.fill();
-        c.strokeStyle = focused ? 'rgba(255, 255, 255, 0.98)' : emerald ? 'rgba(110, 231, 183, 0.85)' : amber ? 'rgba(252, 211, 77, 0.88)' : sky ? 'rgba(125, 211, 252, 0.88)' : rose ? 'rgba(253, 164, 175, 0.88)' : 'rgba(240, 248, 255, 0.36)';
-        c.lineWidth = focused ? 2.3 : 1.1;
+        c.strokeStyle = focused ? 'rgba(255, 255, 255, 1.0)' : emerald ? 'rgba(134, 239, 172, 0.96)' : amber ? 'rgba(253, 224, 71, 0.96)' : sky ? 'rgba(125, 211, 252, 0.96)' : rose ? 'rgba(253, 164, 175, 0.96)' : 'rgba(232, 246, 255, 0.58)';
+        c.lineWidth = focused ? 2.2 : 1.3;
         c.stroke();
         if (label) {
-          c.font = `500 ${size}px ${FONT}`;
-          c.fillStyle = focused || emerald || amber || sky || rose ? 'rgba(255,255,255,0.98)' : 'rgba(238,246,252,0.88)';
+          c.font = `600 ${size}px ${FONT}`;
+          c.fillStyle = '#FFFFFF';
           c.textAlign = 'center'; c.textBaseline = 'middle';
-          c.fillText(label, x + w / 2, y + h / 2 + 0.5, w - 16);
+          c.fillText(label, Math.round(x + w / 2), Math.round(y + h / 2 + 0.5), w - 16);
         }
         c.restore();
       },
@@ -368,27 +373,28 @@
         c.save();
         c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2);
         c.fillStyle = kind === 'whatsapp' ? '#22C55E' : kind === 'calendar' ? '#38BDF8' : kind === 'nav' ? '#10B981' : kind === 'watch' ? '#10B981' : kind === 'live' ? '#F59E0B' : kind === 'promo' ? '#FB7185' : kind === 'lounge' ? '#D97706' : kind === 'news' ? '#38BDF8' : kind === 'video' ? '#F43F5E' : kind === 'memory' ? '#818CF8' : kind === 'taxi' ? '#F59E0B' : '#A78BFA';
-        c.globalAlpha *= 0.92; c.fill();
-        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.2; c.stroke();
+        c.globalAlpha *= 0.98; c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 1.35; c.stroke();
         c.fillStyle = '#FFFFFF'; c.font = `700 ${Math.round(r * 0.92)}px ${FONT}`;
         c.textAlign = 'center'; c.textBaseline = 'middle';
         const sym = kind === 'whatsapp' ? 'W' : kind === 'calendar' ? '16' : kind === 'nav' ? '↱' : kind === 'watch' ? '⌚' : kind === 'live' ? '◉' : kind === 'promo' ? '%' : kind === 'lounge' ? '♪' : kind === 'news' ? 'N' : kind === 'video' ? '▶' : kind === 'memory' ? '◎' : kind === 'taxi' ? '🚕' : '✦';
-        c.fillText(sym, cx, cy + 0.5);
+        c.fillText(sym, Math.round(cx), Math.round(cy + 0.5));
         c.restore();
       },
-      brackets(c, x, y, w, h, color = 'rgba(125,211,252,0.92)', len = 14) {
+      brackets(c, x, y, w, h, color = 'rgba(125,211,252,0.98)', len = 14) {
         c.save();
-        c.strokeStyle = color; c.lineWidth = 1.8;
+        c.strokeStyle = color; c.lineWidth = 2.0;
         [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([px, py, sx, sy]) => {
           c.beginPath(); c.moveTo(px + sx * len, py); c.lineTo(px, py); c.lineTo(px, py + sy * len); c.stroke();
         });
         c.restore();
       },
-      text(c, str, x, y, { size = 15, weight = 500, align = 'left', color = 'rgba(244,250,255,0.96)', maxW = 540 } = {}) {
+      text(c, str, x, y, { size = 15, weight = 500, align = 'left', color = '#FFFFFF', maxW = 540 } = {}) {
         c.save();
-        c.font = `${weight} ${size}px ${FONT}`;
+        const crispW = size <= 13 && weight < 500 ? 500 : weight;
+        c.font = `${crispW} ${size}px ${FONT}`;
         c.fillStyle = color; c.textAlign = align; c.textBaseline = 'middle';
-        c.fillText(str, x, y, maxW);
+        c.fillText(str, Math.round(x), Math.round(y), maxW);
         c.restore();
       }
     };
@@ -412,9 +418,17 @@
       { id: 8, start: 285, end: 304, clock: '周六 20:30' }
     ];
 
+    const NIT_PRESETS = {
+      standard: { label: '◐ 1200 nits', dayDim: 0.20, nightDim: 0.10, hudExtraDim: 0.08, addBoost: 0.16 },
+      bright:   { label: '☀️ 3000 nits', dayDim: 0.32, nightDim: 0.14, hudExtraDim: 0.12, addBoost: 0.36 },
+      ultra:    { label: '⚡ 5000 nits', dayDim: 0.42, nightDim: 0.20, hudExtraDim: 0.14, addBoost: 0.54 }
+    };
+
     const state = {
       trailerMode: 'gimbal',
       viewMode: 'eye',
+      nitLevel: 'bright',
+      lastHudApl: 0,
       playing: true,
       takeover: false,
       t: 0,
@@ -426,6 +440,9 @@
       remindedUmbrella: false,
       kitchenBranch: 'auto',
       vuiTransportChoice: 'auto', // 'auto' (walk) | 'walk' | 'ride'
+      rideStatus: 'idle',         // 'idle' | 'en_route' | 'arrived' | 'nav_to_pickup'
+      ridePickupDistM: 85,        // Distance to pickup point (>15m shows conditional pickup-nav button!)
+      rideAlertDismissed: false,
       promoBranch: 'auto',
       notifBranch: 'auto',
       cloudTaskStatus: 'idle',    // 'idle' | 'running' | 'pending_review' | 'round2'
@@ -465,7 +482,8 @@
     function triggerOnce(id, fn) { if (!state.fired.has(id)) { state.fired.add(id); fn(); } }
 
     // Dynamic Context-Aware Ordering for Single-Row Pitch-Up Sky Bar!
-    function getSkyCardOrder(cloudStatus) {
+    function getSkyCardOrder(cloudStatus, rideStatus = state.rideStatus) {
+      if (rideStatus === 'en_route' || rideStatus === 'arrived') return ['ride', 'cloud', 'weather'];
       if (cloudStatus === 'pending_review' || cloudStatus === 'round2') return ['cloud', 'messages', 'weather'];
       if (cloudStatus === 'running') return ['weather', 'cloud', 'messages'];
       return ['weather', 'messages', 'cloud'];
@@ -477,6 +495,9 @@
       state.remindedUmbrella = state.t >= 52.8;
       state.kitchenBranch = 'auto';
       state.vuiTransportChoice = 'auto';
+      state.rideStatus = 'idle';
+      state.ridePickupDistM = 85;
+      state.rideAlertDismissed = false;
       state.promoBranch = 'auto';
       state.notifBranch = 'auto';
       // Cross-day Cloud Personal Agent status: Dispatched in Ch3 (60s) -> Ready during Ch4 Walk (108.5s) -> Accepted in Ch6 Café (198.5s)!
@@ -704,6 +725,7 @@
     }
 
     function drawRealWorld(t, yaw, pitch, observer, watchRaise, showTotem, heldLift = 0, loungeWarmth = 0) {
+      bCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
       bCtx.fillStyle = '#0B0F16';
       bCtx.fillRect(0, 0, W, H);
 
@@ -756,7 +778,11 @@
       if (showTotem > 0.02) drawPhysicalTotem(bCtx, showTotem, yaw, pitch);
       if (watchRaise > 0.02) drawPhysicalWatch(bCtx, watchRaise, yaw, pitch);
 
-      bCtx.fillStyle = m89 > 0.5 ? 'rgba(0,0,0,0.07)' : 'rgba(0,0,0,0.16)';
+      // Waveguide Lens Optical Transmittance + HDR High-Nit Pupil Adaptation (gives high-nit HUD real contrast headroom on SDR displays!)
+      const nit = NIT_PRESETS[state.nitLevel] || NIT_PRESETS.bright;
+      const baseDim = m89 > 0.5 ? nit.nightDim : nit.dayDim;
+      const hudAdapt = clamp(state.lastHudApl / 6.0, 0, 1) * nit.hudExtraDim;
+      bCtx.fillStyle = `rgba(3, 8, 16, ${(baseDim + hudAdapt).toFixed(3)})`;
       bCtx.fillRect(0, 0, W, H);
     }
 
@@ -769,17 +795,17 @@
       const isRound2 = cloudStatus === 'round2';
       const pickA = cloudPlan === 'A';
 
-      // Helper for lightweight borderless semantic blocks (optical translucent wash + crisp left accent bar, NO giant outer frame!)
+      // Helper for lightweight borderless semantic blocks (crisp optical dark-contrast tint + bright left bar, NO giant outer frame!)
       const semBlock = (x, y, bw, bh, accent, focused = false) => {
         c.save();
-        c.fillStyle = focused ? 'rgba(226, 240, 255, 0.14)' : 'rgba(226, 240, 255, 0.07)';
+        c.fillStyle = focused ? 'rgba(6, 18, 36, 0.62)' : 'rgba(5, 13, 28, 0.48)';
         roundRectPath(c, x, y, bw, bh, 10); c.fill();
         if (accent) {
           c.fillStyle = accent;
-          roundRectPath(c, x, y + 6, 3.0, bh - 12, 1.5); c.fill();
+          roundRectPath(c, x, y + 6, 3.2, bh - 12, 1.6); c.fill();
         }
         if (focused) {
-          c.strokeStyle = 'rgba(255, 255, 255, 0.28)'; c.lineWidth = 0.85;
+          c.strokeStyle = 'rgba(232, 246, 255, 0.48)'; c.lineWidth = 1.05;
           roundRectPath(c, x, y, bw, bh, 10); c.stroke();
         }
         c.restore();
@@ -868,13 +894,133 @@
       c.restore();
     }
 
+    // ─── Ride-Hailing Embedded Pickup MiniMap + Proactive Arrival Alert + Borderless Expanded Detail (with Conditional Pickup Nav!) ───
+    function drawPickupMiniMap(c, x, y, w, h, pickupDistM, t, arrived = true) {
+      c.save();
+      c.fillStyle = 'rgba(5, 14, 28, 0.56)';
+      c.strokeStyle = 'rgba(134, 239, 172, 0.52)'; c.lineWidth = 1.2;
+      roundRectPath(c, x, y, w, h, 12); c.fill(); c.stroke();
+
+      // Street geometry
+      const ux = x + w * 0.28, uy = y + h * 0.78;
+      const cx = x + w * 0.78, cy = y + h * 0.34;
+      c.strokeStyle = 'rgba(226,240,252,0.28)'; c.lineWidth = 5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(ux, y + h - 8); c.lineTo(ux, y + 12); c.stroke();
+      c.beginPath(); c.moveTo(x + 10, cy); c.lineTo(x + w - 10, cy); c.stroke();
+
+      // Dotted walking path from user -> pickup point
+      c.strokeStyle = '#4ADE80'; c.lineWidth = 2.6; c.setLineDash([4, 3]);
+      c.beginPath(); c.moveTo(ux, uy); c.lineTo(ux, cy); c.lineTo(cx, cy); c.stroke();
+      c.setLineDash([]);
+
+      // User position arrow
+      c.fillStyle = '#FFFFFF';
+      c.beginPath(); c.moveTo(ux, uy - 6); c.lineTo(ux - 4.5, uy + 4); c.lineTo(ux + 4.5, uy + 4); c.closePath(); c.fill();
+
+      // Pulsing amber/emerald car pin at pickup point
+      const pr = 7 + Math.sin(t * 5) * 2.5;
+      c.strokeStyle = arrived ? 'rgba(74, 222, 128, 0.92)' : 'rgba(251, 191, 36, 0.92)'; c.lineWidth = 1.7;
+      c.beginPath(); c.arc(cx, cy, pr, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = arrived ? '#4ADE80' : '#FBBF24';
+      c.beginPath(); c.arc(cx, cy, 4.5, 0, Math.PI * 2); c.fill();
+
+      S01.text(c, `${Math.round(pickupDistM)}m`, x + w - 6, y + h - 10, { size: 9.5, weight: 600, align: 'right', color: '#BBF7D0' });
+      S01.text(c, '上车点', x + 7, y + 12, { size: 9, weight: 600, color: '#FDE68A' });
+      c.restore();
+    }
+
+    function drawRideArrivedNotif(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, pickupDistM = 85, t = 0, focusOpen = true, focusLater = false }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -110, 18), dy * 0.7);
+      const ease = 1 - Math.pow(1 - clamp(arriveP, 0, 1), 3);
+      const w = 384, h = 150, x = 388 + (1 - ease) * 30, y = 36;
+      if (arriveP < 0.96) {
+        c.strokeStyle = `rgba(74, 222, 128, ${(1 - arriveP) * 0.9})`; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(x + 26, y + 26, 12 + arriveP * 26, 0, Math.PI * 2); c.stroke();
+      }
+      S01.glassCard(c, x, y, w, h, { r: 22, tint: 'emerald', focused: true, alpha: ease });
+      S01.appBadge(c, x + 26, y + 26, 12, 'taxi');
+      S01.text(c, '🚕 专车已到达上车点', x + 46, y + 21, { size: 12, weight: 600, color: '#86EFAC' });
+      S01.text(c, '请前往乘车', x + 266, y + 21, { size: 10.5, align: 'right', color: '#FDE68A' });
+
+      // Bold high-contrast License Plate + Vehicle + Pickup Distance
+      c.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      roundRectPath(c, x + 16, y + 40, 94, 26, 7); c.fill();
+      S01.text(c, '沪A·8829', x + 63, y + 53, { size: 14, weight: 700, align: 'center', color: '#FFFFFF' });
+      S01.text(c, '白色 极氪 001 · 李师傅', x + 118, y + 53, { size: 11.5, color: '#FFFFFF', maxW: 148 });
+      S01.text(c, `上车点：樱花通东口 · 距你 ${Math.round(pickupDistM)}m`, x + 16, y + 83, { size: 11.5, weight: 600, color: '#BBF7D0', maxW: 250 });
+
+      // Embedded Pickup MiniMap right inside the Arrival Alert!
+      drawPickupMiniMap(c, x + w - 108, y + 14, 94, 86, pickupDistM, t, true);
+
+      // Interactive action pills
+      S01.glassPill(c, x + 16, y + 106, 212, 30, { active: focusOpen, emerald: true, focused: focusOpen, label: '点开详情 & 导航去上车点 ›', size: 11.5 });
+      S01.glassPill(c, x + 236, y + 106, 132, 30, { active: focusLater, amber: focusLater, focused: focusLater, label: '收入抬头 #1', size: 11 });
+      c.restore();
+    }
+
+    function drawRideDetailRight(c, { alpha = 1, dx = 0, dy = 0, t = 0, rideStatus = 'arrived', pickupDistM = 85 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -110, 18), dy * 0.7);
+
+      const x0 = 434, w = 342;
+      const isArrived = rideStatus === 'arrived';
+      const needsNav = pickupDistM > 15;
+
+      const semBlock = (x, y, bw, bh, accent, focused = false) => {
+        c.save();
+        c.fillStyle = focused ? 'rgba(6, 18, 36, 0.62)' : 'rgba(5, 13, 28, 0.50)';
+        roundRectPath(c, x, y, bw, bh, 11); c.fill();
+        if (accent) { c.fillStyle = accent; roundRectPath(c, x, y + 6, 3.2, bh - 12, 1.6); c.fill(); }
+        if (focused) { c.strokeStyle = 'rgba(232, 246, 255, 0.48)'; c.lineWidth = 1.05; roundRectPath(c, x, y, bw, bh, 11); c.stroke(); }
+        c.restore();
+      };
+
+      // 1. Borderless Header
+      const yTop = 108;
+      c.fillStyle = isArrived ? '#4ADE80' : '#FBBF24';
+      c.beginPath(); c.arc(x0 + 6, yTop, 3.6, 0, Math.PI * 2); c.fill();
+      S01.text(c, isArrived ? 'ride-hailing · 专车已到达上车点' : 'ride-hailing · 专车正赶来', x0 + 16, yTop, { size: 11.5, weight: 600, color: isArrived ? '#86EFAC' : '#FDE68A' });
+      S01.text(c, isArrived ? '已等待 00:18' : '约 3 分钟到达', x0 + w, yTop, { size: 10.5, align: 'right', color: 'rgba(226,240,252,0.84)' });
+      c.strokeStyle = 'rgba(226,240,252,0.16)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(x0, yTop + 13); c.lineTo(x0 + w, yTop + 13); c.stroke();
+
+      // 2. Block 1 — License Plate + Vehicle + Driver Info
+      semBlock(x0, 129, w, 78, isArrived ? '#4ADE80' : '#FBBF24', true);
+      c.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      roundRectPath(c, x0 + 12, 140, 108, 30, 8); c.fill();
+      S01.text(c, '沪A·8829', x0 + 66, 155, { size: 16, weight: 700, align: 'center', color: '#FFFFFF' });
+      S01.text(c, '白色 极氪 001', x0 + 130, 148, { size: 13, weight: 600, color: '#FFFFFF' });
+      S01.text(c, '李师傅 · 4.9★ · 尾号 3092', x0 + 130, 166, { size: 11, color: 'rgba(226,240,252,0.84)' });
+      S01.text(c, isArrived ? '✓ 已停靠路边双闪 · 免费等待 3 分钟 · 车内 22°C' : '距上车点 1.1km · 预计 3 分钟后抵达樱花通东口', x0 + 12, 192, { size: 10.5, color: isArrived ? '#BBF7D0' : '#FDE68A', maxW: w - 22 });
+
+      // 3. Block 2 — Pickup Location + Distance + Embedded Mini-Map
+      semBlock(x0, 215, w, 108, '#38BDF8', false);
+      S01.text(c, '上车点：樱花通东口南侧', x0 + 12, 232, { size: 12.5, weight: 600, color: '#FFFFFF', maxW: 210 });
+      S01.text(c, needsNav ? `距你当前位置 ${Math.round(pickupDistM)}m（步行约 1 min）` : `✓ 你已在车旁（距上车点 ${Math.round(pickupDistM)}m）`, x0 + 12, 254, { size: 11.5, color: needsNav ? '#86EFAC' : '#BBF7D0', maxW: 210 });
+      S01.text(c, '目的地：青山烘焙馆', x0 + 12, 278, { size: 11, color: 'rgba(226,240,252,0.88)', maxW: 210 });
+      S01.text(c, '预计车程 6 min · 一口价 ¥22', x0 + 12, 299, { size: 10.5, color: 'rgba(216,232,248,0.76)', maxW: 210 });
+      drawPickupMiniMap(c, x0 + w - 114, 224, 104, 90, pickupDistM, t, isArrived);
+
+      // 4. Block 3 — Conditional Walking-to-Pickup Navigation Button (ONLY shown when user still has distance to walk!)
+      if (needsNav) {
+        S01.glassPill(c, x0, 335, 224, 34, { active: true, emerald: true, focused: true, label: `🧭 导航去上车点 (${Math.round(pickupDistM)}m)`, size: 12 });
+        S01.glassPill(c, x0 + 232, 335, 110, 34, { label: '📞 联系 / 闪灯', size: 11 });
+        S01.text(c, '检测到你距离上车点尚有步行距离，可一键开启极简上车点导航', x0 + 2, 384, { size: 10.5, color: 'rgba(216,236,248,0.78)', maxW: w - 4 });
+      } else {
+        S01.glassPill(c, x0, 335, 214, 34, { active: true, emerald: true, focused: true, label: '✓ 已到上车点 · 核对车牌上车', size: 11.5 });
+        S01.glassPill(c, x0 + 222, 335, 120, 34, { label: '💡 远程闪灯寻车', size: 11 });
+      }
+      c.restore();
+    }
+
     // ─── Global Google Project Glass "One Day" (0:15–0:19) Single-Row Morphing Pitch-Up Sky Display ───
-    // Focused item expands IN PLACE (296×92) while unfocused siblings shrink on the SAME horizontal centerline into compact 54×54 circles!
-    function drawSkyCanopy(c, { alpha = 0, yaw = 0, clock = '08:30', contextLabel = '清晨厨房', scrollPos = 0, activeTab = 0, expanded = false, t = 0, remindedUmbrella = false, replySent = false, navActive = false, cloudStatus = 'idle', cloudPlan = 'A', skyTimer = 3.0 }) {
+    // Focused item expands IN PLACE (298×92) while unfocused siblings shrink on the SAME horizontal centerline into compact 54×54 circles!
+    function drawSkyCanopy(c, { alpha = 0, yaw = 0, clock = '08:30', contextLabel = '清晨厨房', scrollPos = 0, activeTab = 0, expanded = false, t = 0, remindedUmbrella = false, replySent = false, navActive = false, cloudStatus = 'idle', cloudPlan = 'A', rideStatus = 'idle', ridePickupDistM = 85, skyTimer = 3.0 }) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
 
-      const order = getSkyCardOrder(cloudStatus);
+      const order = getSkyCardOrder(cloudStatus, rideStatus);
       const activeKind = order[clamp(activeTab, 0, 2)] || 'weather';
 
       // 1. Minimal Airy Top Status Hairline (Y: 24..44)
@@ -892,11 +1038,12 @@
       const timerFrac = clamp(skyTimer / 3.0, 0, 1);
       if (timerFrac > 0.02) {
         const barW = 648 * timerFrac;
-        c.fillStyle = cloudStatus === 'pending_review' ? 'rgba(192, 132, 252, 0.85)' : 'rgba(125, 211, 252, 0.80)';
+        c.fillStyle = rideStatus === 'arrived' ? 'rgba(74, 222, 128, 0.88)' : rideStatus === 'en_route' ? 'rgba(251, 191, 36, 0.86)' : cloudStatus === 'pending_review' ? 'rgba(192, 132, 252, 0.85)' : 'rgba(125, 211, 252, 0.80)';
         roundRectPath(c, 400 - barW / 2, 41.2, barW, 1.8, 1); c.fill();
       }
 
       const TAB_META = {
+        ride:     { icon: '🚕', label: rideStatus === 'arrived' ? '车已到' : '专车', dot: true, dotCol: rideStatus === 'arrived' ? '#4ADE80' : '#FBBF24', tint: rideStatus === 'arrived' ? 'emerald' : 'amber' },
         weather:  { icon: '☀', label: '天气', dot: false, dotCol: '#38BDF8', tint: 'sky' },
         messages: { icon: '💬', label: '消息', dot: !replySent, dotCol: '#4ADE80', tint: 'emerald' },
         cloud:    { icon: '🤖', label: cloudStatus === 'pending_review' ? '待验收' : cloudStatus === 'round2' ? '预约中' : cloudStatus === 'running' ? '云端中' : '云端', dot: cloudStatus === 'pending_review' || cloudStatus === 'running' || cloudStatus === 'round2', dotCol: cloudStatus === 'pending_review' ? '#C084FC' : '#38BDF8', tint: cloudStatus === 'round2' ? 'emerald' : null }
@@ -951,7 +1098,14 @@
           // Expanded focused tile inline content (compact, Project Glass glanceable density!)
           if (isExp && detailA > 0.03) {
             c.save(); c.globalAlpha *= detailA;
-            if (it.kind === 'weather') {
+            if (it.kind === 'ride') {
+              const isArr = rideStatus === 'arrived';
+              S01.appBadge(c, x0 + 24, y0 + 24, 10, 'taxi');
+              S01.text(c, isArr ? '专车已到 · 沪A·8829' : '专车 3 min · 沪A·8829', x0 + 40, y0 + 24, { size: 12, weight: 600, color: isArr ? '#86EFAC' : '#FDE68A', maxW: 196 });
+              S01.text(c, isArr ? `${Math.round(ridePickupDistM)}m` : '1.1km', x0 + it.w - 14, y0 + 24, { size: 10.5, weight: 600, align: 'right', color: '#FFFFFF' });
+              S01.text(c, isArr ? `白色极氪 001 · 樱花通东口 (距你 ${Math.round(ridePickupDistM)}m)` : '白色极氪 001 · 正在驶向樱花通东口', x0 + 16, y0 + 51, { size: 11.5, color: '#FFFFFF', maxW: it.w - 30 });
+              S01.text(c, isArr ? '点按查看详情与上车点导航 ›' : '点按展开车辆详情与地图 ›', x0 + it.w - 14, y0 + 75, { size: 10, align: 'right', color: isArr ? '#86EFAC' : '#FDE68A' });
+            } else if (it.kind === 'weather') {
               S01.text(c, '18°', x0 + 18, y0 + 36, { size: 34, weight: 300, color: '#FFFFFF' });
               S01.text(c, '阴 · 16:15 阵雨', x0 + 18, y0 + 70, { size: 10.5, color: '#FDE68A' });
               c.strokeStyle = 'rgba(255,255,255,0.16)'; c.beginPath(); c.moveTo(x0 + 114, y0 + 16); c.lineTo(x0 + 114, y0 + it.h - 16); c.stroke();
@@ -980,7 +1134,7 @@
           curX += it.w + gap;
         });
       } else {
-        // 3. Expanded State: Compact Top Breadcrumb Strip (Y: 66) + Borderless Right-Side High-Density Detail / Codex Waterfall!
+        // 3. Expanded State: Compact Top Breadcrumb Strip (Y: 56) + Borderless Right-Side High-Density Detail / Codex Waterfall!
         const pillY = 56;
         let bx = 434;
         order.forEach((kind, idx) => {
@@ -995,7 +1149,9 @@
           bx += pw + 8;
         });
 
-        if (activeKind === 'cloud') {
+        if (activeKind === 'ride') {
+          drawRideDetailRight(c, { alpha: 1, dx: 0, dy: 0, t, rideStatus, pickupDistM: ridePickupDistM });
+        } else if (activeKind === 'cloud') {
           drawCloudWaterfallRight(c, { alpha: 1, dx: 0, dy: 0, t, cloudStatus, cloudPlan, r2Start: 198.5 });
         } else if (activeKind === 'weather') {
           const x0 = 434, w = 342;
@@ -1064,24 +1220,86 @@
       c.restore();
     }
 
-    function drawCloudAgentAcceptanceNotif(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, focusNow = false, focusLater = false }) {
+    // ─── Unified Ultra-Compact Notification Whisper Pill (Codex-Pet Micro-Familiar / App Icon + "Sender · Type" + <=5-Char Teaser!) ───
+    // All system pushes stay compact until the user explicitly clicks/pulls to expand!
+    function drawCompactNotifPill(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, kind = 'ai', header = '', teaser = '', tint = null, focusYes = false, focusNo = false, t = 0 }) {
       if (alpha <= 0.02) return;
-      c.save(); c.globalAlpha = alpha; c.translate(dx, dy);
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -110, 18), dy * 0.65);
       const ease = 1 - Math.pow(1 - clamp(arriveP, 0, 1), 3);
-      const w = 342, h = 118, x = 428 + (1 - ease) * 30, y = 38;
+      const nowT = t || (performance.now() * 0.001);
+
+      // Enforce <= 5 core chars + ellipsis for glanceable low-APL optical whisper
+      const clean = (teaser || '').replace(/^[“「]/, '').replace(/[”」？?！!。]$/, '');
+      const chars = Array.from(clean);
+      const shortTeaser = chars.length > 5 ? `${chars.slice(0, 5).join('')}…` : clean;
+
+      const w = 216, h = 50, x = 556 + (1 - ease) * 26, y = 34;
+      const accentCol = kind === 'promo' ? '#FB7185'
+        : kind === 'whatsapp' ? '#4ADE80'
+        : kind === 'cloud' ? '#C084FC'
+        : kind === 'lounge' ? '#FBBF24'
+        : kind === 'memory' ? '#818CF8'
+        : '#38BDF8';
+      const headCol = kind === 'promo' ? '#FDA4AF'
+        : kind === 'whatsapp' ? '#86EFAC'
+        : kind === 'cloud' ? '#D8B4FE'
+        : kind === 'lounge' ? '#FDE68A'
+        : kind === 'memory' ? '#A5B4FC'
+        : '#7DD3FC';
+
+      // Subtle arrival ripple around left icon
       if (arriveP < 0.96) {
-        c.strokeStyle = `rgba(192, 132, 252, ${(1 - arriveP) * 0.85})`; c.lineWidth = 1.6;
-        c.beginPath(); c.arc(x + 24, y + 24, 12 + arriveP * 24, 0, Math.PI * 2); c.stroke();
+        c.strokeStyle = accentCol; c.save(); c.globalAlpha *= (1 - arriveP) * 0.85; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(x + 25, y + 25, 13 + arriveP * 20, 0, Math.PI * 2); c.stroke();
+        c.restore();
       }
-      S01.glassCard(c, x, y, w, h, { r: 22, focused: focusNow || focusLater, alpha: ease });
-      S01.appBadge(c, x + 24, y + 24, 11, 'ai');
-      S01.text(c, '🤖 Cloud Agent · 任务已完成待验收', x + 42, y + 20, { size: 11.5, weight: 600, color: '#D8B4FE', maxW: 214 });
-      S01.text(c, '云端更新', x + w - 14, y + 20, { size: 10.5, align: 'right', color: '#FDE68A' });
-      S01.text(c, '京都 3 日建筑方案 V1 已产出（方案 A vs B）', x + 42, y + 42, { size: 12.5, weight: 600, color: '#FFFFFF', maxW: 286 });
-      S01.text(c, '步行中可先忽略 · 坐进咖啡馆后抬头展开验收', x + 42, y + 61, { size: 11, color: '#E9D5FF', maxW: 286 });
-      S01.glassPill(c, x + 14, y + 80, 136, 26, { active: focusNow, emerald: focusNow, sky: !focusNow && !focusLater, focused: focusNow, label: '立刻展开验收', size: 11 });
-      S01.glassPill(c, x + 158, y + 80, 170, 26, { active: focusLater, amber: focusLater, focused: focusLater, label: '先稍后 · 收入抬头 #1', size: 11 });
+
+      S01.glassCard(c, x, y, w, h, { r: 25, tint: focusNo ? 'rose' : tint, focused: focusYes || focusNo, alpha: ease });
+
+      // Left icon: Expressive Codex-Pet Micro-Familiar for AI/Cloud/Memory/Lounge, crisp App Badge for WhatsApp/Promo!
+      const icx = x + 25, icy = y + 25;
+      if (kind === 'whatsapp' || kind === 'promo') {
+        S01.appBadge(c, icx, icy, 13, kind);
+      } else {
+        // Cute breathing micro-familiar with blinking dot eyes (Codex-pet feel!)
+        const pulse = Math.sin(nowT * 3.8) * 1.3;
+        c.strokeStyle = accentCol; c.lineWidth = 1.7;
+        c.beginPath(); c.arc(icx, icy, 13 + pulse * 0.4, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = 'rgba(15, 23, 42, 0.62)';
+        c.beginPath(); c.arc(icx, icy, 11.5, 0, Math.PI * 2); c.fill();
+        const blink = ((nowT * 1000) % 4200) < 120;
+        const gxE = Math.sin(nowT * 2.1) * 1.4;
+        if (blink) {
+          c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.5; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(icx - 5 + gxE, icy); c.lineTo(icx - 1.5 + gxE, icy); c.moveTo(icx + 1.5 + gxE, icy); c.lineTo(icx + 5 + gxE, icy); c.stroke();
+        } else {
+          c.fillStyle = '#FFFFFF';
+          c.beginPath(); c.arc(icx - 3.3 + gxE, icy, 1.9, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(icx + 3.3 + gxE, icy, 1.9, 0, Math.PI * 2); c.fill();
+        }
+      }
+
+      // 2 ultra-clean lines: "Sender · Type" + <=5-char ellipsis teaser
+      S01.text(c, header, x + 47, y + 16, { size: 10.5, weight: 600, color: headCol, maxW: 138 });
+      S01.text(c, shortTeaser, x + 47, y + 34, { size: 13, weight: 500, color: '#FFFFFF', maxW: 138 });
+
+      // Right micro affordance (› expand / ✕ dismiss) — ZERO bulky buttons before click!
+      const rx = x + w - 18, ry = y + 25;
+      if (focusNo) {
+        S01.text(c, '✕', rx, ry, { size: 13, weight: 700, align: 'center', color: '#FDA4AF' });
+      } else {
+        S01.text(c, '›', rx, ry, { size: 17, weight: 600, align: 'center', color: focusYes ? '#86EFAC' : 'rgba(226,240,252,0.72)' });
+      }
       c.restore();
+    }
+
+    function drawCloudAgentAcceptanceNotif(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, focusNow = false, focusLater = false }) {
+      drawCompactNotifPill(c, {
+        alpha, dx, dy, arriveP, kind: 'cloud',
+        header: '云端 · 待验收',
+        teaser: '京都三日游方案',
+        focusYes: focusNow, focusNo: focusLater
+      });
     }
 
     function drawWatchHolo(c, alpha, yaw, pitch, { kicker, title, sub, badge, actionLabel = '', confirmed = false }) {
@@ -1119,26 +1337,21 @@
       c.restore();
     }
 
-    function drawProactiveMicroTip(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, kind = 'ai', title = '', badge = '静音提示', question = '', yesLabel = '展开', noLabel = '不用了', focusYes = false, focusNo = false, tint = null }) {
-      if (alpha <= 0.02) return;
-      c.save(); c.globalAlpha = alpha; c.translate(dx, dy);
-      const ease = 1 - Math.pow(1 - clamp(arriveP, 0, 1), 3);
-      const w = 330, h = 104, x = 438 + (1 - ease) * 32, y = 40;
-      if (arriveP < 0.96) {
-        c.strokeStyle = kind === 'promo' ? `rgba(251, 113, 133, ${(1 - arriveP) * 0.8})` : `rgba(167, 139, 250, ${(1 - arriveP) * 0.8})`;
-        c.lineWidth = 1.5;
-        c.beginPath(); c.arc(x + 28, y + 28, 14 + arriveP * 24, 0, Math.PI * 2); c.stroke();
-      }
-      S01.glassCard(c, x, y, w, h, { r: 22, tint, focused: focusYes || focusNo, alpha: ease });
-      S01.appBadge(c, x + 28, y + 28, 12, kind);
-      S01.text(c, title, x + 48, y + 22, { size: 12, weight: 600, color: kind === 'promo' ? '#FDA4AF' : kind === 'lounge' ? '#FDE68A' : kind === 'memory' ? '#A5B4FC' : '#C4B5FD', maxW: 204 });
-      S01.text(c, badge, x + w - 16, y + 22, { size: 11, align: 'right', color: 'rgba(203,213,225,0.72)' });
-      S01.text(c, question, x + 48, y + 44, { size: 14, weight: 500, color: '#FFFFFF', maxW: 266 });
-      if (yesLabel && noLabel) {
-        S01.glassPill(c, x + 16, y + 64, 152, 28, { active: focusYes, emerald: focusYes, sky: !focusYes && !focusNo, focused: focusYes, label: yesLabel, size: 12 });
-        S01.glassPill(c, x + 178, y + 64, 136, 28, { active: focusNo, rose: focusNo, focused: focusNo, label: noLabel, size: 12 });
-      }
-      c.restore();
+    function drawProactiveMicroTip(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, kind = 'ai', title = '', question = '', focusYes = false, focusNo = false, tint = null }) {
+      // Compact <=5-char Proactive Whisper Pill (never expands full info until user clicks!)
+      const shortHeader = kind === 'promo' ? '推广 · 咖啡券'
+        : kind === 'memory' ? '记忆 · 冷柜区'
+        : title.includes('牛油果') ? 'AI · 早餐灵感'
+        : title.includes('燕麦奶') ? 'AI · 配料对比'
+        : title.includes('烘焙') ? 'AI · 烘焙出炉'
+        : 'AI · 轻提示';
+      const shortBody = kind === 'promo' ? '新店八折券'
+        : kind === 'memory' ? '燕麦奶鸡蛋'
+        : title.includes('牛油果') ? '牛油果滑蛋吐司'
+        : title.includes('燕麦奶') ? '燕麦奶配料对比'
+        : title.includes('烘焙') ? '可颂刚出炉'
+        : question;
+      drawCompactNotifPill(c, { alpha, dx, dy, arriveP, kind, header: shortHeader, teaser: shortBody, tint, focusYes, focusNo });
     }
 
     // ─── CH 1 Kitchen (Phase 1 Proposal & Phase 2 True 3DoF Right-Pocket +17° Video + Bottom Voice Bar) ───
@@ -1370,12 +1583,6 @@
         c.beginPath(); c.arc(cx - 4.4 + gazeX, cy + gazeY, er, 0, Math.PI * 2); c.fill();
         c.beginPath(); c.arc(cx + 4.4 + gazeX, cy + gazeY, er, 0, Math.PI * 2); c.fill();
       }
-
-      if (state === 'pointing' && pointTo) {
-        c.strokeStyle = 'rgba(125, 211, 252, 0.45)'; c.lineWidth = 1.3; c.setLineDash([4, 5]);
-        c.beginPath(); c.moveTo(cx + 16, cy - 12); c.quadraticCurveTo(cx + 64, cy - 58, pointTo[0], pointTo[1]); c.stroke();
-        c.setLineDash([]);
-      }
       c.restore();
     }
 
@@ -1417,14 +1624,14 @@
       // Borderless semantic block helper matching our Codex / AGY right-side waterfall aesthetic
       const semBlock = (x, y, bw, bh, accent, focused = false) => {
         c.save();
-        c.fillStyle = focused ? 'rgba(226, 240, 255, 0.15)' : 'rgba(226, 240, 255, 0.07)';
+        c.fillStyle = focused ? 'rgba(6, 18, 36, 0.62)' : 'rgba(5, 13, 28, 0.50)';
         roundRectPath(c, x, y, bw, bh, 11); c.fill();
         if (accent) {
           c.fillStyle = accent;
-          roundRectPath(c, x, y + 6, 3.0, bh - 12, 1.5); c.fill();
+          roundRectPath(c, x, y + 6, 3.2, bh - 12, 1.6); c.fill();
         }
         if (focused) {
-          c.strokeStyle = 'rgba(255, 255, 255, 0.30)'; c.lineWidth = 0.9;
+          c.strokeStyle = 'rgba(232, 246, 255, 0.48)'; c.lineWidth = 1.05;
           roundRectPath(c, x, y, bw, bh, 11); c.stroke();
         }
         c.restore();
@@ -1487,12 +1694,15 @@
           S01.text(c, '• 衔接展馆：距艺术馆需再乘车 5 分钟', x0 + 12, 345, { size: 11, color: 'rgba(226,240,252,0.82)', maxW: w - 22 });
           S01.glassPill(c, x0 + 12, 361, w - 24, 30, { active: !focusWalk, amber: true, focused: !focusWalk, label: !focusWalk ? '✓ 确认：一键叫车 (¥22)' : '🚕 一键叫车 6 min (¥22)', size: 11.5 });
         } else if (stage === 'launch') {
-          const x0 = 436, w = 340;
-          semBlock(x0, 152, w, 108, confirmedMode === 'ride' ? '#FBBF24' : '#4ADE80', true);
-          S01.appBadge(c, x0 + 26, 184, 12, confirmedMode === 'ride' ? 'taxi' : 'nav');
-          S01.text(c, confirmedMode === 'ride' ? '✓ 已一键呼叫舒适专车 · 沪A·8829' : '✓ 已锁定途经点：樱花通手冲馆', x0 + 46, 179, { size: 13.5, weight: 600, color: '#FFFFFF', maxW: w - 56 });
-          S01.text(c, confirmedMode === 'ride' ? '预计 3 分钟到达楼下路口 · 车费约 ¥22' : '终点：现代艺术馆东门 · 520m · 步行 8 分钟', x0 + 46, 202, { size: 11.5, color: 'rgba(232,244,255,0.90)', maxW: w - 56 });
-          S01.text(c, confirmedMode === 'ride' ? '推门下楼即可上车 →' : '推门即刻接管实景步行导航 →', x0 + 14, 236, { size: 11.5, weight: 600, color: '#BBF7D0' });
+          if (confirmedMode !== 'ride') {
+            const x0 = 436, w = 340;
+            semBlock(x0, 152, w, 108, '#4ADE80', true);
+            S01.appBadge(c, x0 + 26, 184, 12, 'nav');
+            S01.text(c, '✓ 已锁定途经点：樱花通手冲馆', x0 + 46, 179, { size: 13.5, weight: 600, color: '#FFFFFF', maxW: w - 56 });
+            S01.text(c, '终点：现代艺术馆东门 · 520m · 步行 8 分钟', x0 + 46, 202, { size: 11.5, color: 'rgba(232,244,255,0.90)', maxW: w - 56 });
+            S01.text(c, '推门即刻接管实景步行导航 →', x0 + 14, 236, { size: 11.5, weight: 600, color: '#BBF7D0' });
+          }
+          // Ride-hailing is NOT pinned on the right! It tucks cleanly into Pitch-Up Sky #1 until the car actually arrives.
         }
         c.restore();
       }
@@ -1509,7 +1719,7 @@
       } else {
         drawBottomVoiceCapsule(c, {
           alpha: 1, dx: vdx, dy: vdy, mode: 'confirm',
-          text: confirmedMode === 'ride' ? '✓ 已呼叫舒适专车 · 3 分钟后楼下路口接驾' : '✓ 已锁定樱花通手冲馆 → 正在开启实景步行导航',
+          text: confirmedMode === 'ride' ? '✓ 已呼叫专车 沪A·8829（约 3 分钟）· 已收入抬头 #1，到达时自动提醒' : '✓ 已锁定樱花通手冲馆 → 正在开启实景步行导航',
           t
         });
       }
@@ -1518,7 +1728,7 @@
     }
 
     // ─── CH 4: Ultra-Minimal Side-by-Side Walking Nav HUD + Compact MicroMap + Intersection-Only Ground Chevrons + -15° 2.5D Sandbox ───
-    function drawWalkingNavigation(c, { alpha, yaw, pitch, t, distM }) {
+    function drawWalkingNavigation(c, { alpha, yaw, pitch, t, distM, destLabel = '樱花通手冲馆', turnLabel = '樱花通', etaLabel = '8 min', badgeKind = 'nav', mapTitle = 'MicroMap' }) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
       const sandP = smooth(-9, -14.8, pitch);
@@ -1553,13 +1763,13 @@
         // 2. Sleek Horizontal Side-by-Side (左右) Bottom Layout: Minimal Directional HUD Pill (Left) + Compact 116×116 MicroMap (Right)!
         const hx = 362, hy = 518, hw = 280, hh = 44;
         S01.glassCard(c, hx, hy, hw, hh, { r: 22, tint: turnP > 0.35 ? 'emerald' : null, focused: turnP > 0.35 });
-        S01.appBadge(c, hx + 23, hy + 22, 11, 'nav');
-        S01.text(c, turnP > 0.35 ? `↱ ${Math.round(distM)}m 右转 · 樱花通` : `↑ ${Math.round(distM)}m · 樱花通手冲馆`, hx + 42, hy + 22, { size: 13, weight: 600, color: turnP > 0.35 ? '#86EFAC' : '#FFFFFF', maxW: 176 });
-        S01.text(c, '8 min', hx + hw - 14, hy + 22, { size: 11.5, align: 'right', color: 'rgba(187,247,208,0.88)' });
+        S01.appBadge(c, hx + 23, hy + 22, 11, badgeKind);
+        S01.text(c, turnP > 0.35 ? `↱ ${Math.round(distM)}m 右转 · ${turnLabel}` : `↑ ${Math.round(distM)}m · ${destLabel}`, hx + 42, hy + 22, { size: 13, weight: 600, color: turnP > 0.35 ? '#86EFAC' : '#FFFFFF', maxW: 176 });
+        S01.text(c, etaLabel, hx + hw - 14, hy + 22, { size: 11.5, align: 'right', color: 'rgba(187,247,208,0.88)' });
 
         const mx = 654, my = 446, mw = 116, mh = 116;
         S01.glassCard(c, mx, my, mw, mh, { r: 20 });
-        S01.text(c, 'MicroMap', mx + 12, my + 16, { size: 9.5, weight: 600, color: '#86EFAC' });
+        S01.text(c, mapTitle, mx + 12, my + 16, { size: 9.5, weight: 600, color: '#86EFAC' });
         c.strokeStyle = 'rgba(226,240,252,0.20)'; c.lineWidth = 5; c.lineCap = 'round';
         c.beginPath(); c.moveTo(mx + 35, my + 98); c.lineTo(mx + 35, my + 32); c.stroke();
         c.beginPath(); c.moveTo(mx + 18, my + 50); c.lineTo(mx + 100, my + 50); c.stroke();
@@ -1622,25 +1832,21 @@
 
     function drawNotifOrbAndTeaser(c, { alpha = 1, dx = 0, dy = 0, arriveP = 1, expanded = false }) {
       if (alpha <= 0.02) return;
-      c.save(); c.globalAlpha = alpha; c.translate(dx, dy);
-      const ease = 1 - Math.pow(1 - clamp(arriveP, 0, 1), 3);
-      const cx = 724, cy = 74 - (1 - ease) * 14, r = 24 * (0.76 + 0.24 * ease);
-      if (arriveP < 0.98) {
-        c.strokeStyle = `rgba(74,222,128,${(1 - arriveP) * 0.9})`; c.lineWidth = 1.6;
-        c.beginPath(); c.arc(cx, cy, r + 6 + arriveP * 28, 0, Math.PI * 2); c.stroke();
+      if (!expanded) {
+        drawCompactNotifPill(c, {
+          alpha, dx, dy, arriveP, kind: 'whatsapp',
+          header: 'Lin · 消息',
+          teaser: '美术馆东门不用排队',
+          tint: 'emerald', focusYes: true
+        });
+        return;
       }
-      c.fillStyle = 'rgba(34,197,94,0.24)'; c.strokeStyle = expanded ? '#FFFFFF' : 'rgba(134,239,172,0.92)';
-      c.lineWidth = expanded ? 2.2 : 1.6;
+      c.save(); c.globalAlpha = alpha; c.translate(clamp(dx, -110, 18), dy * 0.65);
+      const cx = 744, cy = 62, r = 20;
+      c.fillStyle = 'rgba(34,197,94,0.24)'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 2;
       c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill(); c.stroke();
-      S01.appBadge(c, cx, cy, 13, 'whatsapp');
-      S01.text(c, 'Lin · 消息', cx, cy + 38, { size: 12, align: 'center', color: 'rgba(220,252,231,0.92)' });
-      if (!expanded && ease > 0.15) {
-        const tw = 314, th = 56, tx = (cx - r - 14 - tw) + (1 - ease) * 28, ty = 46;
-        S01.glassCard(c, tx, ty, tw, th, { r: 20, tint: 'emerald', focused: true, alpha: ease });
-        S01.appBadge(c, tx + 26, ty + 28, 12, 'whatsapp');
-        S01.text(c, 'WhatsApp · Lin · 刚刚', tx + 46, ty + 18, { size: 12, weight: 600, color: '#BBF7D0' });
-        S01.text(c, '美术馆东门人少，回程带燕麦奶？', tx + 46, ty + 39, { size: 13, color: '#FFFFFF', maxW: tw - 56 });
-      }
+      S01.appBadge(c, cx, cy, 11.5, 'whatsapp');
+      S01.text(c, 'Lin · 已展开', cx - 28, cy, { size: 11.5, align: 'right', weight: 600, color: '#BBF7D0' });
       c.restore();
     }
 
@@ -1705,23 +1911,23 @@
           c.save();
           c.globalAlpha *= distFade;
           // Borderless translucent semantic editorial block (NO giant outer app frame!)
-          c.fillStyle = focused ? 'rgba(226, 240, 255, 0.14)' : 'rgba(226, 240, 255, 0.06)';
+          c.fillStyle = focused ? 'rgba(6, 16, 32, 0.62)' : 'rgba(5, 13, 26, 0.48)';
           roundRectPath(c, x0, sy, w, sh, 16); c.fill();
           c.fillStyle = accent;
-          roundRectPath(c, x0, sy + 14, 3.5, sh - 28, 2); c.fill();
+          roundRectPath(c, x0, sy + 14, 3.8, sh - 28, 2); c.fill();
           if (focused) {
-            c.strokeStyle = 'rgba(255, 255, 255, 0.28)'; c.lineWidth = 1.0;
+            c.strokeStyle = 'rgba(232, 246, 255, 0.46)'; c.lineWidth = 1.1;
             roundRectPath(c, x0, sy, w, sh, 16); c.stroke();
           }
 
           // Left editorial typography column (464px)
-          S01.text(c, tag, x0 + 20, sy + 24, { size: 11, weight: 600, color: tagCol });
-          S01.text(c, title, x0 + 20, sy + 52, { size: 18, weight: 600, color: titleCol, maxW: 454 });
+          S01.text(c, tag, x0 + 20, sy + 24, { size: 11.5, weight: 600, color: tagCol });
+          S01.text(c, title, x0 + 20, sy + 52, { size: 18, weight: 700, color: titleCol, maxW: 454 });
           lines.forEach((ln, idx) => {
-            S01.text(c, ln, x0 + 20, sy + 86 + idx * 24, { size: 13, color: 'rgba(232,244,255,0.90)', maxW: 454 });
+            S01.text(c, ln, x0 + 20, sy + 86 + idx * 24, { size: 13, weight: 500, color: '#FFFFFF', maxW: 454 });
           });
           S01.glassPill(c, x0 + 20, sy + 172, meta.w, 28, { sky: meta.sky, amber: meta.amber, emerald: meta.emerald, active: focused, label: meta.label, size: 11.5 });
-          S01.text(c, meta.readTime, x0 + 28 + meta.w, sy + 186, { size: 11, color: 'rgba(216,232,248,0.72)' });
+          S01.text(c, meta.readTime, x0 + 28 + meta.w, sy + 186, { size: 11.5, weight: 500, color: 'rgba(232,244,255,0.92)' });
 
           // Right floating visual illustration block (186×178)
           const tx = x0 + w - 202, ty = sy + 20, tw = 184, th = 178;
@@ -2004,19 +2210,12 @@
     }
 
     function drawEveningMoodMicroTip(c, { alpha, dx = 0, dy = 0, arriveP, focusLounge }) {
-      if (alpha <= 0.02) return;
-      c.save(); c.globalAlpha = alpha; c.translate(dx, dy);
-      const ease = 1 - Math.pow(1 - clamp(arriveP, 0, 1), 3);
-      const w = 356, h = 112, x = 414 + (1 - ease) * 32, y = 40;
-      S01.glassCard(c, x, y, w, h, { r: 22, tint: 'amber', focused: focusLounge, alpha: ease });
-      S01.appBadge(c, x + 28, y + 28, 12, 'lounge');
-      S01.text(c, '晚间归家 · 舒缓情绪建议', x + 48, y + 22, { size: 12, weight: 600, color: '#FDE68A' });
-      S01.text(c, '静音轻提示', x + w - 16, y + 22, { size: 11, align: 'right', color: 'rgba(254,243,199,0.72)' });
-      S01.text(c, '要开启微醺酒馆模式，还是看今日总结？', x + 48, y + 46, { size: 13, weight: 500, color: '#FFFFFF', maxW: 292 });
-      S01.glassPill(c, x + 14, y + 70, 124, 28, { active: true, amber: true, focused: focusLounge, label: '🥃 微醺酒馆模式', size: 11 });
-      S01.glassPill(c, x + 146, y + 70, 102, 28, { label: '📋 今日总结', size: 11 });
-      S01.glassPill(c, x + 256, y + 70, 86, 28, { label: '✕ 关闭', size: 11 });
-      c.restore();
+      drawCompactNotifPill(c, {
+        alpha, dx, dy, arriveP, kind: 'lounge',
+        header: '晚间 · 归家',
+        teaser: '微醺或总结',
+        tint: 'amber', focusYes: focusLounge
+      });
     }
 
     function drawLoungeModeAndPiR(c, { alpha, dx = 0, dy = 0, pirP, t }) {
@@ -2058,29 +2257,49 @@
     }
 
     function measureAPL() {
-      const d = hCtx.getImageData(0, 0, W, H).data;
+      aplCtx.clearRect(0, 0, 80, 60);
+      aplCtx.drawImage(hudCanvas, 0, 0, 80, 60);
+      const d = aplCtx.getImageData(0, 0, 80, 60).data;
       let sum = 0;
-      for (let i = 0; i < d.length; i += 16) {
+      for (let i = 0; i < d.length; i += 4) {
         const a = d[i + 3] / 255;
         if (a > 0) sum += ((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255) * a;
       }
-      return (sum / (d.length / 16)) * 100;
+      const apl = (sum / (80 * 60)) * 100;
+      state.lastHudApl = apl;
+      return apl;
     }
 
     function compositeFrame() {
       const obs = state.viewMode === 'observer', voidMode = state.viewMode === 'void';
+      const nit = NIT_PRESETS[state.nitLevel] || NIT_PRESETS.bright;
+      mainCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
       mainCtx.fillStyle = '#000000'; mainCtx.fillRect(0, 0, W, H);
-      if (!voidMode) mainCtx.drawImage(bgCanvas, 0, 0);
+      if (!voidMode) mainCtx.drawImage(bgCanvas, 0, 0, W, H);
       mainCtx.save();
-      mainCtx.globalCompositeOperation = voidMode ? 'source-over' : 'screen';
       if (obs) {
-        mainCtx.drawImage(hudCanvas, 200, 150, 400, 300);
+        // High-nit MicroLED optical pass 1 (full emissive saturation, zero milky wash) + pass 2 (additive luminance pop)
         mainCtx.globalCompositeOperation = 'source-over';
-        mainCtx.strokeStyle = 'rgba(238,246,255,0.45)'; mainCtx.setLineDash([5, 4]);
+        mainCtx.drawImage(hudCanvas, 200, 150, 400, 300);
+        if (!voidMode && nit.addBoost > 0) {
+          mainCtx.globalCompositeOperation = 'lighter';
+          mainCtx.globalAlpha = nit.addBoost;
+          mainCtx.drawImage(hudCanvas, 200, 150, 400, 300);
+          mainCtx.globalAlpha = 1;
+        }
+        mainCtx.globalCompositeOperation = 'source-over';
+        mainCtx.strokeStyle = 'rgba(238,246,255,0.55)'; mainCtx.setLineDash([5, 4]);
         mainCtx.strokeRect(200, 150, 400, 300); mainCtx.setLineDash([]);
-        S01.text(mainCtx, '30° 光波导入眼窗 (60° 旁观实景)', 204, 138, { size: 12, color: 'rgba(238,246,255,0.85)' });
+        S01.text(mainCtx, '30° 光波导入眼窗 (60° 旁观实景)', 204, 138, { size: 12, weight: 600, color: '#FFFFFF' });
       } else {
-        mainCtx.drawImage(hudCanvas, 0, 0);
+        // High-nit MicroLED optical dual-pass: crisp 2x Retina emissive color + additive in-eye brightness punch!
+        mainCtx.globalCompositeOperation = 'source-over';
+        mainCtx.drawImage(hudCanvas, 0, 0, W, H);
+        if (!voidMode && nit.addBoost > 0) {
+          mainCtx.globalCompositeOperation = 'lighter';
+          mainCtx.globalAlpha = nit.addBoost;
+          mainCtx.drawImage(hudCanvas, 0, 0, W, H);
+        }
       }
       mainCtx.restore();
     }
@@ -2212,6 +2431,7 @@
         ? smooth(292.2, 293.2, t) * (1 - smooth(300.8, 301.8, t)) : 0;
 
       drawRealWorld(t, state.yaw, state.pitch, state.viewMode === 'observer', watchRaise, showTotem, heldLift, loungeWarmth);
+      hCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
       hCtx.clearRect(0, 0, W, H);
       let branchSpec = null;
 
@@ -2443,6 +2663,14 @@
           );
         } else {
           const chosen = state.vuiTransportChoice === 'ride' ? 'ride' : 'walk';
+          if (chosen === 'ride' && state.rideStatus === 'idle') {
+            state.rideStatus = 'en_route';
+            state.ridePickupDistM = 85;
+            state.rideAlertDismissed = false;
+          }
+          if (chosen === 'ride') {
+            branchSpec = { kind: 'rideGlance', yes1: '↗ 轻抬头看专车卡片 (#1)', yes2: '🚕 模拟专车已到达提醒' };
+          }
           if (!state.takeover) triggerOnce(`c3-go-${chosen}`, () => {
             AudioSys.earcon('send');
             AudioSys.speakNeural(chosen === 'ride' ? VOICE.vuiRide : VOICE.vuiPlan2);
@@ -2462,65 +2690,110 @@
             }
           }
           setCinemaUI(
-            chosen === 'ride' ? '🚕 已为你一键呼叫附近舒适专车（3 分钟接驾）' : '✓ 确认完成 → 推门启动极简步行导航（云端电脑正在后台继续调研京都方案！）',
+            chosen === 'ride' ? '🚕 专车 沪A·8829 已呼叫 · 不占右侧视野，直接收入抬头看板 #1（车到自动弹窗提醒！）' : '✓ 确认完成 → 推门启动极简步行导航（云端电脑正在后台继续调研京都方案！）',
             chosen === 'ride'
-              ? '“已为你呼叫附近舒适专车，三分钟后在楼下路口接驾，预计六分钟直达咖啡馆。”'
+              ? '打车状态不再常驻固定在右侧——轻抬头即可随时查看专车位置与车牌，车辆到达上车点后会主动弹出车牌、距离与小地图提醒。'
               : '“好，已选定樱花通手冲馆并设为艺术馆途经点，今天阴天十八度很适合散步，现在为你开启实景步行导航。”',
-            chosen === 'ride' ? '● 一键叫车已确认' : '● 导航已启动 → 推门', true, 2
+            chosen === 'ride' ? '● 叫车已收入抬头 #1' : '● 导航已启动 → 推门', true, 2
           );
         }
       }
 
-      // ═══ CH 4 (01:42 -> 02:12): Minimal Cruising Nav + Mid-Walk Cloud Task Ready Alert + Intersection-Only Chevrons + -15° Sandbox ═══
+      // ═══ CH 4 (01:42 -> 02:12): Walking Nav OR Ride-Hailing Arrival Popup -> Expanded Detail -> Conditional Walking-to-Pickup Nav! ═══
       else if (t < 132) {
-        if (!state.takeover && t >= 103.2) triggerOnce('c4-nav', () => { AudioSys.earcon('open'); AudioSys.speakNeural(VOICE.nav); });
-        if (!state.takeover && t >= 123.6) triggerOnce('c4-sb', () => AudioSys.earcon('tick'));
-        if (!state.takeover && t >= 129.8) triggerOnce('c4-slp', () => AudioSys.earcon('sleep'));
-        const navAlpha = state.userSleep ? 0 : smooth(102.2, 102.8, t) * (1 - smooth(129.6, 130.4, t));
-        // Straight cruising (distM = 58..28m, ZERO ground arrows!) -> Intersection turn (distM <= 26m, green chevrons appear!) -> -15° Sandbox!
-        const distM = clamp(58 - (t - 102.5) * 2.1, 10, 58);
-        drawWalkingNavigation(hCtx, { alpha: navAlpha, yaw: state.yaw, pitch: state.pitch, t, distM });
-
-        // MID-WALK (108.5..116.5s): Cloud Personal Agent Task Complete Alert Arrives During Straight Walk!
-        let cloudAlertShown = false;
-        if (t >= 108.5 && t < 116.5) {
-          if (state.cloudTaskStatus === 'idle' || state.cloudTaskStatus === 'running') state.cloudTaskStatus = 'pending_review';
-          const deferred = state.cloudAcceptBranch === 'later' || (state.cloudAcceptBranch === 'auto' && t >= 114.0);
-          if (!deferred && state.cloudAcceptBranch !== 'now') {
-            cloudAlertShown = true;
-            branchSpec = { kind: 'cloudAccept', yes1: '👆 立刻展开右侧瀑布流验收', no: '✕ 先稍后 · 收入抬头 #1' };
-            if (!state.takeover && t >= 108.6) triggerOnce('c4-clnt', () => AudioSys.earcon('arrive'));
-            if (!state.takeover && t >= 112.5) triggerOnce('c4-clnf', () => AudioSys.earcon('tick'));
+        if (state.vuiTransportChoice === 'ride') {
+          // RIDE-HAILING BRANCH: Car Arrived Proactive Alert (Plate + Distance + Embedded MiniMap) -> Click for Full Details -> Walking-to-Pickup Navigation!
+          if (state.rideStatus === 'idle' || state.rideStatus === 'en_route') {
+            state.rideStatus = 'arrived';
+          }
+          if (state.rideStatus === 'nav_to_pickup') {
+            const pDist = clamp(state.ridePickupDistM - Math.max(0, t - 106.0) * 3.2, 8, state.ridePickupDistM);
             if (!state.userSleep) {
-              drawCloudAgentAcceptanceNotif(hCtx, {
-                alpha: smooth(108.5, 109.0, t), dx: gx * 0.8, dy: gy * 0.6,
-                arriveP: clamp((t - 108.5) / 0.55, 0.02, 1),
-                focusNow: false, focusLater: t >= 112.5
+              drawWalkingNavigation(hCtx, {
+                alpha: 1, yaw: state.yaw, pitch: state.pitch, t, distM: pDist,
+                destLabel: '上车点 · 沪A·8829', turnLabel: '樱花通东口', etaLabel: '1 min',
+                badgeKind: 'taxi', mapTitle: '上车点 MicroMap'
               });
             }
-          } else if (deferred) {
-            if (!state.takeover) triggerOnce('c4-cldef', () => AudioSys.earcon('dismiss'));
+            const atTurn = pDist <= 26 && state.pitch > -10;
+            setCinemaUI(
+              atTurn ? `↱ 临近上车点路口（${Math.round(pDist)}m）· 贴地绿箭头指引直达 沪A·8829！` : `🧭 极简上车点步行导航 · 距 沪A·8829（樱花通东口）${Math.round(pDist)}m`,
+              '从专车详情一键切换为极简上车点导航：直行零箭头仅留底部左右 HUD+小地图，临近路口才浮现绿色贴地箭头。',
+              atTurn ? '● 上车点路口引导' : '● 导航去上车点', true, 3
+            );
+          } else if (!state.rideAlertDismissed) {
+            branchSpec = { kind: 'rideArrived', yes1: '👆 点开完整详情 & 导航去上车点', no: '✕ 知道了 · 收入抬头 #1' };
+            if (!state.takeover && t >= 102.6) triggerOnce('c4-rdar', () => AudioSys.earcon('arrive'));
+            if (!state.userSleep) {
+              drawRideArrivedNotif(hCtx, {
+                alpha: smooth(102.2, 102.7, t), dx: clamp(gx * 0.45, -120, 16), dy: gy * 0.55,
+                arriveP: clamp((t - 102.2) / 0.55, 0.02, 1),
+                pickupDistM: state.ridePickupDistM, t, focusOpen: true, focusLater: false
+              });
+            }
+            setCinemaUI(
+              `🚕 专车已到达上车点！主动弹出提醒：车牌「沪A·8829」· 距你 ${Math.round(state.ridePickupDistM)}m + 嵌入式小地图`,
+              '车辆到达后主动弹出清晰的车牌、距离与上车点小地图；点开可查看完整车辆信息，若仍有步行距离则提供一键「导航去上车点」！',
+              '● 专车已到达提醒', true, 3
+            );
+          } else {
+            branchSpec = { kind: 'rideGlance', yes1: '↗ 轻抬头看专车卡片 (#1)' };
+            setCinemaUI(
+              '✓ 已收入抬头看板 #1（0.00% 纯现实）· 随时轻抬头查看车牌与上车点导航',
+              '平时不占任何视野，轻抬头即可在第一顺位看到「🚕 车已到 · 沪A·8829」并展开详情。',
+              '● 已收抬头 #1 (0%)', false, 3
+            );
           }
-        }
+        } else {
+          if (!state.takeover && t >= 103.2) triggerOnce('c4-nav', () => { AudioSys.earcon('open'); AudioSys.speakNeural(VOICE.nav); });
+          if (!state.takeover && t >= 123.6) triggerOnce('c4-sb', () => AudioSys.earcon('tick'));
+          if (!state.takeover && t >= 129.8) triggerOnce('c4-slp', () => AudioSys.earcon('sleep'));
+          const navAlpha = state.userSleep ? 0 : smooth(102.2, 102.8, t) * (1 - smooth(129.6, 130.4, t));
+          // Straight cruising (distM = 58..28m, ZERO ground arrows!) -> Intersection turn (distM <= 26m, green chevrons appear!) -> -15° Sandbox!
+          const distM = clamp(58 - (t - 102.5) * 2.1, 10, 58);
+          drawWalkingNavigation(hCtx, { alpha: navAlpha, yaw: state.yaw, pitch: state.pitch, t, distM });
 
-        const inSandbox = state.pitch <= -10;
-        const atIntersection = distM <= 26 && !inSandbox;
-        setCinemaUI(
-          navAlpha < 0.05 ? '✓ 已顺利右转进入樱花通 → 导航自动休眠（0.00% APL）' :
-          cloudAlertShown ? (t >= 112.5 ? '✕ 步行中先选「稍后 · 收入抬头 #1」→ 等进咖啡馆再展开验收！' : '🔔 步行途中收到云端电脑通知：京都 3 日建筑方案 V1 已产出！') :
-          t >= 114.0 && t < 116.5 ? '✓ 已收进抬头看板并动态置顶 #1 · 恢复极简步行导航（0% 中心遮挡）' :
-          inSandbox ? '↘ 舒适低头 −15° → 展开 2.5D 街区战术沙盘（标注手冲馆与艺术馆东门！）' :
-          atIntersection ? `↱ 接近右转路口（${Math.round(distM)}m）→ 绿色贴地人字纹仅在路口浮现！` :
-          `🧭 直行极简导航（距路口 ${Math.round(distM)}m · 无贴地箭头！仅右下精简 HUD + 小地图）`,
-          cloudAlertShown
-            ? '出发前下发给云端 Personal Agent Bot 的深度任务已完成！步行中先轻忽略收入抬头看板 #1，等进咖啡馆再深度验收。'
-            : inSandbox
-              ? '轻低头 −15° 一眼看清途经点「樱花通手冲馆」、终点「现代艺术馆东门」与回程超市，抬头即收起。'
-              : atIntersection
-                ? '只有真正临近转向路口（≤ 26m）时，贴地翠绿人字纹才自然浮现，转弯过后瞬间消失！'
-                : '直行路段保持 >94% 视野完全通透，绝不画满屏绿色箭头——仅右下角保留极简 HUD 胶囊与紧凑小地图。',
-          navAlpha < 0.05 ? '● 导航休眠 (0%)' : cloudAlertShown ? '● 云端任务已完成！' : inSandbox ? '● −15° 2.5D 街区沙盘' : atIntersection ? '● 路口贴地箭头' : '● 极简 HUD+小地图', navAlpha > 0.05, 3
-        );
+          // MID-WALK (108.5..116.5s): Cloud Personal Agent Task Complete Alert Arrives During Straight Walk!
+          let cloudAlertShown = false;
+          if (t >= 108.5 && t < 116.5) {
+            if (state.cloudTaskStatus === 'idle' || state.cloudTaskStatus === 'running') state.cloudTaskStatus = 'pending_review';
+            const deferred = state.cloudAcceptBranch === 'later' || (state.cloudAcceptBranch === 'auto' && t >= 114.0);
+            if (!deferred && state.cloudAcceptBranch !== 'now') {
+              cloudAlertShown = true;
+              branchSpec = { kind: 'cloudAccept', yes1: '👆 立刻展开右侧瀑布流验收', no: '✕ 先稍后 · 收入抬头 #1' };
+              if (!state.takeover && t >= 108.6) triggerOnce('c4-clnt', () => AudioSys.earcon('arrive'));
+              if (!state.takeover && t >= 112.5) triggerOnce('c4-clnf', () => AudioSys.earcon('tick'));
+              if (!state.userSleep) {
+                drawCloudAgentAcceptanceNotif(hCtx, {
+                  alpha: smooth(108.5, 109.0, t), dx: gx * 0.8, dy: gy * 0.6,
+                  arriveP: clamp((t - 108.5) / 0.55, 0.02, 1),
+                  focusNow: false, focusLater: t >= 112.5
+                });
+              }
+            } else if (deferred) {
+              if (!state.takeover) triggerOnce('c4-cldef', () => AudioSys.earcon('dismiss'));
+            }
+          }
+
+          const inSandbox = state.pitch <= -10;
+          const atIntersection = distM <= 26 && !inSandbox;
+          setCinemaUI(
+            navAlpha < 0.05 ? '✓ 已顺利右转进入樱花通 → 导航自动休眠（0.00% APL）' :
+            cloudAlertShown ? (t >= 112.5 ? '✕ 步行中先选「稍后 · 收入抬头 #1」→ 等进咖啡馆再展开验收！' : '🔔 步行途中收到云端电脑通知：京都 3 日建筑方案 V1 已产出！') :
+            t >= 114.0 && t < 116.5 ? '✓ 已收进抬头看板并动态置顶 #1 · 恢复极简步行导航（0% 中心遮挡）' :
+            inSandbox ? '↘ 舒适低头 −15° → 展开 2.5D 街区战术沙盘（标注手冲馆与艺术馆东门！）' :
+            atIntersection ? `↱ 接近右转路口（${Math.round(distM)}m）→ 绿色贴地人字纹仅在路口浮现！` :
+            `🧭 直行极简导航（距路口 ${Math.round(distM)}m · 无贴地箭头！仅底部左右 HUD + 小地图）`,
+            cloudAlertShown
+              ? '出发前下发给云端 Personal Agent Bot 的深度任务已完成！步行中先轻忽略收入抬头看板 #1，等进咖啡馆再深度验收。'
+              : inSandbox
+                ? '轻低头 −15° 一眼看清途经点「樱花通手冲馆」、终点「现代艺术馆东门」与回程超市，抬头即收起。'
+                : atIntersection
+                  ? '只有真正临近转向路口（≤ 26m）时，贴地翠绿人字纹才自然浮现，转弯过后瞬间消失！'
+                  : '直行路段保持 >94% 视野完全通透，绝不画满屏绿色箭头——仅底部左右保留精简 HUD 胶囊与紧凑小地图。',
+            navAlpha < 0.05 ? '● 导航休眠 (0%)' : cloudAlertShown ? '● 云端任务已完成！' : inSandbox ? '● −15° 2.5D 街区沙盘' : atIntersection ? '● 路口贴地箭头' : '● 极简 HUD+小地图', navAlpha > 0.05, 3
+          );
+        }
       }
 
       // ═══ CH 5 (02:12 -> 02:40): Walking Notification Triage — Full A/B/C/D Spatial Physics on Promo NO & Lin YES! ═══
@@ -2955,7 +3228,7 @@
           }
         }
 
-        const order = getSkyCardOrder(state.cloudTaskStatus);
+        const order = getSkyCardOrder(state.cloudTaskStatus, state.rideStatus);
         const activeKind = order[clamp(state.skyTab, 0, 2)] || 'weather';
         drawSkyCanopy(hCtx, {
           alpha: skyRev, yaw: state.yaw, clock: skyClock,
@@ -2965,8 +3238,17 @@
           navActive: t >= 102 && t < 132,
           cloudStatus: state.cloudTaskStatus,
           cloudPlan: state.cloudPlanChoice,
+          rideStatus: state.rideStatus,
+          ridePickupDistM: state.ridePickupDistM,
           skyTimer: state.skyTimer
         });
+
+        // Conditional pickup-nav branch bar when expanded Ride Detail is open and user still has distance to walk!
+        if (state.skyExpanded && activeKind === 'ride') {
+          branchSpec = state.ridePickupDistM > 15
+            ? { kind: 'rideDetail', yes1: `🧭 导航去上车点 (${Math.round(state.ridePickupDistM)}m · 1 min)`, no: '✕ 收起详情' }
+            : { kind: 'rideDetail', yes1: '✓ 已抵达上车点 · 上车', no: '✕ 收起详情' };
+        }
 
         // Show expressive bottom LumenFamiliar robot alongside Codex/AGY borderless right waterfall!
         if (state.skyExpanded && activeKind === 'cloud') {
@@ -2981,15 +3263,22 @@
         }
 
         if (skyRev > 0.35) {
-          const kindLabel = { weather: '☀ 天气与日程', messages: '💬 消息中心', cloud: state.cloudTaskStatus === 'pending_review' ? '🤖 Cloud Agent 待验收 (#1)' : state.cloudTaskStatus === 'round2' ? '☁ Cloud Agent 第 2 轮执行' : '🤖 云端 Bot' };
+          const kindLabel = {
+            ride: state.rideStatus === 'arrived' ? '🚕 专车已到 · 沪A·8829 (#1)' : '🚕 专车赶来中 · 沪A·8829 (#1)',
+            weather: '☀ 天气与日程',
+            messages: '💬 消息中心',
+            cloud: state.cloudTaskStatus === 'pending_review' ? '🤖 Cloud Agent 待验收 (#1)' : state.cloudTaskStatus === 'round2' ? '☁ Cloud Agent 第 2 轮执行' : '🤖 云端 Bot'
+          };
           setCinemaUI(
             state.skyExpanded
               ? `↗ 抬头激活（原画面已隐藏 · 头放平 0°）· 右侧无边框展开「${kindLabel[activeKind]}」（${state.skyTimer.toFixed(1)}s 自动熄屏）`
               : `↗ 单行变形抬头看板（原画面已隐藏 · ${state.skyTimer.toFixed(1)}s 自动熄屏）· 焦点扩大「${kindLabel[activeKind]}」`,
-            state.cloudTaskStatus === 'pending_review'
-              ? '单行轻量布局：焦点卡片原地展开、相邻项同排缩为小圆；点开即在右侧展开 Codex/AGY 风格高密度无边框瀑布流！'
-              : '仿 Project Glass One Day 单行变形动画：抬头瞬间隐藏原画面，焦点卡原地扩大、其余同排缩为小圆，无操作 3 秒自动熄屏！',
-            state.skyExpanded ? '● 右侧无边框瀑布流' : `● 单行抬头 (${state.skyTimer.toFixed(1)}s)`, true, chObj.id
+            activeKind === 'ride'
+              ? '打车卡片收于抬头看板 #1 不常驻右侧；点开即可看完整车牌、上车点小地图，距上车点较远时可直接一键开启上车点导航！'
+              : state.cloudTaskStatus === 'pending_review'
+                ? '单行轻量布局：焦点卡片原地展开、相邻项同排缩为小圆；点开即在右侧展开 Codex/AGY 风格高密度无边框瀑布流！'
+                : '仿 Project Glass One Day 单行变形动画：抬头瞬间隐藏原画面，焦点卡原地扩大、其余同排缩为小圆，无操作 3 秒自动熄屏！',
+            state.skyExpanded ? '● 右侧无边框详情' : `● 单行抬头 (${state.skyTimer.toFixed(1)}s)`, true, chObj.id
           );
         }
       }
@@ -3063,6 +3352,18 @@
       AudioSys.earcon('tick');
     }));
 
+    function setNitLevel(lvl) {
+      if (!NIT_PRESETS[lvl]) return;
+      state.nitLevel = lvl;
+      const btn = document.getElementById('btn-nit');
+      if (btn) btn.textContent = NIT_PRESETS[lvl].label;
+      AudioSys.earcon('tick');
+    }
+    document.getElementById('btn-nit')?.addEventListener('click', () => {
+      const order = ['bright', 'ultra', 'standard'];
+      setNitLevel(order[(order.indexOf(state.nitLevel) + 1) % order.length]);
+    });
+
     document.getElementById('btn-play').addEventListener('click', () => {
       if (state.takeover) { setTakeover(false); return; }
       if (state.t >= DURATION - 0.1) resetForSeek(0);
@@ -3095,9 +3396,15 @@
     });
     document.getElementById('tk-sky-open').addEventListener('click', () => {
       if (!state.skyActive) activateSkyCarousel();
-      const order = getSkyCardOrder(state.cloudTaskStatus);
+      const order = getSkyCardOrder(state.cloudTaskStatus, state.rideStatus);
       const kind = order[clamp(state.skyTab, 0, 2)];
-      if (state.skyExpanded && kind === 'cloud' && state.cloudTaskStatus === 'pending_review') {
+      if (state.skyExpanded && kind === 'ride' && state.ridePickupDistM > 15) {
+        state.vuiTransportChoice = 'ride';
+        state.rideStatus = 'nav_to_pickup';
+        state.skyActive = false; state.skyExpanded = false; state.skyTimer = 0;
+        if (state.t < 102.5) state.t = 105.5;
+        AudioSys.earcon('send');
+      } else if (state.skyExpanded && kind === 'cloud' && state.cloudTaskStatus === 'pending_review') {
         state.cloudTaskStatus = 'round2';
         state.skyTimer = 3.0;
         AudioSys.earcon('send');
@@ -3120,7 +3427,23 @@
     document.getElementById('btn-branch-1').addEventListener('click', () => {
       const k = state.activeBranchKind;
       if (k === 'kitchen') { state.kitchenBranch = 'yes'; if (state.t < 9.2) state.t = 9.25; }
-      else if (k === 'vuiNav') { state.vuiTransportChoice = 'walk'; if (state.t < 92.5) state.t = 92.55; }
+      else if (k === 'vuiNav') { state.vuiTransportChoice = 'walk'; state.rideStatus = 'idle'; if (state.t < 92.5) state.t = 92.55; }
+      else if (k === 'rideGlance') {
+        state.skyActive = true; state.skyTimer = 3.0; state.skyTab = 0; state.skyScrollPos = 0; state.skyExpanded = false;
+      }
+      else if (k === 'rideArrived') {
+        state.skyActive = true; state.skyTimer = 3.0; state.skyTab = 0; state.skyScrollPos = 0; state.skyExpanded = true;
+      }
+      else if (k === 'rideDetail') {
+        if (state.ridePickupDistM > 15) {
+          state.vuiTransportChoice = 'ride';
+          state.rideStatus = 'nav_to_pickup';
+          state.skyActive = false; state.skyExpanded = false; state.skyTimer = 0;
+          if (state.t < 102.5) state.t = 105.5;
+        } else {
+          state.skyActive = false; state.skyExpanded = false; state.skyTimer = 0;
+        }
+      }
       else if (k === 'promo') { state.promoBranch = 'yes'; }
       else if (k === 'notif') { state.notifBranch = 'yes'; if (state.t < 145.0) state.t = 145.05; }
       else if (k === 'cloudAccept') {
@@ -3146,8 +3469,18 @@
         AudioSys.earcon('open');
       } else if (state.activeBranchKind === 'vuiNav') {
         state.vuiTransportChoice = 'ride';
+        state.rideStatus = 'en_route';
+        state.ridePickupDistM = 85;
+        state.rideAlertDismissed = false;
         if (state.t < 92.5) state.t = 92.55;
         AudioSys.earcon('open');
+      } else if (state.activeBranchKind === 'rideGlance') {
+        state.vuiTransportChoice = 'ride';
+        state.rideStatus = 'arrived';
+        state.rideAlertDismissed = false;
+        state.skyActive = false; state.skyExpanded = false;
+        if (state.t < 102.5) state.t = 103.0;
+        AudioSys.earcon('arrive');
       } else if (state.activeBranchKind === 'cloudPlan') {
         state.cloudPlanChoice = 'B'; state.cloudTaskStatus = 'round2'; state.skyTimer = 3.0;
         if (state.t < 198.5) state.t = 198.6;
@@ -3157,6 +3490,8 @@
     document.getElementById('btn-branch-no').addEventListener('click', () => {
       const k = state.activeBranchKind;
       if (k === 'kitchen') state.kitchenBranch = 'no';
+      else if (k === 'rideArrived') { state.rideAlertDismissed = true; }
+      else if (k === 'rideDetail') { state.skyActive = false; state.skyExpanded = false; state.skyTimer = 0; }
       else if (k === 'promo') state.promoBranch = 'no';
       else if (k === 'notif') state.notifBranch = 'no';
       else if (k === 'cloudAccept') { state.cloudAcceptBranch = 'later'; state.cloudTaskStatus = 'pending_review'; }
@@ -3226,9 +3561,15 @@
           if (!state.takeover) setTakeover(true);
           state.skyActive = true;
           state.skyTimer = 3.0;
-          const order = getSkyCardOrder(state.cloudTaskStatus);
+          const order = getSkyCardOrder(state.cloudTaskStatus, state.rideStatus);
           const kind = order[clamp(state.skyTab, 0, 2)];
-          if (state.skyExpanded && kind === 'weather') {
+          if (state.skyExpanded && kind === 'ride' && state.ridePickupDistM > 15) {
+            state.vuiTransportChoice = 'ride';
+            state.rideStatus = 'nav_to_pickup';
+            state.skyActive = false; state.skyExpanded = false; state.skyTimer = 0;
+            if (state.t < 102.5) state.t = 105.5;
+            AudioSys.earcon('send');
+          } else if (state.skyExpanded && kind === 'weather') {
             state.remindedUmbrella = !state.remindedUmbrella;
             AudioSys.earcon('send');
           } else if (state.skyExpanded && kind === 'messages') {
@@ -3255,8 +3596,15 @@
     window.__LUMEN_TRAILER__ = {
       seek(sec) { resetForSeek(sec); },
       setMode(m) { setTrailerMode(m); },
+      setNit(lvl) { setNitLevel(lvl); },
       setEvening(c) { state.eveningChoice = c; },
       setCloudStatus(s) { state.cloudTaskStatus = s; },
+      setRide(status, pickupDistM = 85) {
+        state.vuiTransportChoice = status === 'idle' ? 'auto' : 'ride';
+        state.rideStatus = status;
+        state.ridePickupDistM = pickupDistM;
+        state.rideAlertDismissed = false;
+      },
       setPose(yaw, pitch) {
         if (!state.takeover) setTakeover(true);
         state.userYaw = yaw; state.userPitch = pitch;
@@ -3272,12 +3620,14 @@
       play() { state.playing = true; },
       getState() {
         return {
-          t: state.t, mode: state.trailerMode, yaw: state.yaw, pitch: state.pitch,
+          t: state.t, mode: state.trailerMode, nitLevel: state.nitLevel, yaw: state.yaw, pitch: state.pitch,
           lag: +(state.gimbalYaw - state.yaw).toFixed(2),
           skyActive: state.skyActive, skyTimer: +state.skyTimer.toFixed(2),
-          skyOrder: getSkyCardOrder(state.cloudTaskStatus),
+          skyOrder: getSkyCardOrder(state.cloudTaskStatus, state.rideStatus),
           skyTab: state.skyTab, skyExpanded: state.skyExpanded,
           cloudTaskStatus: state.cloudTaskStatus,
+          rideStatus: state.rideStatus,
+          ridePickupDistM: state.ridePickupDistM,
           apl: +measureAPL().toFixed(2),
           ttsCount: Object.keys(TTS_PACK?.xiaoxiao || {}).length
         };
