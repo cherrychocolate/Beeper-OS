@@ -1409,61 +1409,90 @@
       c.restore();
     }
 
-    // ─── CH 3: Personal Agent VUI (Bottom GlanceCapsule + Expressive Robot Familiar) + A2UI (Zero Ring Tutorial Hints!) ───
+    // ─── CH 3: Personal Agent VUI (Bottom GlanceCapsule + Expressive Robot Familiar) + Right-Side Vertical A2UI Waterfall ───
     function drawVuiA2uiPlanning(c, { alpha, cardAlpha = 1, dx = 0, dy = 0, vdx = 0, vdy = 0, t, stage, focusWalk, confirmedMode, modeBadge = '' }) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
 
-      // 1. Mid-Space A2UI Cards (Follows spatial mode dx/dy & Pocket reveal cardAlpha; ZERO ring instructional hints!)
+      // Borderless semantic block helper matching our Codex / AGY right-side waterfall aesthetic
+      const semBlock = (x, y, bw, bh, accent, focused = false) => {
+        c.save();
+        c.fillStyle = focused ? 'rgba(226, 240, 255, 0.15)' : 'rgba(226, 240, 255, 0.07)';
+        roundRectPath(c, x, y, bw, bh, 11); c.fill();
+        if (accent) {
+          c.fillStyle = accent;
+          roundRectPath(c, x, y + 6, 3.0, bh - 12, 1.5); c.fill();
+        }
+        if (focused) {
+          c.strokeStyle = 'rgba(255, 255, 255, 0.30)'; c.lineWidth = 0.9;
+          roundRectPath(c, x, y, bw, bh, 11); c.stroke();
+        }
+        c.restore();
+      };
+
+      // 1. Right-Side Vertical Top-to-Bottom A2UI Waterfall (Left 54% stays open reality!)
       if (cardAlpha > 0.03) {
         c.save(); c.globalAlpha *= cardAlpha; c.translate(dx, dy);
         if (stage === 'compact') {
-          const y0 = 134;
-          S01.glassCard(c, 118, y0, 274, 188, { r: 24, tint: 'emerald', focused: true });
-          S01.text(c, '★ 顺路推荐 · 步行 8 min', 136, y0 + 26, { size: 12, weight: 600, color: '#86EFAC' });
-          S01.text(c, '☕ 樱花通手冲馆', 136, y0 + 58, { size: 18, weight: 600, color: '#FFFFFF' });
-          S01.text(c, '4.9★ · 520m · 窗边有空位', 136, y0 + 88, { size: 13, color: 'rgba(232,244,255,0.9)' });
-          S01.text(c, '喝完步行 3 分钟直达艺术馆东门', 136, y0 + 114, { size: 12, color: 'rgba(210,235,245,0.82)' });
-          S01.glassPill(c, 136, y0 + 140, 112, 30, { emerald: true, label: '🚶 步行 8m', size: 12 });
-          S01.glassPill(c, 256, y0 + 140, 118, 30, { label: '0 元 · 18°阴', size: 11 });
+          const x0 = 436, w = 340;
+          c.fillStyle = '#38BDF8'; c.beginPath(); c.arc(x0 + 6, 98, 3.5, 0, Math.PI * 2); c.fill();
+          S01.text(c, 'a2ui · 沿途咖啡馆 · 2 选 1', x0 + 16, 98, { size: 11, weight: 600, color: '#BAE6FD' });
+          if (modeBadge) S01.text(c, modeBadge, x0 + w, 98, { size: 10, align: 'right', color: 'rgba(216,236,248,0.82)' });
+          c.strokeStyle = 'rgba(226,240,252,0.16)'; c.lineWidth = 1;
+          c.beginPath(); c.moveTo(x0, 111); c.lineTo(x0 + w, 111); c.stroke();
 
-          S01.glassCard(c, 408, y0, 274, 188, { r: 24 });
-          S01.text(c, '🚕 一键叫车 · 6 min 直达', 426, y0 + 26, { size: 12, weight: 600, color: '#FDE68A' });
-          S01.text(c, '🥐 青山烘焙馆', 426, y0 + 58, { size: 18, weight: 600, color: '#FFFFFF' });
-          S01.text(c, '4.7★ · 1.4km · 现烤丹麦酥', 426, y0 + 88, { size: 13, color: 'rgba(232,244,255,0.88)' });
-          S01.text(c, '附近专车 3 分钟可达楼下路口', 426, y0 + 114, { size: 12, color: 'rgba(210,235,245,0.78)' });
-          S01.glassPill(c, 426, y0 + 140, 116, 30, { amber: true, label: '🚕 叫车 ¥22', size: 12 });
-          S01.glassPill(c, 550, y0 + 140, 114, 30, { label: '略绕路 +400m', size: 11 });
+          // Option 1 (Top)
+          semBlock(x0, 120, w, 90, '#4ADE80', true);
+          S01.text(c, '★ ☕ 樱花通手冲馆', x0 + 12, 137, { size: 14, weight: 600, color: '#FFFFFF' });
+          S01.text(c, '🚶 步行 8m · 0 元', x0 + w - 10, 137, { size: 11, weight: 600, align: 'right', color: '#86EFAC' });
+          S01.text(c, '4.9★ · 520m · 窗边有空位 · 18° 阴微风', x0 + 12, 161, { size: 11.5, color: 'rgba(232,244,255,0.92)', maxW: w - 22 });
+          S01.text(c, '喝完步行 3 分钟直达现代艺术馆东门', x0 + 12, 183, { size: 11, color: '#BBF7D0', maxW: w - 22 });
 
-          S01.glassPill(c, 276, 342, 248, 34, { sky: true, active: true, focused: t >= 81.0, label: '展开完整对比看板 ›', size: 12 });
+          // Option 2 (Bottom)
+          semBlock(x0, 218, w, 86, '#FBBF24', false);
+          S01.text(c, '🥐 青山烘焙馆', x0 + 12, 235, { size: 14, weight: 600, color: '#FFFFFF' });
+          S01.text(c, '🚕 叫车 6m · ¥22', x0 + w - 10, 235, { size: 11, weight: 600, align: 'right', color: '#FDE68A' });
+          S01.text(c, '4.7★ · 1.4km · 现烤海盐可颂', x0 + 12, 259, { size: 11.5, color: 'rgba(226,240,252,0.88)', maxW: w - 22 });
+          S01.text(c, '附近专车 3 分钟接驾 · 略绕路 +400m', x0 + 12, 281, { size: 11, color: 'rgba(254,243,199,0.82)', maxW: w - 22 });
+
+          S01.glassPill(c, x0, 316, 214, 30, { sky: true, active: true, focused: t >= 81.0, label: '展开完整对比瀑布流 ›', size: 11.5 });
         } else if (stage === 'expanded') {
-          const x0 = 92, y0 = 96, w = 616, h = 308;
-          S01.glassCard(c, x0, y0, w, h, { r: 28, focused: true });
-          S01.text(c, 'A2UI 实时决策看板 · 目的地与出行方式联动', x0 + 22, y0 + 26, { size: 13, weight: 600, color: '#7DD3FC' });
-          if (modeBadge) S01.text(c, modeBadge, x0 + w - 22, y0 + 26, { size: 11, align: 'right', color: '#BAE6FD' });
-          c.strokeStyle = 'rgba(255,255,255,0.14)'; c.beginPath(); c.moveTo(x0 + 20, y0 + 48); c.lineTo(x0 + w - 20, y0 + 48); c.stroke();
+          // Vertical Top-to-Bottom Right-Side Borderless A2UI Decision Waterfall (ZERO centered horizontal box!)
+          const x0 = 434, w = 342;
+          c.fillStyle = '#38BDF8'; c.beginPath(); c.arc(x0 + 6, 72, 3.5, 0, Math.PI * 2); c.fill();
+          S01.text(c, 'a2ui · 实时路线决策瀑布流', x0 + 16, 72, { size: 11.5, weight: 600, color: '#7DD3FC' });
+          if (modeBadge) S01.text(c, modeBadge, x0 + w, 72, { size: 10.5, align: 'right', color: '#BAE6FD' });
+          c.strokeStyle = 'rgba(226,240,252,0.16)'; c.lineWidth = 1;
+          c.beginPath(); c.moveTo(x0, 85); c.lineTo(x0 + w, 85); c.stroke();
 
-          S01.glassCard(c, x0 + 20, y0 + 62, 280, 176, { r: 20, tint: focusWalk ? 'emerald' : null, focused: focusWalk });
-          S01.text(c, '☕ 樱花通手冲馆（4.9★）', x0 + 36, y0 + 86, { size: 16, weight: 600, color: '#FFFFFF' });
-          S01.text(c, '• 招牌：93°C 浅烘耶加雪菲手冲', x0 + 36, y0 + 116, { size: 12, color: 'rgba(232,244,255,0.92)' });
-          S01.text(c, '• 实时客流：窗边空位 4 席（免等位）', x0 + 36, y0 + 140, { size: 12, color: '#BBF7D0' });
-          S01.text(c, '• 衔接展馆：步行 3 分钟即到艺术馆东门', x0 + 36, y0 + 164, { size: 12, color: 'rgba(226,240,252,0.86)' });
-          S01.glassPill(c, x0 + 34, y0 + 190, 250, 34, { active: focusWalk, emerald: true, focused: focusWalk, label: focusWalk ? '确认：步行 8 min 导航' : '🚶 步行 8 min (0 元)', size: 12 });
+          // Context weather strip
+          c.fillStyle = 'rgba(34, 197, 94, 0.14)'; roundRectPath(c, x0, 93, w, 22, 6); c.fill();
+          S01.text(c, '☁ 18° 阴微风 · 16:15 前无雨 · 沿樱花通步行体验最佳', x0 + 10, 104, { size: 10.5, color: '#BBF7D0', maxW: w - 18 });
 
-          S01.glassCard(c, x0 + 316, y0 + 62, 280, 176, { r: 20, tint: !focusWalk ? 'amber' : null, focused: !focusWalk });
-          S01.text(c, '🥐 青山烘焙馆（4.7★）', x0 + 332, y0 + 86, { size: 16, weight: 600, color: '#FFFFFF' });
-          S01.text(c, '• 招牌：海盐可颂 + 拿铁套餐', x0 + 332, y0 + 116, { size: 12, color: 'rgba(232,244,255,0.9)' });
-          S01.text(c, '• 实时接驾：舒适专车 3 分钟到达楼下', x0 + 332, y0 + 140, { size: 12, color: '#FDE68A' });
-          S01.text(c, '• 衔接展馆：距艺术馆需再乘车 5 分钟', x0 + 332, y0 + 164, { size: 12, color: 'rgba(226,240,252,0.82)' });
-          S01.glassPill(c, x0 + 330, y0 + 190, 250, 34, { active: !focusWalk, amber: true, focused: !focusWalk, label: !focusWalk ? '确认：一键叫车 (¥22)' : '🚕 一键叫车 6 min (¥22)', size: 12 });
+          // Vertical Block 1: Walk Option (Top)
+          semBlock(x0, 123, w, 134, '#4ADE80', focusWalk);
+          S01.text(c, '☕ 樱花通手冲馆 · 4.9★', x0 + 12, 140, { size: 13.5, weight: 600, color: '#FFFFFF' });
+          S01.text(c, '步行 8m · 0 元', x0 + w - 10, 140, { size: 11, weight: 600, align: 'right', color: '#86EFAC' });
+          S01.text(c, '• 招牌：93°C 浅烘耶加雪菲手冲', x0 + 12, 163, { size: 11, color: 'rgba(241,245,249,0.92)', maxW: w - 22 });
+          S01.text(c, '• 实时客流：窗边空位 4 席（免等位）', x0 + 12, 182, { size: 11, color: '#BBF7D0', maxW: w - 22 });
+          S01.text(c, '• 衔接展馆：步行 3 分钟直达艺术馆东门', x0 + 12, 201, { size: 11, color: 'rgba(226,240,252,0.86)', maxW: w - 22 });
+          S01.glassPill(c, x0 + 12, 217, w - 24, 30, { active: focusWalk, emerald: true, focused: focusWalk, label: focusWalk ? '✓ 确认：步行 8 min 导航' : '🚶 步行 8 min (0 元)', size: 11.5 });
 
-          S01.text(c, '天气协同：当前 18° 阴天微风，16:15 前无雨 → 步行沿樱花通体验最佳', x0 + w / 2, y0 + h - 26, { size: 12, align: 'center', color: '#86EFAC' });
+          // Vertical Block 2: Ride Option (Bottom)
+          semBlock(x0, 267, w, 134, '#FBBF24', !focusWalk);
+          S01.text(c, '🥐 青山烘焙馆 · 4.7★', x0 + 12, 284, { size: 13.5, weight: 600, color: '#FFFFFF' });
+          S01.text(c, '叫车 6m · ¥22', x0 + w - 10, 284, { size: 11, weight: 600, align: 'right', color: '#FDE68A' });
+          S01.text(c, '• 招牌：海盐可颂 + 拿铁套餐', x0 + 12, 307, { size: 11, color: 'rgba(241,245,249,0.90)', maxW: w - 22 });
+          S01.text(c, '• 实时接驾：舒适专车 3 分钟到达楼下', x0 + 12, 326, { size: 11, color: '#FDE68A', maxW: w - 22 });
+          S01.text(c, '• 衔接展馆：距艺术馆需再乘车 5 分钟', x0 + 12, 345, { size: 11, color: 'rgba(226,240,252,0.82)', maxW: w - 22 });
+          S01.glassPill(c, x0 + 12, 361, w - 24, 30, { active: !focusWalk, amber: true, focused: !focusWalk, label: !focusWalk ? '✓ 确认：一键叫车 (¥22)' : '🚕 一键叫车 6 min (¥22)', size: 11.5 });
         } else if (stage === 'launch') {
-          S01.glassCard(c, 198, 168, 404, 114, { r: 26, tint: confirmedMode === 'ride' ? 'amber' : 'emerald', focused: true });
-          S01.appBadge(c, 232, 208, 15, confirmedMode === 'ride' ? 'taxi' : 'nav');
-          S01.text(c, confirmedMode === 'ride' ? '✓ 已一键呼叫舒适专车 · 沪A·8829' : '✓ 已锁定途经点：樱花通手冲馆', 258, 200, { size: 16, weight: 600, color: '#FFFFFF' });
-          S01.text(c, confirmedMode === 'ride' ? '预计 3 分钟到达楼下路口 · 车费约 ¥22' : '终点：现代艺术馆东门 · 520m · 步行 8 分钟', 258, 226, { size: 13, color: 'rgba(232,244,255,0.9)' });
-          S01.text(c, confirmedMode === 'ride' ? '推门下楼即可上车 →' : '推门即刻接管 VOR 实景路面导航 →', 400, 260, { size: 12, align: 'center', color: '#BBF7D0' });
+          const x0 = 436, w = 340;
+          semBlock(x0, 152, w, 108, confirmedMode === 'ride' ? '#FBBF24' : '#4ADE80', true);
+          S01.appBadge(c, x0 + 26, 184, 12, confirmedMode === 'ride' ? 'taxi' : 'nav');
+          S01.text(c, confirmedMode === 'ride' ? '✓ 已一键呼叫舒适专车 · 沪A·8829' : '✓ 已锁定途经点：樱花通手冲馆', x0 + 46, 179, { size: 13.5, weight: 600, color: '#FFFFFF', maxW: w - 56 });
+          S01.text(c, confirmedMode === 'ride' ? '预计 3 分钟到达楼下路口 · 车费约 ¥22' : '终点：现代艺术馆东门 · 520m · 步行 8 分钟', x0 + 46, 202, { size: 11.5, color: 'rgba(232,244,255,0.90)', maxW: w - 56 });
+          S01.text(c, confirmedMode === 'ride' ? '推门下楼即可上车 →' : '推门即刻接管实景步行导航 →', x0 + 14, 236, { size: 11.5, weight: 600, color: '#BBF7D0' });
         }
         c.restore();
       }
@@ -1474,9 +1503,9 @@
       } else if (stage === 'thinking') {
         drawBottomVoiceCapsule(c, { alpha: 1, dx: vdx, dy: vdy, mode: 'thinking', text: '正在检索沿途高分咖啡馆与实时打车/步行路线…', t });
       } else if (stage === 'compact') {
-        drawBottomVoiceCapsule(c, { alpha: 1, dx: vdx, dy: vdy, mode: 'answer', text: '已挑 2 家沿途店：步行 8 分钟手冲馆 vs 叫车 6 分钟烘焙馆', t, pointTo: cardAlpha > 0.35 ? [255 + dx, 326 + dy] : null });
+        drawBottomVoiceCapsule(c, { alpha: 1, dx: vdx, dy: vdy, mode: 'answer', text: '已挑 2 家沿途店：步行 8 分钟手冲馆 vs 叫车 6 分钟烘焙馆', t, pointTo: cardAlpha > 0.35 ? [448 + dx, 316 + dy] : null });
       } else if (stage === 'expanded') {
-        drawBottomVoiceCapsule(c, { alpha: 1, dx: vdx, dy: vdy, mode: 'answer', text: '已展开 A2UI 实时对比看板 · 已对比窗边空位与接驾时长', t, pointTo: cardAlpha > 0.35 ? [280 + dx, 404 + dy] : null });
+        drawBottomVoiceCapsule(c, { alpha: 1, dx: vdx, dy: vdy, mode: 'answer', text: '已在右侧展开 A2UI 对比瀑布流 · 对比空位与接驾时长', t, pointTo: cardAlpha > 0.35 ? [448 + dx, 386 + dy] : null });
       } else {
         drawBottomVoiceCapsule(c, {
           alpha: 1, dx: vdx, dy: vdy, mode: 'confirm',
@@ -1488,7 +1517,7 @@
       c.restore();
     }
 
-    // ─── CH 4: Ultra-Minimal Walking Nav HUD + Compact MicroMap + Intersection-Only Ground Chevrons + -15° 2.5D Sandbox ───
+    // ─── CH 4: Ultra-Minimal Side-by-Side Walking Nav HUD + Compact MicroMap + Intersection-Only Ground Chevrons + -15° 2.5D Sandbox ───
     function drawWalkingNavigation(c, { alpha, yaw, pitch, t, distM }) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha = alpha;
@@ -1521,24 +1550,25 @@
           c.restore();
         }
 
-        // 2. Ultra-Minimal Peripheral Directional HUD Pill + Compact 114×114 MicroMap (Bottom-Right corner — >94% street stays open!)
-        const hx = 562, hy = 408, hw = 208, hh = 32;
-        S01.glassCard(c, hx, hy, hw, hh, { r: 16, tint: turnP > 0.35 ? 'emerald' : null, focused: turnP > 0.35 });
-        S01.text(c, turnP > 0.35 ? `↱ ${Math.round(distM)}m 右转` : `↑ ${Math.round(distM)}m`, hx + 14, hy + 16, { size: 13, weight: 600, color: turnP > 0.35 ? '#86EFAC' : '#FFFFFF' });
-        S01.text(c, '樱花通 · 8m', hx + hw - 12, hy + 16, { size: 11, align: 'right', color: 'rgba(216,236,248,0.82)' });
+        // 2. Sleek Horizontal Side-by-Side (左右) Bottom Layout: Minimal Directional HUD Pill (Left) + Compact 116×116 MicroMap (Right)!
+        const hx = 362, hy = 518, hw = 280, hh = 44;
+        S01.glassCard(c, hx, hy, hw, hh, { r: 22, tint: turnP > 0.35 ? 'emerald' : null, focused: turnP > 0.35 });
+        S01.appBadge(c, hx + 23, hy + 22, 11, 'nav');
+        S01.text(c, turnP > 0.35 ? `↱ ${Math.round(distM)}m 右转 · 樱花通` : `↑ ${Math.round(distM)}m · 樱花通手冲馆`, hx + 42, hy + 22, { size: 13, weight: 600, color: turnP > 0.35 ? '#86EFAC' : '#FFFFFF', maxW: 176 });
+        S01.text(c, '8 min', hx + hw - 14, hy + 22, { size: 11.5, align: 'right', color: 'rgba(187,247,208,0.88)' });
 
-        const mx = 656, my = 448, mw = 114, mh = 114;
+        const mx = 654, my = 446, mw = 116, mh = 116;
         S01.glassCard(c, mx, my, mw, mh, { r: 20 });
         S01.text(c, 'MicroMap', mx + 12, my + 16, { size: 9.5, weight: 600, color: '#86EFAC' });
         c.strokeStyle = 'rgba(226,240,252,0.20)'; c.lineWidth = 5; c.lineCap = 'round';
-        c.beginPath(); c.moveTo(mx + 34, my + 98); c.lineTo(mx + 34, my + 32); c.stroke();
-        c.beginPath(); c.moveTo(mx + 18, my + 50); c.lineTo(mx + 98, my + 50); c.stroke();
+        c.beginPath(); c.moveTo(mx + 35, my + 98); c.lineTo(mx + 35, my + 32); c.stroke();
+        c.beginPath(); c.moveTo(mx + 18, my + 50); c.lineTo(mx + 100, my + 50); c.stroke();
         c.strokeStyle = '#4ADE80'; c.lineWidth = 3.0;
-        c.beginPath(); c.moveTo(mx + 34, my + 94); c.lineTo(mx + 34, my + 50); c.lineTo(mx + 92, my + 50); c.stroke();
+        c.beginPath(); c.moveTo(mx + 35, my + 94); c.lineTo(mx + 35, my + 50); c.lineTo(mx + 94, my + 50); c.stroke();
         const py = my + 90 - clamp((58 - distM) * 0.85, 0, 38);
         c.fillStyle = '#FFFFFF';
-        c.beginPath(); c.moveTo(mx + 34, py - 6); c.lineTo(mx + 29, py + 4); c.lineTo(mx + 39, py + 4); c.closePath(); c.fill();
-        c.fillStyle = '#F59E0B'; c.beginPath(); c.arc(mx + 92, my + 50, 4.0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(mx + 35, py - 6); c.lineTo(mx + 30, py + 4); c.lineTo(mx + 40, py + 4); c.closePath(); c.fill();
+        c.fillStyle = '#F59E0B'; c.beginPath(); c.arc(mx + 94, my + 50, 4.0, 0, Math.PI * 2); c.fill();
         c.restore();
       }
 
@@ -1654,73 +1684,211 @@
           S01.glassPill(c, ax, 256, 102, 42, { active: ap.active, sky: ap.active, focused: ap.active, label: ap.lbl, size: 12 });
         });
       } else if (stage === 'news') {
-        const w = 444, h = 248, x0 = 178, y0 = 132;
-        S01.glassCard(c, x0, y0, w, h, { r: 28, focused: true });
-        S01.appBadge(c, x0 + 30, y0 + 30, 13, 'news');
-        S01.text(c, '科技与艺术早报', x0 + 52, y0 + 30, { size: 13, weight: 600, color: '#7DD3FC' });
-        S01.text(c, flipP > 0.5 ? '2 / 5' : '1 / 5', x0 + w - 20, y0 + 30, { size: 12, align: 'right', color: 'rgba(226,240,252,0.72)' });
-        c.strokeStyle = 'rgba(255,255,255,0.14)'; c.beginPath(); c.moveTo(x0 + 20, y0 + 54); c.lineTo(x0 + w - 20, y0 + 54); c.stroke();
+        // FULL-FoV BORDERLESS VERTICAL EDITORIAL WATERFALL (x: 56..744, y: 32..566 — utilizes the full 800×600 optical canvas!)
+        const x0 = 56, w = 688;
+        S01.appBadge(c, x0 + 12, 36, 11, 'news');
+        S01.text(c, '科技与艺术早报 · 沉浸瀑布流', x0 + 30, 36, { size: 12.5, weight: 600, color: '#7DD3FC' });
+        S01.text(c, '光学硬件 · 策展 · 建筑', x0 + 236, 36, { size: 11, color: 'rgba(216,232,248,0.68)' });
+        S01.text(c, `${flipP > 0.5 ? '2' : '1'} / 5${modeBadge ? ' · ' + modeBadge : ''}`, x0 + w, 36, { size: 11, align: 'right', color: 'rgba(226,240,252,0.80)' });
+        c.strokeStyle = 'rgba(226,240,252,0.18)'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(x0, 52); c.lineTo(x0 + w, 52); c.stroke();
 
+        // Full-height vertical clip viewport (y: 62..562 = 500px tall!)
         c.save();
-        roundRectPath(c, x0 + 14, y0 + 58, w - 28, h - 78, 16); c.clip();
-        const shift = smooth(0, 1, flipP) * 164;
+        roundRectPath(c, x0 - 4, 62, w + 8, 502, 14); c.clip();
+        const shift = smooth(0, 1, flipP) * 234;
 
-        const c1y = y0 + 78 - shift;
-        S01.text(c, '《2027 全彩光波导突破：室外对比度再升 40%》', x0 + 24, c1y, { size: 16, weight: 600, color: '#FFFFFF', maxW: w - 48 });
-        S01.text(c, '新一代纳米压印镜片透光率达 86%，户外阴天与晴天文字', x0 + 24, c1y + 34, { size: 13, color: 'rgba(226,240,252,0.88)', maxW: w - 48 });
-        S01.text(c, '更锐利，同时整机重量压进 38 克，全天佩戴无压感。', x0 + 24, c1y + 56, { size: 13, color: 'rgba(226,240,252,0.82)', maxW: w - 48 });
-        S01.glassPill(c, x0 + 24, c1y + 88, 118, 26, { sky: true, label: '光学硬件 · 2 分钟', size: 11 });
+        const drawStoryCard = (sy, { focused, accent, tag, tagCol, title, titleCol, lines, meta, thumbKind }) => {
+          const sh = 218;
+          if (sy + sh < 50 || sy > 575) return;
+          const distFade = clamp(1 - Math.abs((sy + sh / 2) - 210) / 460, 0.42, 1);
+          c.save();
+          c.globalAlpha *= distFade;
+          // Borderless translucent semantic editorial block (NO giant outer app frame!)
+          c.fillStyle = focused ? 'rgba(226, 240, 255, 0.14)' : 'rgba(226, 240, 255, 0.06)';
+          roundRectPath(c, x0, sy, w, sh, 16); c.fill();
+          c.fillStyle = accent;
+          roundRectPath(c, x0, sy + 14, 3.5, sh - 28, 2); c.fill();
+          if (focused) {
+            c.strokeStyle = 'rgba(255, 255, 255, 0.28)'; c.lineWidth = 1.0;
+            roundRectPath(c, x0, sy, w, sh, 16); c.stroke();
+          }
 
-        const c2y = c1y + 164;
-        S01.text(c, '《今秋现代艺术展策展手记：蓝金厚涂的立体光晕》', x0 + 24, c2y, { size: 16, weight: 600, color: '#FDE68A', maxW: w - 48 });
-        S01.text(c, '主展厅《星轨漩涡》采用 1989 巴黎手稿三层调色刀技法，', x0 + 24, c2y + 34, { size: 13, color: 'rgba(226,240,252,0.9)', maxW: w - 48 });
-        S01.text(c, '下午 13:30 东门错峰入场光线最佳，值得停步细看。', x0 + 24, c2y + 56, { size: 13, color: 'rgba(226,240,252,0.84)', maxW: w - 48 });
-        S01.glassPill(c, x0 + 24, c2y + 88, 154, 26, { amber: true, label: '✨ 关联今日 13:30 行程', size: 11 });
+          // Left editorial typography column (464px)
+          S01.text(c, tag, x0 + 20, sy + 24, { size: 11, weight: 600, color: tagCol });
+          S01.text(c, title, x0 + 20, sy + 52, { size: 18, weight: 600, color: titleCol, maxW: 454 });
+          lines.forEach((ln, idx) => {
+            S01.text(c, ln, x0 + 20, sy + 86 + idx * 24, { size: 13, color: 'rgba(232,244,255,0.90)', maxW: 454 });
+          });
+          S01.glassPill(c, x0 + 20, sy + 172, meta.w, 28, { sky: meta.sky, amber: meta.amber, emerald: meta.emerald, active: focused, label: meta.label, size: 11.5 });
+          S01.text(c, meta.readTime, x0 + 28 + meta.w, sy + 186, { size: 11, color: 'rgba(216,232,248,0.72)' });
+
+          // Right floating visual illustration block (186×178)
+          const tx = x0 + w - 202, ty = sy + 20, tw = 184, th = 178;
+          c.save();
+          roundRectPath(c, tx, ty, tw, th, 14); c.clip();
+          const tg = c.createLinearGradient(tx, ty, tx + tw, ty + th);
+          if (thumbKind === 'optics') {
+            tg.addColorStop(0, 'rgba(14, 165, 233, 0.34)'); tg.addColorStop(1, 'rgba(30, 41, 59, 0.65)');
+            c.fillStyle = tg; c.fillRect(tx, ty, tw, th);
+            // Stylized optical waveguide light rays & prism lines
+            c.strokeStyle = 'rgba(125, 211, 252, 0.85)'; c.lineWidth = 2;
+            c.beginPath(); c.moveTo(tx + 18, ty + 132); c.lineTo(tx + 74, ty + 54); c.lineTo(tx + 132, ty + 116); c.lineTo(tx + 168, ty + 48); c.stroke();
+            c.strokeStyle = 'rgba(255, 255, 255, 0.45)'; c.lineWidth = 1.2;
+            roundRectPath(c, tx + 34, ty + 40, 116, 98, 12); c.stroke();
+            S01.text(c, '86% T · 38g', tx + tw / 2, ty + th - 18, { size: 11, weight: 600, align: 'center', color: '#E0F2FE' });
+          } else if (thumbKind === 'art') {
+            tg.addColorStop(0, 'rgba(30, 58, 138, 0.68)'); tg.addColorStop(1, 'rgba(180, 83, 9, 0.56)');
+            c.fillStyle = tg; c.fillRect(tx, ty, tw, th);
+            c.strokeStyle = 'rgba(252, 211, 77, 0.90)'; c.lineWidth = 3.2;
+            c.beginPath(); c.arc(tx + 92, ty + 84, 42, 0.2, Math.PI * 1.75); c.stroke();
+            c.strokeStyle = 'rgba(147, 197, 253, 0.78)'; c.lineWidth = 2.2;
+            c.beginPath(); c.arc(tx + 92, ty + 84, 24, 1.1, Math.PI * 2.5); c.stroke();
+            S01.text(c, '《星轨漩涡》1989', tx + tw / 2, ty + th - 18, { size: 11, weight: 600, align: 'center', color: '#FEF08A' });
+          } else {
+            tg.addColorStop(0, 'rgba(15, 118, 110, 0.48)'); tg.addColorStop(1, 'rgba(30, 41, 59, 0.68)');
+            c.fillStyle = tg; c.fillRect(tx, ty, tw, th);
+            c.strokeStyle = 'rgba(134, 239, 172, 0.75)'; c.lineWidth = 1.8;
+            c.strokeRect(tx + 32, ty + 38, 120, 96);
+            c.beginPath(); c.moveTo(tx + 92, ty + 38); c.lineTo(tx + 92, ty + 134); c.moveTo(tx + 32, ty + 86); c.lineTo(tx + 152, ty + 86); c.stroke();
+            S01.text(c, '京都 · 光影建筑', tx + tw / 2, ty + th - 18, { size: 11, weight: 600, align: 'center', color: '#BBF7D0' });
+          }
+          c.restore();
+          c.restore();
+        };
+
+        // Story 1
+        drawStoryCard(68 - shift, {
+          focused: flipP < 0.5, accent: '#38BDF8', tag: '光学硬件 · 今日头条', tagCol: '#7DD3FC',
+          title: '2027 全彩光波导突破：室外对比度再升 40%', titleCol: '#FFFFFF',
+          lines: [
+            '新一代纳米压印镜片透光率达 86%，户外阴天与晴天文字更锐利，',
+            '整机重量压进 38 克，全天佩戴几乎零压感。',
+            '光学模组厚度缩减至 1.8mm，日常外观已接近普通板材眼镜。'
+          ],
+          meta: { sky: true, w: 132, label: '光学硬件 · 深度', readTime: '2 分钟阅读' },
+          thumbKind: 'optics'
+        });
+
+        // Story 2 (Visible below Story 1 in waterfall, scrolls smoothly into top focus on flip!)
+        drawStoryCard(302 - shift, {
+          focused: flipP >= 0.5, accent: '#FBBF24', tag: '策展手记 · 关联今日 13:30 行程', tagCol: '#FDE68A',
+          title: '今秋现代艺术展策展手记：蓝金厚涂的立体光晕', titleCol: '#FEF08A',
+          lines: [
+            '主展厅《星轨漩涡》采用 1989 巴黎雨夜手稿三层调色刀厚涂技法，',
+            '从右侧两步斜视时金箔微粒会呈现出独特的金属折光质感。',
+            '策展人建议下午 13:30 走表参道东门错峰入场，自然顶光最佳。'
+          ],
+          meta: { amber: true, w: 162, label: '✨ 关联 13:30 现代艺术展', readTime: '3 分钟阅读' },
+          thumbKind: 'art'
+        });
+
+        // Story 3 (Peeks cleanly at bottom of 800×600 vertical waterfall!)
+        drawStoryCard(536 - shift, {
+          focused: false, accent: '#4ADE80', tag: '城市建筑 · 同步关联你的京都调研', tagCol: '#86EFAC',
+          title: '京都小众美术馆秋日特展：美秀与陶板名画庭光线指南', titleCol: '#FFFFFF',
+          lines: [
+            '周四上午 10:00 东门入馆可独享隧道尽头的樱花山谷轴线光影，',
+            '适合放慢步调、避开团队客流细看空间材质。'
+          ],
+          meta: { emerald: true, w: 138, label: '🏛 建筑与空间', readTime: '4 分钟阅读' },
+          thumbKind: 'arch'
+        });
         c.restore();
 
-        // Subtle pagination indicators (ZERO tutorial text!)
-        for (let i = 0; i < 5; i++) {
-          const on = (flipP > 0.5 ? 1 : 0) === i;
-          c.fillStyle = on ? '#FFFFFF' : 'rgba(220,236,252,0.32)';
-          roundRectPath(c, x0 + w / 2 - 28 + i * 13, y0 + h - 16, on ? 12 : 5, 4, 2); c.fill();
-        }
+        // Ultra-slim right vertical scroll indicator across full height
+        c.fillStyle = 'rgba(226,240,252,0.16)';
+        roundRectPath(c, 760, 88, 3, 444, 1.5); c.fill();
+        c.fillStyle = '#FFFFFF';
+        roundRectPath(c, 760, 88 + smooth(0, 1, flipP) * 165, 3, 148, 1.5); c.fill();
       } else if (stage === 'video') {
-        const w = 312, h = 266, x0 = 244, y0 = 126;
-        S01.glassCard(c, x0, y0, w, h, { r: 28, focused: true });
-        S01.appBadge(c, x0 + 28, y0 + 28, 12, 'video');
-        S01.text(c, '@PourOverLab · 手冲萃取', x0 + 48, y0 + 28, { size: 12, weight: 600, color: '#FDA4AF' });
-        S01.text(c, modeBadge || '空间播放', x0 + w - 18, y0 + 28, { size: 11, align: 'right', color: '#BAE6FD' });
-
-        const vx = x0 + 16, vy = y0 + 50, vw = w - 32, vh = 198;
+        // FULL-HEIGHT IMMERSIVE 9:16 VERTICAL SHORT-VIDEO STREAM (utilizes 86% height of the 800×600 FoV, Content Floats, Chrome Vanishes!)
+        const vw = 324, vh = 516, vx = 238, vy = 42;
         c.save();
-        roundRectPath(c, vx, vy, vw, vh, 18); c.clip();
+        roundRectPath(c, vx, vy, vw, vh, 24); c.clip();
         const bg = c.createLinearGradient(vx, vy, vx, vy + vh);
-        bg.addColorStop(0, '#1D1815'); bg.addColorStop(1, '#3B2618');
+        bg.addColorStop(0, '#1B1410'); bg.addColorStop(0.52, '#2F1F14'); bg.addColorStop(1, '#120D0A');
         c.fillStyle = bg; c.fillRect(vx, vy, vw, vh);
-        const cx = vx + vw * 0.48, cy = vy + vh * 0.60;
-        c.strokeStyle = 'rgba(255,255,255,0.42)'; c.lineWidth = 2;
-        c.beginPath(); c.moveTo(cx - 46, cy - 42); c.lineTo(cx - 18, cy + 20); c.lineTo(cx + 18, cy + 20); c.lineTo(cx + 46, cy - 42); c.closePath(); c.stroke();
-        const pourX = cx + Math.sin(t * 2.5) * 14;
-        c.strokeStyle = '#F59E0B'; c.lineWidth = 3.2;
-        c.beginPath(); c.moveTo(pourX + 26, vy + 18); c.quadraticCurveTo(pourX + 8, vy + 46, pourX, cy - 16); c.stroke();
-        c.fillStyle = 'rgba(217, 119, 6, 0.78)';
-        c.beginPath(); c.ellipse(cx, cy - 16, 30 + Math.sin(t * 3) * 3, 10, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#FDE68A';
-        c.beginPath(); c.ellipse(pourX, cy - 16, 10, 4, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = 'rgba(180, 83, 9, 0.72)';
-        roundRectPath(c, cx - 32, cy + 24, 64, 34, 10); c.fill();
 
-        S01.text(c, '93°C 浅烘耶加雪菲 · 慢速闷蒸萃取', vx + 12, vy + vh - 26, { size: 12, weight: 600, color: '#FFFFFF' });
-        const prog = clamp((t - 171.2) / 10.0, 0, 1);
-        c.fillStyle = 'rgba(255,255,255,0.22)'; roundRectPath(c, vx + 12, vy + vh - 12, vw - 24, 4, 2); c.fill();
-        c.fillStyle = '#FB7185'; roundRectPath(c, vx + 12, vy + vh - 12, (vw - 24) * prog, 4, 2); c.fill();
+        // Ambient golden spotlight glow behind V60 dripper
+        const glow = c.createRadialGradient(vx + vw * 0.5, vy + vh * 0.48, 12, vx + vw * 0.5, vy + vh * 0.48, 155);
+        glow.addColorStop(0, 'rgba(245, 158, 11, 0.28)'); glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        c.fillStyle = glow; c.fillRect(vx, vy, vw, vh);
 
-        if (liked) {
-          S01.glassPill(c, vx + vw - 98, vy + 12, 86, 26, { rose: true, active: true, label: '♥ 1.2w', size: 12 });
-        } else {
-          S01.glassPill(c, vx + vw - 92, vy + 12, 80, 26, { label: '♡ 1.2w', size: 12 });
+        // Rich tall cinematography: Pour-over kettle spout -> golden water stream -> V60 dripper -> glass carafe
+        const cx = vx + vw * 0.48, cy = vy + vh * 0.52;
+        // Steam wisps rising into upper half of 9:16 frame
+        c.strokeStyle = 'rgba(255, 244, 224, 0.34)'; c.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const sOff = ((t * 26 + i * 28) % 92);
+          c.save();
+          c.globalAlpha *= (1 - sOff / 92) * 0.7;
+          c.beginPath();
+          c.moveTo(cx - 28 + i * 18, cy - 54 - sOff);
+          c.quadraticCurveTo(cx - 20 + i * 18 + Math.sin(t * 2.5 + i) * 9, cy - 78 - sOff, cx - 28 + i * 18, cy - 104 - sOff);
+          c.stroke();
+          c.restore();
         }
+        // V60 glass dripper
+        c.strokeStyle = 'rgba(255,255,255,0.48)'; c.lineWidth = 2.4;
+        c.beginPath(); c.moveTo(cx - 66, cy - 54); c.lineTo(cx - 24, cy + 30); c.lineTo(cx + 24, cy + 30); c.lineTo(cx + 66, cy - 54); c.closePath(); c.stroke();
+        // Pouring golden stream
+        const pourX = cx + Math.sin(t * 2.4) * 20;
+        c.strokeStyle = '#F59E0B'; c.lineWidth = 4.2; c.lineCap = 'round';
+        c.beginPath(); c.moveTo(pourX + 44, vy + 96); c.quadraticCurveTo(pourX + 14, vy + 146, pourX, cy - 22); c.stroke();
+        // Blooming coffee foam bed
+        c.fillStyle = 'rgba(217, 119, 6, 0.86)';
+        c.beginPath(); c.ellipse(cx, cy - 22, 44 + Math.sin(t * 3) * 4, 14, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#FEF08A';
+        c.beginPath(); c.ellipse(pourX, cy - 22, 14, 5.5, 0, 0, Math.PI * 2); c.fill();
+        // Dripping carafe below
+        c.strokeStyle = 'rgba(255,255,255,0.38)'; c.lineWidth = 2;
+        roundRectPath(c, cx - 48, cy + 36, 96, 86, 18); c.stroke();
+        c.fillStyle = 'rgba(180, 83, 9, 0.82)';
+        roundRectPath(c, cx - 44, cy + 72, 88, 46, 14); c.fill();
+
+        // Top subtle floating pills inside video
+        S01.appBadge(c, vx + 26, vy + 26, 11, 'video');
+        S01.text(c, '推荐流 · 沉浸播放', vx + 44, vy + 26, { size: 11.5, weight: 600, color: 'rgba(255,255,255,0.88)' });
+        if (modeBadge) S01.text(c, modeBadge, vx + vw - 16, vy + 26, { size: 10.5, align: 'right', color: '#BAE6FD' });
+
+        // Bottom gradient scrim + creator caption + progress bar
+        const scrim = c.createLinearGradient(vx, vy + vh - 120, vx, vy + vh);
+        scrim.addColorStop(0, 'rgba(0,0,0,0)'); scrim.addColorStop(1, 'rgba(0,0,0,0.68)');
+        c.fillStyle = scrim; c.fillRect(vx, vy + vh - 120, vw, 120);
+
+        S01.text(c, '@PourOverLab · 手冲实验室', vx + 18, vy + vh - 68, { size: 13.5, weight: 600, color: '#FDA4AF' });
+        S01.text(c, '93°C 浅烘耶加雪菲 · 慢速三段闷蒸萃取', vx + 18, vy + vh - 44, { size: 13, weight: 500, color: '#FFFFFF', maxW: vw - 36 });
+        const prog = clamp((t - 171.2) / 10.0, 0, 1);
+        c.fillStyle = 'rgba(255,255,255,0.22)'; roundRectPath(c, vx + 18, vy + vh - 18, vw - 36, 4, 2); c.fill();
+        c.fillStyle = '#FB7185'; roundRectPath(c, vx + 18, vy + vh - 18, (vw - 36) * prog, 4, 2); c.fill();
         c.restore();
+
+        // Crisp optical hairline frame around tall 9:16 video
+        c.strokeStyle = 'rgba(255, 255, 255, 0.34)'; c.lineWidth = 1.2;
+        roundRectPath(c, vx, vy, vw, vh, 24); c.stroke();
+
+        // Floating borderless right engagement column (Chrome Vanishes — floats directly in space beside the 9:16 stream!)
+        const rx = vx + vw + 26;
+        const actions = [
+          { ic: liked ? '♥' : '♡', lbl: '1.2w', col: liked ? '#FB7185' : '#FFFFFF', active: liked },
+          { ic: '💬', lbl: '284', col: '#E2E8F0', active: false },
+          { ic: '★', lbl: '4.8k', col: '#FDE68A', active: false },
+          { ic: '↗', lbl: '分享', col: '#BAE6FD', active: false }
+        ];
+        actions.forEach((ac, i) => {
+          const ay = 264 + i * 68;
+          c.fillStyle = ac.active ? 'rgba(244, 63, 94, 0.28)' : 'rgba(226, 240, 255, 0.12)';
+          c.strokeStyle = ac.active ? 'rgba(251, 113, 133, 0.90)' : 'rgba(226, 240, 255, 0.30)';
+          c.lineWidth = ac.active ? 1.5 : 1.0;
+          c.beginPath(); c.arc(rx + 22, ay, 20, 0, Math.PI * 2); c.fill(); c.stroke();
+          S01.text(c, ac.ic, rx + 22, ay + 1, { size: 16, align: 'center', color: ac.col });
+          S01.text(c, ac.lbl, rx + 22, ay + 31, { size: 11, weight: 600, align: 'center', color: ac.active ? '#FDA4AF' : 'rgba(226,240,252,0.88)' });
+        });
+
+        // Subtle next-video peek edge at very bottom of FoV (signals vertical infinite feed)
+        c.fillStyle = 'rgba(226, 240, 255, 0.10)';
+        roundRectPath(c, vx + 22, 570, vw - 44, 18, 9); c.fill();
       }
       c.restore();
       c.restore();
@@ -2183,8 +2351,8 @@
         const isWatch = mode === 'watch';
         const dYawP = 18 - state.yaw;
         const pRev = isPocket ? smooth(15.5, 6.0, Math.hypot(dYawP, state.pitch)) : 1;
-        const cardDx = isPocket ? dYawP * PPD : gx;
-        const cardDy = isPocket ? state.pitch * PPD * 0.45 : gy;
+        const cardDx = isPocket ? dYawP * PPD : clamp(gx * 0.45, -120, 18);
+        const cardDy = isPocket ? state.pitch * PPD * 0.45 : gy * 0.65;
         const vuiDx = isG ? gx * 0.72 : 0;
         const vuiDy = isG ? gy * 0.55 : 0;
         const modeTag = isPocket ? '📂 3DoF 口袋 +18°' : isG ? '🧭 3DoF 云台软跟随' : isWatch ? '⌚ 表盘协同' : '🎯 0DoF 随眼锁定';
@@ -2501,7 +2669,8 @@
           if (!state.takeover && t >= 168.0) triggerOnce('c6-fl', () => AudioSys.earcon('swipe'));
           const flipP = smooth(167.9, 168.6, t);
           if (!state.userSleep) {
-            if (pRev > 0.04) drawCafeSmartRingSession(hCtx, { alpha: pRev, dx, dy, t, stage: 'news', flipP, liked: false, modeBadge: modeTag });
+            const newsDx = isPocket ? dYawP * PPD : clamp(gx * 0.34, -36, 36);
+            if (pRev > 0.04) drawCafeSmartRingSession(hCtx, { alpha: pRev, dx: newsDx, dy: dy * 0.65, t, stage: 'news', flipP, liked: false, modeBadge: modeTag });
             if (isPocket && pRev < 0.25) drawPocketArc(hCtx, 1 - pRev * 4, '右侧口袋 早报 +18° →');
           }
           setCinemaUI(
