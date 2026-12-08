@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMEN · One Day — Light Without Boxes</title>
+  <meta name="description" content="LUMEN One Day: Beyond glass boxes. Pure zero-chrome optical typography, ambient cloud agent, effortless ride pickup, whisper notifications, and live vision memory." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #050507;
+      --ink: rgba(255, 255, 255, 0.94);
+      --ink-sub: rgba(255, 255, 255, 0.56);
+      --ink-dim: rgba(255, 255, 255, 0.30);
+      --hair: rgba(255, 255, 255, 0.09);
+      --hair-hi: rgba(255, 255, 255, 0.24);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "PingFang SC", "Noto Sans SC", -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Architectural Gallery Shell — 100% Above-the-Fold Museum Framing */
+    .shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Ultra-minimal Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--hair);
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    .wordmark {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.34em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .subtitle-tag {
+      font-size: 12px;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--ink-sub);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+    .ghost-btn:hover { color: #fff; border-color: var(--hair-hi); }
+    .ghost-btn.active {
+      color: #050507;
+      background: rgba(255, 255, 255, 0.92);
+      border-color: rgba(255, 255, 255, 0.92);
+      font-weight: 500;
+    }
+
+    /* Cinema Optical Stage — Fits cleanly above the fold at 4:3 */
+    .stage-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+    }
+    .stage-wrap {
+      position: relative;
+      width: min(100%, 880px, calc((100vh - 206px) * 4 / 3));
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+      cursor: grab;
+      user-select: none;
+    }
+    .stage-wrap:active { cursor: grabbing; }
+    .stage-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Quiet Story Caption + Contextual Live Action Row (Strictly OUTSIDE optical canvas!) */
+    .story-bar {
+      width: min(100%, 880px, calc((100vh - 206px) * 4 / 3));
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 2px;
+    }
+    .story-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+    .story-clock {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--ink-dim);
+      white-space: nowrap;
+    }
+    .story-line {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--ink-sub);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .live-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .live-chip {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.90);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 400;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .live-chip:hover { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.36); }
+    .live-chip.primary {
+      background: #fff;
+      border-color: #fff;
+      color: #050507;
+      font-weight: 500;
+    }
+    .live-chip.primary:hover { background: rgba(255, 255, 255, 0.88); }
+
+    /* Leica-Minimal Bottom Film Strip */
+    .footer {
+      width: min(100%, 880px, calc((100vh - 206px) * 4 / 3));
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--hair);
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .play-btn {
+      background: transparent;
+      border: 1px solid var(--hair-hi);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      transition: background 150ms ease, color 150ms ease;
+      flex-shrink: 0;
+    }
+    .play-btn:hover { background: #fff; color: #050507; }
+    .track {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .track-line {
+      width: 100%;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.88);
+    }
+    .time-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-dim);
+      letter-spacing: 0.06em;
+      min-width: 92px;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chapters {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .chap {
+      background: transparent;
+      border: none;
+      border-top: 1px solid transparent;
+      padding: 8px 4px 2px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 180ms ease;
+      font-family: inherit;
+    }
+    .chap .num {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--ink-dim);
+      margin-bottom: 3px;
+    }
+    .chap .name {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chap:hover .name { color: #fff; }
+    .chap.active { border-top-color: rgba(255, 255, 255, 0.85); }
+    .chap.active .num { color: rgba(255, 255, 255, 0.72); }
+    .chap.active .name { color: #fff; font-weight: 500; }
+
+    /* Hidden-by-default Investor Thesis Modal / Sheet */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 7, 0.78);
+      backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 50;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 740px;
+      background: #0B0D12;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--hair);
+      padding-bottom: 16px;
+    }
+    .drawer-head h2 {
+      font-size: 18px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .thesis-item {
+      padding-top: 12px;
+      border-top: 1px solid var(--hair);
+    }
+    .thesis-item .k {
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .thesis-item .t {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .thesis-item p {
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--ink-sub);
+      font-weight: 300;
+    }
+    @media (max-width: 720px) {
+      .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .drawer-grid { grid-template-columns: 1fr; }
+      .story-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- MINIMAL GALLERY HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="wordmark">LUMEN</span>
+        <span class="subtitle-tag">One Day · Light Without Boxes</span>
+      </div>
+      <div class="nav-actions">
+        <button type="button" id="btn-sound" class="ghost-btn active">有声</button>
+        <button type="button" id="btn-interact" class="ghost-btn">自由转头互动</button>
+        <button type="button" id="btn-optic" class="ghost-btn">实景佩戴</button>
+        <button type="button" id="btn-thesis" class="ghost-btn">产品与投资逻辑</button>
+      </div>
+    </header>
+
+    <!-- PURE OPTICAL VIEWPORT (ZERO DOM OVERLAYS INSIDE!) -->
+    <main class="stage-col">
+      <div class="stage-wrap" id="stage-wrap" title="拖动画面模拟自然转头 / 抬头看天 / 点击浮空轻语直接交互">
+        <canvas id="optical-canvas" width="1600" height="1200"></canvas>
+      </div>
+
+      <!-- QUIET STORY LINE + CONTEXTUAL ONE-TAP INTERACTION -->
+      <div class="story-bar">
+        <div class="story-copy">
+          <span class="story-clock tabular" id="story-clock">08:30</span>
+          <span class="story-line" id="story-line">清晨醒来，眼镜默认完全透明——轻抬头，一天所需如呼吸般浮现，三秒后归于无形。</span>
+        </div>
+        <div class="live-actions" id="live-actions"></div>
+      </div>
+    </main>
+
+    <!-- LEICA-MINIMAL 6-ACT FILM STRIP -->
+    <footer class="footer">
+      <div class="scrubber-row">
+        <button type="button" id="btn-play" class="play-btn" aria-label="Play or Pause">❚❚</button>
+        <div class="track" id="scrubber-track">
+          <div class="track-line"><div class="track-fill" id="scrubber-fill"></div></div>
+        </div>
+        <span class="time-label tabular" id="time-label">00:00 / 01:24</span>
+      </div>
+      <div class="chapters" id="chapter-list">
+        <button type="button" class="chap active" data-ch="0" data-t="0"><span class="num">01 · 08:30</span><span class="name">清晨抬头</span></button>
+        <button type="button" class="chap" data-ch="1" data-t="13"><span class="num">02 · 09:45</span><span class="name">随口托付</span></button>
+        <button type="button" class="chap" data-ch="2" data-t="26"><span class="num">03 · 09:55</span><span class="name">专车到站</span></button>
+        <button type="button" class="chap" data-ch="3" data-t="41"><span class="num">04 · 10:08</span><span class="name">轻语消息</span></button>
+        <button type="button" class="chap" data-ch="4" data-t="53"><span class="num">05 · 11:20</span><span class="name">咖啡验收</span></button>
+        <button type="button" class="chap" data-ch="5" data-t="68"><span class="num">06 · 13:35</span><span class="name">眼前即答案</span></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- COLLAPSIBLE INVESTOR & CONSUMER PRODUCT THESIS DRAWER -->
+  <div class="drawer-backdrop" id="thesis-modal">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2>为什么普通人与投资人会为这副眼镜买单</h2>
+        <button type="button" id="btn-close-thesis" class="ghost-btn">关闭</button>
+      </div>
+      <div class="drawer-grid">
+        <div class="thesis-item">
+          <div class="k">01 · Beyond Apple Design</div>
+          <div class="t">无框光字（Light Without Boxes）</div>
+          <p>Apple 仍沿用 1984 窗口隐喻（圆角玻璃盒 + 边框 + 按钮）。LUMEN 彻底消解矩形容器——仅以 2× Retina 纯白排版、发丝刻度线与无边界空气光晕将信息悬浮于现实中，85% 以上视野永远留给真实世界。</p>
+        </div>
+        <div class="thesis-item">
+          <div class="k">02 · Async Cloud Agent</div>
+          <div class="t">不是手机副屏，而是个人云端幕僚的零摩擦入口</div>
+          <p>出门前随口一句话派发复杂任务（查闭馆日、比预算、订门票），步行全程零打扰，坐下喝咖啡时 2 秒轻点验收并自动完成预约。手机锁在兜里，AI 在后台替你干活。</p>
+        </div>
+        <div class="thesis-item">
+          <div class="k">03 · High-Frequency Daily Utility</div>
+          <div class="t">6 个任何人第一天就会用上瘾的真实瞬间</div>
+          <p>抬头看天气与带伞提醒、专车到站直接看车牌 + 距上车点距离与条件步行导航、≤5字零打扰轻语筛选、货架双盒燕麦奶实景配料对比与跨时段购物记忆——无需学习任何手势教程。</p>
+        </div>
+        <div class="thesis-item">
+          <div class="k">04 · Hardware-Honest Moat</div>
+          <div class="t">为 30° FoV 轻量化全天佩戴眼镜量身打造</div>
+          <p>不依赖昂贵眼动追踪，不强求宽视场笨重头显：默认 0% 熄屏省电（平均 APL &lt; 2.5%），纯 IMU 抬头/低头空间分层 + 高入眼亮度抗室外强光，直接适配 38g 日常板材形态量产硬件。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const W = 800, H = 600, DPR = 2, DURATION = 84.0;
+    const FONT = '"Inter","PingFang SC","Noto Sans SC",-apple-system,sans-serif';
+
+    const mainCanvas = document.getElementById('optical-canvas');
+    mainCanvas.width = W * DPR; mainCanvas.height = H * DPR;
+    const mainCtx = mainCanvas.getContext('2d', { willReadFrequently: true });
+
+    const bgCanvas = document.createElement('canvas'); bgCanvas.width = W * DPR; bgCanvas.height = H * DPR;
+    const bCtx = bgCanvas.getContext('2d', { willReadFrequently: true });
+
+    const hudCanvas = document.createElement('canvas'); hudCanvas.width = W * DPR; hudCanvas.height = H * DPR;
+    const hCtx = hudCanvas.getContext('2d', { willReadFrequently: true });
+
+    const aplCanvas = document.createElement('canvas'); aplCanvas.width = 80; aplCanvas.height = 60;
+    const aplCtx = aplCanvas.getContext('2d', { willReadFrequently: true });
+
+    // Real Photorealistic First-Person Backdrops
+    const IMAGES = {};
+    ['kitchen', 'window', 'street', 'museum', 'supermarket', 'supermarket_hands', 'sofa'].forEach((k) => {
+      const img = new Image();
+      img.src = `./assets/pov_${k}.jpg`;
+      IMAGES[k] = img;
+    });
+
+    // Real Microsoft Azure Neural Xiaoxiao Voice Pack
+    let TTS_PACK = {};
+    const TTS_READY = fetch('./assets/trailer_tts.json')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((d) => { TTS_PACK = d || {}; return TTS_PACK; })
+      .catch(() => ({}));
+
+    const AudioSys = {
+      enabled: true,
+      ac: null,
+      voice: null,
+      ensureAC() {
+        if (!this.enabled) return null;
+        try {
+          if (!this.ac) this.ac = new (window.AudioContext || window.webkitAudioContext)();
+          if (this.ac.state === 'suspended') this.ac.resume();
+          return this.ac;
+        } catch { return null; }
+      },
+      chime(freqs, dur = 0.14, vol = 0.020) {
+        const ac = this.ensureAC(); if (!ac) return;
+        const now = ac.currentTime;
+        freqs.forEach((f, i) => {
+          const st = now + i * 0.075;
+          const osc = ac.createOscillator(), g = ac.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.0001, st);
+          g.gain.exponentialRampToValueAtTime(vol, st + 0.022);
+          g.gain.exponentialRampToValueAtTime(0.0001, st + dur);
+          osc.connect(g); g.connect(ac.destination);
+          osc.start(st); osc.stop(st + dur + 0.02);
+        });
+      },
+      earcon(kind) {
+        const m = {
+          soft: [587.33],
+          sky: [523.25, 659.25],
+          arrive: [659.25, 880],
+          confirm: [523.25, 783.99],
+          whisper: [740]
+        };
+        if (m[kind]) this.chime(m[kind], 0.15, 0.018);
+      },
+      async speak(key) {
+        if (!this.enabled) return;
+        this.stopVoice();
+        await TTS_READY;
+        const b64 = TTS_PACK?.xiaoxiao?.[key];
+        if (!b64) return;
+        try {
+          const a = new Audio(`data:audio/mpeg;base64,${b64}`);
+          a.volume = 0.92;
+          this.voice = a;
+          a.play().catch(() => {});
+        } catch {}
+      },
+      stopVoice() {
+        if (this.voice) { try { this.voice.pause(); this.voice.currentTime = 0; } catch {} this.voice = null; }
+      }
+    };
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+    function evalKF(keys, t) {
+      if (t <= keys[0][0]) return keys[0][1];
+      for (let i = 0; i < keys.length - 1; i++) {
+        const [t0, v0] = keys[i], [t1, v1] = keys[i + 1];
+        if (t <= t1) return v0 + (v1 - v0) * smooth(t0, t1, t);
+      }
+      return keys[keys.length - 1][1];
+    }
+
+    const CHAPTERS = [
+      { id: 0, start: 0,  end: 13, clock: '08:30', name: '清晨抬头' },
+      { id: 1, start: 13, end: 26, clock: '09:45', name: '随口托付' },
+      { id: 2, start: 26, end: 41, clock: '09:55', name: '专车到站' },
+      { id: 3, start: 41, end: 53, clock: '10:08', name: '轻语消息' },
+      { id: 4, start: 53, end: 68, clock: '11:20', name: '咖啡验收' },
+      { id: 5, start: 68, end: 84, clock: '13:35', name: '眼前即答案' }
+    ];
+
+    const state = {
+      t: 0,
+      lastTs: performance.now(),
+      playing: true,
+      interact: false,
+      opticOnly: false,
+      yaw: 0, pitch: 0,
+      userYaw: 0, userPitch: 0,
+      gimbalYaw: 0, gimbalPitch: 0, gimbalVY: 0, gimbalVP: 0,
+      dragging: false, dragX: 0, dragY: 0,
+      fired: new Set(),
+      // Live interactive states for investor testing
+      rideDistM: 85,          // Toggle 85m (needs pickup nav) vs 10m (already at car!)
+      rideNavActive: false,   // True after tapping "前往上车点"
+      linExpanded: false,     // Toggle <=5-char whisper vs expanded inline reply
+      linReplied: false,
+      kyotoPlan: 'A',         // 'A' | 'B'
+      kyotoBooked: false,
+      skyManual: false,       // Manual glance-up override
+      skyTimer: 0,
+      lastActionSig: ''
+    };
+
+    function once(id, fn) { if (!state.fired.has(id)) { state.fired.add(id); fn(); } }
+
+    function seek(sec) {
+      state.t = clamp(sec, 0, DURATION);
+      state.fired.clear();
+      AudioSys.stopVoice();
+      state.rideNavActive = false;
+      state.linExpanded = false;
+      state.linReplied = false;
+      state.kyotoBooked = false;
+      state.skyManual = false;
+      state.skyTimer = 0;
+    }
+
+    // ─── BEYOND-APPLE ZERO-BOX OPTICAL PRIMITIVES ("LIGHT WITHOUT BOXES") ───
+    // Zero rectangles. Zero borders. Only edge-less atmospheric light-veils, hairline rules, and museum-grade typography.
+    const LUMEN = {
+      // Completely edge-less 5-stop Gaussian atmospheric veil (invisible as a shape — makes pure white floating type >8:1 legible on bright sunlit scenes!)
+      veil(c, cx, cy, rx, ry, strength = 0.44) {
+        c.save();
+        c.translate(cx, cy);
+        c.scale(1, ry / rx);
+        const g = c.createRadialGradient(0, 0, rx * 0.04, 0, 0, rx);
+        g.addColorStop(0, `rgba(4, 6, 10, ${strength.toFixed(3)})`);
+        g.addColorStop(0.28, `rgba(4, 6, 10, ${(strength * 0.78).toFixed(3)})`);
+        g.addColorStop(0.56, `rgba(4, 6, 10, ${(strength * 0.36).toFixed(3)})`);
+        g.addColorStop(0.80, `rgba(4, 6, 10, ${(strength * 0.10).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(4, 6, 10, 0)');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill();
+        c.restore();
+      },
+      // Architectural hairline with tapered luminous ends
+      hairline(c, x1, y1, x2, y2, alpha = 0.24, width = 0.8) {
+        c.save();
+        const g = c.createLinearGradient(x1, y1, x2, y2);
+        g.addColorStop(0, `rgba(255,255,255,0)`);
+        g.addColorStop(0.08, `rgba(255,255,255,${alpha})`);
+        g.addColorStop(0.92, `rgba(255,255,255,${alpha})`);
+        g.addColorStop(1, `rgba(255,255,255,0)`);
+        c.strokeStyle = g;
+        c.lineWidth = width;
+        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.restore();
+      },
+      // Crisp 2x Retina typographic primitive with wide-tracking & subtle optical separation shadow
+      type(c, str, x, y, { size = 15, weight = 400, align = 'left', color = '#FFFFFF', alpha = 1, tracking = 0, maxW = 640, shadow = true } = {}) {
+        c.save();
+        c.globalAlpha *= alpha;
+        c.font = `${weight} ${size}px ${FONT}`;
+        c.fillStyle = color;
+        c.textAlign = align;
+        c.textBaseline = 'middle';
+        if (shadow) {
+          c.shadowColor = 'rgba(4, 6, 10, 0.46)';
+          c.shadowBlur = 10;
+          c.shadowOffsetX = 0;
+          c.shadowOffsetY = 1;
+        }
+        if (tracking && str.length < 40) {
+          // Manual subtle tracking for luxury editorial kickers
+          const chars = Array.from(str);
+          const widths = chars.map((ch) => c.measureText(ch).width);
+          const total = widths.reduce((a, b) => a + b, 0) + tracking * (chars.length - 1);
+          let cur = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+          c.textAlign = 'left';
+          chars.forEach((ch, idx) => {
+            c.fillText(ch, Math.round(cur), Math.round(y));
+            cur += widths[idx] + tracking;
+          });
+        } else {
+          c.fillText(str, Math.round(x), Math.round(y), maxW);
+        }
+        c.restore();
+      },
+      // Tiny luminous breathing point (replaces ALL cartoon icons & badges!)
+      mote(c, x, y, { r = 3.2, color = '#FFFFFF', halo = true, t = 0, pulse = 1 } = {}) {
+        c.save();
+        const p = Math.sin(t * 3.2) * 0.5 + 0.5;
+        if (halo) {
+          const g = c.createRadialGradient(x, y, 0, x, y, r * (3.4 + p * 1.4 * pulse));
+          g.addColorStop(0, color);
+          g.addColorStop(0.4, color === '#FFFFFF' ? 'rgba(255,255,255,0.22)' : 'rgba(74,222,128,0.26)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = g;
+          c.beginPath(); c.arc(x, y, r * 5, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = color;
+        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+        c.restore();
+      },
+      // Signature Ethereal 3-Strand Silk Light Ribbon (ONLY during active AI voice listening / speaking!)
+      voiceSilk(c, cx, cy, width, t, energy = 1, alpha = 1) {
+        if (alpha <= 0.02) return;
+        c.save();
+        c.globalAlpha *= alpha;
+        const strands = [
+          { col: 'rgba(147, 219, 255, 0.85)', freq: 0.022, speed: 3.4, amp: 9.5 * energy, lw: 1.8, ph: 0 },
+          { col: 'rgba(255, 255, 255, 0.96)', freq: 0.017, speed: 2.5, amp: 6.5 * energy, lw: 1.5, ph: 1.8 },
+          { col: 'rgba(216, 180, 254, 0.72)', freq: 0.027, speed: 4.1, amp: 7.5 * energy, lw: 1.2, ph: 3.5 }
+        ];
+        strands.forEach((st) => {
+          c.beginPath();
+          const steps = 64;
+          for (let i = 0; i <= steps; i++) {
+            const u = i / steps;
+            const env = Math.sin(u * Math.PI); // Smooth tapered silk ends
+            const x = cx - width / 2 + u * width;
+            const y = cy + Math.sin(u * width * st.freq + t * st.speed + st.ph) * st.amp * env * env;
+            if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.strokeStyle = st.col;
+          c.lineWidth = st.lw;
+          c.lineCap = 'round';
+          c.stroke();
+        });
+        c.restore();
+      }
+    };
+
+    // ─── CAMERA CHOREOGRAPHY (VOR-STABILIZED NATURAL HUMAN MOTION) ───
+    function computeCamera(t) {
+      const breathY = Math.sin(t * 0.55) * 0.35;
+      const breathP = Math.sin(t * 0.75) * 0.25;
+      if (t < 13) {
+        // Morning kitchen: level -> natural glance up at 2.4s -> lowers back to 0° at 4.6s (horizon stays latched!)
+        const pitch = evalKF([[0, 0], [2.2, 0], [3.1, 13.5], [4.1, 13.5], [5.1, 0], [13, 0]], t);
+        const yaw = evalKF([[0, -2], [6, 1.5], [13, 0]], t);
+        return { yaw: yaw + breathY, pitch: pitch + breathP };
+      }
+      if (t < 26) {
+        // Morning courtyard window: calm gaze while delegating to Cloud Agent
+        const yaw = evalKF([[13, 0], [18, -3.5], [23, 2.5], [26, 0]], t);
+        return { yaw: yaw + breathY, pitch: breathP };
+      }
+      if (t < 41) {
+        // Walking street with human VOR stabilization (residual <= 0.08°)
+        const vor = Math.sin((t - 26) * Math.PI * 2 * 1.7) * 0.07;
+        const yaw = evalKF([[26, 0], [31, 4.0], [36, -2.5], [41, 0]], t);
+        return { yaw: yaw + breathY * 0.4, pitch: vor + breathP * 0.3 };
+      }
+      if (t < 53) {
+        // Walking notification whisper triage
+        const vor = Math.sin((t - 41) * Math.PI * 2 * 1.7) * 0.07;
+        const yaw = evalKF([[41, 0], [45, 5.5], [49, -4.0], [53, 0]], t);
+        return { yaw: yaw + breathY * 0.4, pitch: vor + breathP * 0.3 };
+      }
+      if (t < 68) {
+        // Café window: brief glance up at 53.6s -> lowers back to 0° -> calm review
+        const pitch = evalKF([[53, 0], [53.6, 0], [54.4, 13.0], [55.2, 13.0], [56.1, 0], [68, 0]], t);
+        const yaw = evalKF([[53, 0], [59, -4.0], [64, 3.0], [68, 0]], t);
+        return { yaw: yaw + breathY * 0.5, pitch: pitch + breathP * 0.4 };
+      }
+      // Art museum -> Supermarket -> Evening home
+      const yaw = evalKF([[68, 4], [71, -1.5], [74.5, 0], [77, 1.5], [81, 0], [84, 0]], t);
+      return { yaw: yaw + breathY * 0.4, pitch: breathP * 0.4 };
+    }
+
+    // ─── REAL-WORLD CINEMATIC BACKDROP ENGINE ───
+    function drawPhoto(ctx, img, yaw, pitch, zoom, alpha = 1, overscan = 1.42) {
+      if (!img || !img.complete || !img.naturalWidth || alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const scale = Math.max(W / img.naturalWidth, H / img.naturalHeight) * overscan * zoom;
+      const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+      const sx = clamp(-yaw * 11.5, -((dw - W) / 2 - 4), (dw - W) / 2 - 4);
+      const sy = clamp(pitch * 11.5, -((dh - H) / 2 - 4), (dh - H) / 2 - 4);
+      ctx.drawImage(img, (W - dw) / 2 + sx, (H - dh) / 2 + sy, dw, dh);
+      ctx.restore();
+    }
+
+    function drawRealWorld(t, yaw, pitch, heldLift) {
+      bCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      bCtx.fillStyle = '#07090D'; bCtx.fillRect(0, 0, W, H);
+
+      const m1 = smooth(12.5, 13.3, t);
+      const m2 = smooth(25.5, 26.3, t);
+      const m4 = smooth(52.5, 53.3, t);
+      const m5 = smooth(67.5, 68.3, t);
+      const m5b = smooth(74.2, 75.0, t);
+      const m6 = smooth(80.6, 81.4, t);
+
+      if (m1 < 0.99) drawPhoto(bCtx, IMAGES.kitchen, yaw, pitch, 1.0 + smooth(0, 12, t) * 0.04, 1 - m1);
+      if (m1 > 0.01 && m2 < 0.99) drawPhoto(bCtx, IMAGES.window, yaw, pitch, 1.02 + Math.sin(t * 0.25) * 0.01, m1 * (1 - m2));
+      if (m2 > 0.01 && m4 < 0.99) {
+        // VOR continuous forward optical flow on the street
+        const wT = Math.max(0, t - 25.5), cyc = 5.4;
+        const p1 = (wT % cyc) / cyc, p2 = ((wT + cyc * 0.5) % cyc) / cyc;
+        const w1 = Math.sin(p1 * Math.PI), w2 = Math.sin(p2 * Math.PI), n = Math.max(0.001, w1 + w2);
+        const vis = m2 * (1 - m4);
+        drawPhoto(bCtx, IMAGES.street, yaw, pitch, 1.0 + p1 * 0.16, (w1 / n) * vis);
+        drawPhoto(bCtx, IMAGES.street, yaw, pitch, 1.0 + p2 * 0.16, (w2 / n) * vis);
+      }
+      if (m4 > 0.01 && m5 < 0.99) drawPhoto(bCtx, IMAGES.window, yaw, pitch, 1.04 + Math.sin(t * 0.2) * 0.012, m4 * (1 - m5));
+      if (m5 > 0.01 && m5b < 0.99) drawPhoto(bCtx, IMAGES.museum, yaw, pitch, 1.0 + smooth(68, 73, t) * 0.10, m5 * (1 - m5b));
+      if (m5b > 0.01 && m6 < 0.99) {
+        const shelfAlpha = m5b * (1 - m6) * (1 - heldLift * 0.92);
+        if (shelfAlpha > 0.01) drawPhoto(bCtx, IMAGES.supermarket, yaw, pitch, 1.0 + smooth(74.5, 76.6, t) * 0.08, shelfAlpha);
+        if (heldLift > 0.01) drawPhoto(bCtx, IMAGES.supermarket_hands, yaw * 0.5, pitch * 0.5, 1.0 + smooth(76.4, 80.2, t) * 0.04, m5b * (1 - m6) * heldLift, 1.08);
+      }
+      if (m6 > 0.01) drawPhoto(bCtx, IMAGES.sofa, yaw, pitch, 1.02 + smooth(81, 84, t) * 0.05, m6);
+
+      // Subtle optical sunglass lens transmittance + cinematic peripheral vignette
+      bCtx.fillStyle = m6 > 0.5 ? 'rgba(4,6,10,0.08)' : 'rgba(4,6,10,0.16)';
+      bCtx.fillRect(0, 0, W, H);
+      const vig = bCtx.createRadialGradient(W / 2, H / 2, 220, W / 2, H / 2, 540);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.28)');
+      bCtx.fillStyle = vig; bCtx.fillRect(0, 0, W, H);
+    }
+
+    // ─── SCENE-BY-SCENE ZERO-BOX OPTICAL CALLIGRAPHY RENDERERS ───
+
+    // 1. ZERO-BOX FLOATING SKY HORIZON (Morning 08:30 OR Café Dynamic #1 Kyoto Ready!)
+    function drawSkyHorizon(c, { alpha, clock, sub, items, activeIdx = 0, timerFrac = 1, t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha;
+
+      // Edge-less subtle sky-top atmospheric veil (zero visible box!)
+      LUMEN.veil(c, 400, 96, 460, 155, 0.52);
+
+      // Hero ultralight clock & minimal date metadata
+      LUMEN.type(c, clock, 78, 56, { size: 42, weight: 200, color: '#FFFFFF' });
+      LUMEN.type(c, sub, 206, 52, { size: 11, weight: 400, color: 'rgba(255,255,255,0.58)', tracking: 1.6 });
+      LUMEN.type(c, 'N · 94%', 722, 52, { size: 11, weight: 400, align: 'right', color: 'rgba(255,255,255,0.56)', tracking: 1.2 });
+
+      // Single 0.75px shrinking breath-horizon hairline
+      LUMEN.hairline(c, 78, 86, 722, 86, 0.16, 0.8);
+      if (timerFrac > 0.02) {
+        const bw = 644 * timerFrac;
+        LUMEN.hairline(c, 400 - bw / 2, 86, 400 + bw / 2, 86, 0.72, 1.3);
+      }
+
+      // Single horizontal row of weightless typographic anchors (Focused scales cleanly in pure light; siblings recede to calm whispers!)
+      const slots = [192, 438, 622];
+      items.forEach((it, idx) => {
+        const on = idx === activeIdx;
+        const x = slots[idx] || 400;
+        if (on) {
+          LUMEN.mote(c, x - 14, 122, { r: 2.8, color: it.dot || '#FFFFFF', t });
+          LUMEN.type(c, it.kicker, x, 122, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.62)', tracking: 1.6 });
+          LUMEN.type(c, it.title, x, 148, { size: 22, weight: 300, color: '#FFFFFF' });
+          LUMEN.type(c, it.detail, x, 174, { size: 12.5, weight: 400, color: 'rgba(255,255,255,0.74)' });
+        } else {
+          LUMEN.type(c, it.short, x, 146, { size: 13.5, weight: 400, color: 'rgba(255,255,255,0.70)' });
+          LUMEN.type(c, it.meta, x, 168, { size: 11, weight: 300, color: 'rgba(255,255,255,0.52)' });
+        }
+      });
+      c.restore();
+    }
+
+    // 2. ZERO-BOX ULTRA-COMPACT WHISPER (<=5 chars, NO card, NO box, NO border!)
+    function drawWhisper(c, { alpha, dx = 0, dy = 0, label, teaser, dotColor = '#FFFFFF', t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -90, 18), dy * 0.5);
+      const chars = Array.from(teaser || '');
+      const short = chars.length > 5 ? `${chars.slice(0, 5).join('')}…` : teaser;
+
+      LUMEN.veil(c, 668, 64, 150, 68, 0.46);
+      LUMEN.mote(c, 578, 54, { r: 2.8, color: dotColor, t });
+      LUMEN.type(c, label, 592, 54, { size: 11, weight: 400, color: 'rgba(255,255,255,0.62)', tracking: 0.8 });
+      LUMEN.type(c, short, 592, 76, { size: 16, weight: 400, color: '#FFFFFF' });
+      LUMEN.type(c, '›', 746, 65, { size: 18, weight: 300, align: 'right', color: 'rgba(255,255,255,0.52)' });
+      c.restore();
+    }
+
+    // 3. ZERO-BOX EDGE-LESS PICKUP WIREFRAME VECTOR (floating roads + emerald route + pulsing car)
+    function drawWireframePickupMap(c, x, y, w, h, distM, t) {
+      c.save();
+      const ux = x + w * 0.24, uy = y + h * 0.82;
+      const cx = x + w * 0.80, cy = y + h * 0.28;
+      // Whisper-light street geometry
+      c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 3.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(ux, y + h - 4); c.lineTo(ux, y + 6); c.stroke();
+      c.beginPath(); c.moveTo(x + 6, cy); c.lineTo(x + w - 4, cy); c.stroke();
+      // Active emerald walking vector
+      c.strokeStyle = '#4ADE80'; c.lineWidth = 2.2; c.setLineDash([4, 3]);
+      c.beginPath(); c.moveTo(ux, uy); c.lineTo(ux, cy); c.lineTo(cx, cy); c.stroke();
+      c.setLineDash([]);
+      // Crisp white user wedge
+      c.fillStyle = '#FFFFFF';
+      c.beginPath(); c.moveTo(ux, uy - 6); c.lineTo(ux - 4, uy + 4); c.lineTo(ux + 4, uy + 4); c.closePath(); c.fill();
+      // Breathing emerald car pin
+      LUMEN.mote(c, cx, cy, { r: 3.6, color: '#4ADE80', t });
+      LUMEN.type(c, `${Math.round(distM)}m`, x + w, y + h - 2, { size: 10.5, weight: 500, align: 'right', color: 'rgba(255,255,255,0.78)' });
+      c.restore();
+    }
+
+    // 4. ZERO-BOX RIDE ARRIVAL (License Plate Hero + Floating Wireframe Map + Conditional Pickup Nav!)
+    function drawRideArrival(c, { alpha, dx = 0, dy = 0, distM = 85, t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -90, 18), dy * 0.5);
+
+      const needsNav = distM > 15;
+      LUMEN.veil(c, 588, 126, 265, 138, 0.54);
+
+      const x0 = 420;
+      LUMEN.mote(c, x0 + 4, 58, { r: 3.0, color: '#4ADE80', t });
+      LUMEN.type(c, '专车已到达 · 等待中', x0 + 18, 58, { size: 11.5, weight: 400, color: 'rgba(255,255,255,0.70)', tracking: 1.0 });
+
+      // Hero License Plate — instantly readable at a glance while crossing the street!
+      LUMEN.type(c, '沪A·8829', x0, 96, { size: 34, weight: 500, color: '#FFFFFF', tracking: 1.2 });
+      LUMEN.type(c, '白色 极氪 001 · 李师傅', x0, 128, { size: 13.5, weight: 400, color: 'rgba(255,255,255,0.84)' });
+      LUMEN.type(c, `樱花通东口 · 距你 ${Math.round(distM)}m`, x0, 150, { size: 12.5, weight: 300, color: 'rgba(255,255,255,0.62)' });
+
+      // Floating borderless wireframe pickup mini-map on right
+      drawWireframePickupMap(c, 650, 56, 98, 92, distM, t);
+
+      LUMEN.hairline(c, x0, 174, 748, 174, 0.22, 0.8);
+      if (needsNav) {
+        LUMEN.type(c, `前往上车点 (${Math.round(distM)}m)  →`, x0, 196, { size: 13.5, weight: 500, color: '#FFFFFF' });
+        LUMEN.type(c, '闪灯寻车', 748, 196, { size: 12, weight: 400, align: 'right', color: 'rgba(255,255,255,0.52)' });
+      } else {
+        LUMEN.type(c, '✓ 就在前方 · 核对车牌上车', x0, 196, { size: 13.5, weight: 500, color: '#4ADE80' });
+        LUMEN.type(c, '闪灯', 748, 196, { size: 12, weight: 400, align: 'right', color: 'rgba(255,255,255,0.52)' });
+      }
+      c.restore();
+    }
+
+    // 5. ZERO-BOX ULTRA-MINIMAL WALKING GUIDANCE (Intersection-only floor chevrons + bottom floating hairline nav)
+    function drawWalkingPickupNav(c, { alpha, distM, t }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha;
+
+      // Ground chevrons ONLY when approaching turn (<= 28m!)
+      if (distM <= 28) {
+        const chevA = smooth(28, 16, distM);
+        for (let i = 0; i < 3; i++) {
+          const p = ((t * 0.8 + i * 0.33) % 1);
+          const y = 510 - p * 110;
+          const halfW = (32 - p * 14);
+          c.strokeStyle = `rgba(74, 222, 128, ${((1 - p) * 0.65 * chevA).toFixed(3)})`;
+          c.lineWidth = 2.0; c.lineCap = 'round'; c.lineJoin = 'round';
+          c.beginPath();
+          c.moveTo(400 - halfW, y + 10); c.lineTo(400, y); c.lineTo(400 + halfW, y + 10);
+          c.stroke();
+        }
+      }
+
+      // Bottom-center pure floating typography + right wireframe map (ZERO box!)
+      LUMEN.veil(c, 535, 534, 260, 74, 0.48);
+      LUMEN.type(c, `${Math.round(distM)}m`, 340, 534, { size: 28, weight: 300, color: '#FFFFFF' });
+      LUMEN.type(c, '↱  上车点 · 沪A·8829', 416, 526, { size: 14, weight: 500, color: '#FFFFFF' });
+      LUMEN.type(c, '樱花通东口 · 约 1 分钟', 416, 546, { size: 11.5, weight: 300, color: 'rgba(255,255,255,0.62)' });
+      drawWireframePickupMap(c, 652, 476, 94, 82, distM, t);
+      c.restore();
+    }
+
+    // 6. ZERO-BOX EXPANDED INLINE REPLY (Right periphery only — center stays 100% open for sidewalk!)
+    function drawLinExpanded(c, { alpha, dx = 0, dy = 0, replied = false, t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -90, 18), dy * 0.5);
+
+      LUMEN.veil(c, 616, 182, 235, 168, 0.54);
+      const x0 = 468;
+      LUMEN.mote(c, x0 + 4, 86, { r: 2.8, color: '#4ADE80', t });
+      LUMEN.type(c, 'LIN · 刚刚', x0 + 18, 86, { size: 11, weight: 400, color: 'rgba(255,255,255,0.62)', tracking: 1.4 });
+      LUMEN.type(c, '美术馆东门不用排队，', x0, 122, { size: 17, weight: 400, color: '#FFFFFF' });
+      LUMEN.type(c, '回程顺路帮带盒燕麦奶吗？', x0, 148, { size: 17, weight: 400, color: '#FFFFFF' });
+
+      LUMEN.hairline(c, x0, 178, 748, 178, 0.20, 0.8);
+      if (replied) {
+        LUMEN.type(c, '✓ 已回：没问题，顺路买 · 已记入今日清单', x0, 206, { size: 13.5, weight: 500, color: '#4ADE80' });
+      } else {
+        // Pure Swiss vertical light bar marks the active selection — ZERO bulky buttons!
+        c.fillStyle = '#FFFFFF';
+        c.fillRect(x0, 196, 2, 20);
+        LUMEN.type(c, '没问题，回程顺路买', x0 + 14, 206, { size: 14.5, weight: 500, color: '#FFFFFF' });
+        LUMEN.type(c, '→', 748, 206, { size: 14, weight: 400, align: 'right', color: '#FFFFFF' });
+
+        LUMEN.type(c, '语音一句速回', x0 + 14, 240, { size: 13.5, weight: 300, color: 'rgba(255,255,255,0.56)' });
+      }
+      c.restore();
+    }
+
+    // 7. ZERO-BOX SWISS-EDITORIAL CLOUD AGENT REVIEW (Café Window — ZERO developer logs, ZERO boxes!)
+    function drawKyotoEditorial(c, { alpha, dx = 0, dy = 0, plan = 'A', booked = false, bookEl = 0, t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -90, 18), dy * 0.5);
+
+      // Soft right-half atmospheric feather — coffee cup & courtyard on the left stay 100% pure!
+      LUMEN.veil(c, 594, 256, 330, 278, 0.56);
+      const x0 = 432, x1 = 752;
+
+      LUMEN.mote(c, x0 + 4, 96, { r: 2.8, color: booked ? '#4ADE80' : '#FFFFFF', t });
+      LUMEN.type(c, booked ? 'CLOUD AGENT · BOOKED' : 'KYOTO · 3 DAYS · READY', x0 + 18, 96, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.72)', tracking: 1.8 });
+      LUMEN.type(c, '京都小众建筑行程', x0, 130, { size: 24, weight: 300, color: '#FFFFFF' });
+      LUMEN.hairline(c, x0, 156, x1, 156, 0.26, 0.8);
+
+      if (!booked) {
+        const pickA = plan === 'A';
+        // Option A
+        if (pickA) { c.fillStyle = '#FFFFFF'; c.fillRect(x0, 178, 2, 66); }
+        LUMEN.type(c, '方案 A · 轻松慢游', x0 + 14, 188, { size: 15.5, weight: pickA ? 500 : 400, color: pickA ? '#FFFFFF' : 'rgba(255,255,255,0.68)' });
+        LUMEN.type(c, '¥4,200', x1, 188, { size: 14, weight: 400, align: 'right', color: pickA ? '#FFFFFF' : 'rgba(255,255,255,0.62)' });
+        LUMEN.type(c, '美秀美术馆东门 · 陶板名画庭 · 大山崎山庄', x0 + 14, 214, { size: 12.5, weight: 300, color: pickA ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.56)' });
+        LUMEN.type(c, '避开周一闭馆 · 每日留白 3 小时 · ≤ 8k 步', x0 + 14, 236, { size: 11.5, weight: 300, color: pickA ? 'rgba(255,255,255,0.68)' : 'rgba(255,255,255,0.46)' });
+
+        LUMEN.hairline(c, x0, 266, x1, 266, 0.18, 0.7);
+
+        // Option B
+        if (!pickA) { c.fillStyle = '#FFFFFF'; c.fillRect(x0, 286, 2, 54); }
+        LUMEN.type(c, '方案 B · 建筑紧凑打卡', x0 + 14, 296, { size: 15, weight: !pickA ? 500 : 400, color: !pickA ? '#FFFFFF' : 'rgba(255,255,255,0.68)' });
+        LUMEN.type(c, '¥5,100', x1, 296, { size: 14, weight: 400, align: 'right', color: !pickA ? '#FFFFFF' : 'rgba(255,255,255,0.62)' });
+        LUMEN.type(c, '安藤五馆连刷 · 东福寺早场 · 07:30 出发', x0 + 14, 322, { size: 12.5, weight: 300, color: !pickA ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.56)' });
+
+        LUMEN.hairline(c, x0, 358, x1, 358, 0.26, 0.8);
+        LUMEN.type(c, `确认方案 ${plan} · 自动预约门票并写入日历  →`, x0, 384, { size: 13.5, weight: 500, color: '#FFFFFF' });
+      } else {
+        const done = bookEl >= 1.8;
+        LUMEN.type(c, `已锁定「方案 ${plan}」`, x0, 186, { size: 16, weight: 500, color: '#FFFFFF' });
+        LUMEN.type(c, done ? '✓ 美秀美术馆 · 周四 10:00 东门' : '· 正在为你预约美秀美术馆周四 10:00…', x0, 224, { size: 13.5, weight: 400, color: done ? '#4ADE80' : 'rgba(255,255,255,0.86)' });
+        LUMEN.type(c, done ? '✓ 凭证 #MH-4092 已存入钱包（免排队）' : '· 同步行程与预算至周四–周六日历…', x0, 254, { size: 13, weight: 300, color: done ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.64)' });
+        LUMEN.type(c, done ? '✓ 日历与预算已同步 · 可放心收起' : '云端自主办理中', x0, 284, { size: 12.5, weight: 300, color: 'rgba(255,255,255,0.66)' });
+
+        // Hairline progress sweep
+        const p = clamp(bookEl / 1.8, 0.12, 1);
+        LUMEN.hairline(c, x0, 324, x1, 324, 0.18, 1);
+        c.strokeStyle = done ? '#4ADE80' : '#FFFFFF'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(x0, 324); c.lineTo(x0 + (x1 - x0) * p, 324); c.stroke();
+      }
+      c.restore();
+    }
+
+    // 8. ZERO-BOX LEICA POINTER CALLOUT (Museum Painting & Supermarket Held Cartons!)
+    function drawLeicaPointer(c, { x, y, tx, ty, title, sub, dotColor = '#FFFFFF', align = 'left', alpha = 1, t = 0, veilStrength = 0.24 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha;
+      const dir = align === 'right' ? -1 : 1;
+      // Ultra-wide edge-less atmospheric lift (never reads as a blotch!)
+      LUMEN.veil(c, tx + dir * 92, ty, 240, 118, veilStrength);
+      // Anchor mote on real-world object
+      LUMEN.mote(c, x, y, { r: 2.8, color: dotColor, t });
+      // Razor-sharp 0.9px Leica pointer hairline with crisp horizontal elbow
+      c.save();
+      c.shadowColor = 'rgba(4, 6, 10, 0.45)';
+      c.shadowBlur = 6;
+      c.strokeStyle = 'rgba(255,255,255,0.72)'; c.lineWidth = 0.95;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(tx, ty);
+      c.lineTo(tx + dir * 18, ty);
+      c.stroke();
+      c.restore();
+      const pad = dir * 26;
+      LUMEN.type(c, title, tx + pad, ty - 7, { size: 15.5, weight: 500, align, color: '#FFFFFF' });
+      if (sub) LUMEN.type(c, sub, tx + pad, ty + 14, { size: 12, weight: 400, align, color: dotColor === '#4ADE80' ? '#6EE7B7' : 'rgba(255,255,255,0.80)' });
+      c.restore();
+    }
+
+    // ─── STORY & INTERACTION BAR SYNC ───
+    function setStory(clock, line, chIdx, actions = []) {
+      const cEl = document.getElementById('story-clock');
+      const lEl = document.getElementById('story-line');
+      if (cEl.textContent !== clock) cEl.textContent = clock;
+      if (lEl.textContent !== line) lEl.textContent = line;
+      document.querySelectorAll('#chapter-list .chap').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.ch) === chIdx);
+      });
+
+      const sig = actions.map((a) => `${a.id}:${a.label}:${a.primary ? 1 : 0}`).join('|');
+      if (sig !== state.lastActionSig) {
+        state.lastActionSig = sig;
+        const box = document.getElementById('live-actions');
+        box.innerHTML = '';
+        actions.forEach((a) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `live-chip${a.primary ? ' primary' : ''}`;
+          btn.textContent = a.label;
+          btn.addEventListener('click', a.onClick);
+          box.appendChild(btn);
+        });
+      }
+    }
+
+    function measureAPL() {
+      aplCtx.clearRect(0, 0, 80, 60);
+      aplCtx.drawImage(hudCanvas, 0, 0, 80, 60);
+      const d = aplCtx.getImageData(0, 0, 80, 60).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3] / 255;
+        if (a > 0) sum += ((0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255) * a;
+      }
+      return (sum / (80 * 60)) * 100;
+    }
+
+    // ─── MAIN 60FPS CINEMA & OPTICAL ENGINE ───
+    function tick(now) {
+      const dt = Math.min(0.05, (now - state.lastTs) / 1000);
+      state.lastTs = now;
+
+      if (state.playing && !state.interact) {
+        state.t += dt;
+        if (state.t >= DURATION) { state.t = DURATION; state.playing = false; document.getElementById('btn-play').textContent = '▶'; }
+      }
+
+      if (state.interact) {
+        state.yaw += (state.userYaw - state.yaw) * Math.min(1, dt * 10);
+        state.pitch += (state.userPitch - state.pitch) * Math.min(1, dt * 10);
+        if (state.pitch >= 10) { state.skyManual = true; state.skyTimer = 3.0; }
+        else if (state.skyManual) { state.skyTimer = Math.max(0, state.skyTimer - dt); if (state.skyTimer <= 0) state.skyManual = false; }
+      } else {
+        const cam = computeCamera(state.t);
+        state.yaw = cam.yaw; state.pitch = cam.pitch;
+        state.userYaw = cam.yaw; state.userPitch = cam.pitch;
+      }
+
+      // Silky 3DoF spatial inertia
+      const omega = 2.6;
+      state.gimbalVY += (omega * omega * (state.yaw - state.gimbalYaw) - 2 * omega * state.gimbalVY) * dt;
+      state.gimbalYaw += state.gimbalVY * dt;
+      state.gimbalVP += (omega * omega * (state.pitch - state.gimbalPitch) - 2 * omega * state.gimbalVP) * dt;
+      state.gimbalPitch += state.gimbalVP * dt;
+      const gx = clamp((state.gimbalYaw - state.yaw) * 12.0, -90, 90);
+      const gy = clamp((state.pitch - state.gimbalPitch) * 9.0, -45, 45);
+
+      const t = state.t;
+      const heldLift = (t >= 76.2 && t <= 80.5) ? smooth(76.2, 77.1, t) * (1 - smooth(79.8, 80.5, t)) : 0;
+
+      drawRealWorld(t, state.yaw, state.pitch, heldLift);
+      hCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      hCtx.clearRect(0, 0, W, H);
+
+      // Global manual glance-up override
+      if (state.interact && state.skyManual) {
+        drawSkyHorizon(hCtx, {
+          alpha: clamp(state.skyTimer / 0.35, 0, 1),
+          clock: CHAPTERS.find((c) => t >= c.start && t < c.end)?.clock || '09:50',
+          sub: 'SAT · MAY 16 · GLANCE UP',
+          activeIdx: 0,
+          timerFrac: state.skyTimer / 3.0,
+          t,
+          items: [
+            { kicker: 'KYOTO · READY', title: '京都行程已备好', detail: '两套建筑方案待你确认', dot: '#4ADE80' },
+            { short: '18° 阴', meta: '16:15 阵雨' },
+            { short: 'Lin · 消息', meta: '美术馆东门…' }
+          ]
+        });
+      } else if (t < 13) {
+        // ACT 01 · MORNING GLANCE UP (0..13s)
+        if (t >= 2.4 && t <= 8.6) {
+          once('ch1_sky', () => AudioSys.earcon('sky'));
+          const a = smooth(2.4, 3.0, t) * (1 - smooth(8.0, 8.6, t));
+          const timerFrac = t < 5.0 ? 1 : clamp(1 - (t - 5.0) / 3.0, 0, 1);
+          drawSkyHorizon(hCtx, {
+            alpha: a, clock: '08:30', sub: 'SAT · MAY 16 · MORNING', activeIdx: 0, timerFrac, t,
+            items: [
+              { kicker: 'WEATHER', title: '18°  阴', detail: '16:15 有阵雨 · 记得带伞' },
+              { short: '13:30 艺术展', meta: '表参道东门' },
+              { short: 'Lin · 1', meta: '刚刚' }
+            ]
+          });
+          setStory('08:30', '轻抬头，纯白光字如呼吸般浮现于天际——放平视线后停留 3 秒，随后自动归于无形。', 0);
+        } else if (t >= 9.4) {
+          once('ch1_tip', () => AudioSys.earcon('whisper'));
+          const a = smooth(9.4, 10.0, t) * (1 - smooth(12.3, 12.9, t));
+          drawWhisper(hCtx, { alpha: a, dx: gx, dy: gy, label: 'AI · 早餐', teaser: '牛油果滑蛋吐司', t });
+          setStory('08:32', '发现台面食材，仅在视野右上角浮现一行 ≤5 字轻语——绝不弹窗打断你的清晨。', 0);
+        } else {
+          setStory('08:30', '默认 0% 熄屏纯现实——你看到的永远是真实世界，而非手机屏幕。', 0);
+        }
+      } else if (t < 26) {
+        // ACT 02 · DELEGATE TO CLOUD AGENT (13..26s)
+        const voiceA = smooth(14.0, 14.7, t) * (1 - smooth(24.5, 25.4, t));
+        const listening = t < 18.2;
+        if (t >= 18.2) once('ch2_voice', () => AudioSys.speak('cloudDispatch'));
+        if (voiceA > 0.02) {
+          LUMEN.veil(hCtx, 400, 530, 350, 92, 0.50);
+          LUMEN.voiceSilk(hCtx, 400, 544, 244, t, listening ? 1.15 : 0.72, voiceA);
+          LUMEN.type(
+            hCtx,
+            listening ? '“帮我把下周京都的小众建筑馆和门票理出来，避开闭馆日。”' : '已交由云端持续处理 · 备好后轻声提醒你',
+            400, 506,
+            { size: 15, weight: listening ? 400 : 500, align: 'center', color: '#FFFFFF', alpha: voiceA }
+          );
+          LUMEN.type(
+            hCtx,
+            listening ? 'LUMEN · 聆听中' : '你可以直接出门 · 全程不占视野',
+            400, 569,
+            { size: 10.5, weight: 400, align: 'center', color: 'rgba(255,255,255,0.60)', alpha: voiceA, tracking: listening ? 1.8 : 0.4 }
+          );
+        }
+        setStory('09:45', listening ? '出门前随口一句话托付复杂任务——流光丝带仅在 AI 语音聆听与回复时轻盈呼吸。' : '云端个人电脑接管深度调研与查票，眼镜瞬间归静，空手出门。', 1);
+      } else if (t < 41) {
+        // ACT 03 · EFFORTLESS RIDE ARRIVAL & CONDITIONAL PICKUP NAV (26..41s)
+        const autoNav = state.rideNavActive || (t >= 34.8 && state.rideDistM > 15);
+        if (t >= 27.6 && !autoNav) {
+          once('ch3_arr', () => AudioSys.earcon('arrive'));
+          const a = smooth(27.6, 28.2, t);
+          drawRideArrival(hCtx, { alpha: a, dx: gx, dy: gy, distM: state.rideDistM, t });
+          setStory('09:55', '叫车平时不占视野；车辆一到，直接浮现车牌、距离与无框上车点路线——远则导路，近则核对上车。', 2, [
+            { id: 'dist', label: state.rideDistM > 15 ? '模拟已在车旁 (10m)' : '模拟距车 85m', onClick: () => { state.rideDistM = state.rideDistM > 15 ? 10 : 85; state.rideNavActive = false; } },
+            ...(state.rideDistM > 15 ? [{ id: 'gonav', label: '前往上车点 85m →', primary: true, onClick: () => { state.rideNavActive = true; AudioSys.earcon('confirm'); } }] : [])
+          ]);
+        } else if (autoNav) {
+          once('ch3_nav', () => AudioSys.earcon('confirm'));
+          const el = Math.max(0, t - 34.8);
+          const curDist = Math.max(12, state.rideDistM - el * 11.5);
+          drawWalkingPickupNav(hCtx, { alpha: smooth(34.8, 35.4, t) * (1 - smooth(40.2, 40.9, t)), distM: curDist, t });
+          setStory('09:56', '无框极简上车点导航——中路视野完全通透，仅临近路口 25 米内贴地浮现微光引导纹。', 2, [
+            { id: 'backarr', label: '回到到站提示', onClick: () => { state.rideNavActive = false; seek(29.0); } }
+          ]);
+        } else {
+          setStory('09:54', '步行途中零遮挡——叫车进度藏在抬头视界里，绝不常驻霸屏。', 2);
+        }
+      } else if (t < 53) {
+        // ACT 04 · <=5-CHAR WHISPER TRIAGE -> CLICK TO EXPAND -> DISSOLVE (41..53s)
+        const autoExp = state.linExpanded || t >= 45.8;
+        const autoRep = state.linReplied || t >= 49.4;
+        if (t >= 41.5 && !autoExp) {
+          once('ch4_wh', () => AudioSys.earcon('whisper'));
+          drawWhisper(hCtx, { alpha: smooth(41.5, 42.1, t), dx: gx, dy: gy, label: 'Lin · 消息', teaser: '美术馆东门不用排队', dotColor: '#4ADE80', t });
+          setStory('10:08', '新消息先以「来源 + ≤5字」无框轻语静静提醒——不想看就忽略，想看再轻点展开。', 3, [
+            { id: 'exp', label: '点击展开消息 ›', primary: true, onClick: () => { state.linExpanded = true; AudioSys.earcon('soft'); } }
+          ]);
+        } else if (autoExp) {
+          if (autoRep) once('ch4_rep', () => AudioSys.speak('已回复 Lin，顺便把燕麦奶记入今天下午的超市清单。'));
+          const a = smooth(45.6, 46.1, t) * (1 - smooth(52.1, 52.8, t));
+          drawLinExpanded(hCtx, { alpha: a, dx: gx, dy: gy, replied: autoRep, t });
+          setStory('10:08', autoRep ? '一句确认，自动回复并写入下午购物记忆——随即彻底归零，零残留。' : '展开后靠右排版，人行道正前方依然 100% 通透安全。', 3, autoRep ? [] : [
+            { id: 'rep', label: '确认回复：没问题顺路买', primary: true, onClick: () => { state.linReplied = true; AudioSys.speak('已回复 Lin，顺便把燕麦奶记入今天下午的超市清单。'); } }
+          ]);
+        } else {
+          setStory('10:07', '走过街角，眼前依然只有真实的城市。', 3);
+        }
+      } else if (t < 68) {
+        // ACT 05 · CAFÉ CLOUD AGENT EDITORIAL APPROVAL (53..68s)
+        if (t >= 53.6 && t < 57.4) {
+          once('ch5_sky', () => AudioSys.earcon('sky'));
+          const a = smooth(53.6, 54.2, t) * (1 - smooth(56.8, 57.4, t));
+          drawSkyHorizon(hCtx, {
+            alpha: a, clock: '11:20', sub: 'SAT · CAFÉ · DYNAMIC #1', activeIdx: 0, timerFrac: 0.85, t,
+            items: [
+              { kicker: 'CLOUD AGENT · READY', title: '京都行程已备好', detail: '两套建筑方案待你挑选', dot: '#4ADE80' },
+              { short: '19° 阴', meta: '16:15 阵雨' },
+              { short: '13:30 艺术展', meta: '步行 3 min' }
+            ]
+          });
+          setStory('11:20', '坐下喝咖啡，抬头一看——云端电脑刚完成的京都方案已自动排在第一位。', 4);
+        } else if (t >= 57.4) {
+          const isBooked = state.kyotoBooked || t >= 63.4;
+          if (t >= 57.6 && !isBooked) once('ch5_acc', () => AudioSys.speak('cloudAccept'));
+          if (isBooked) once('ch5_r2', () => AudioSys.speak('cloudRound2'));
+          const bookEl = state.kyotoBooked ? 2.0 : Math.max(0, t - 63.4);
+          drawKyotoEditorial(hCtx, {
+            alpha: smooth(57.4, 58.0, t) * (1 - smooth(67.2, 67.9, t)),
+            dx: gx, dy: gy, plan: state.kyotoPlan, booked: isBooked, bookEl, t
+          });
+          setStory('11:21', isBooked ? '轻点一下，云端自动订好周四东门门票并写入日历——无需掏出手机。' : '左侧留给热拿铁与窗外庭院，右侧以无框杂志排版对比两套方案。', 4, isBooked ? [] : [
+            { id: 'planA', label: '方案 A · 慢游', primary: state.kyotoPlan === 'A', onClick: () => { state.kyotoPlan = 'A'; AudioSys.earcon('soft'); } },
+            { id: 'planB', label: '方案 B · 紧凑', primary: state.kyotoPlan === 'B', onClick: () => { state.kyotoPlan = 'B'; AudioSys.earcon('soft'); } },
+            { id: 'book', label: `确认方案 ${state.kyotoPlan} 并订票 →`, primary: true, onClick: () => { state.kyotoBooked = true; AudioSys.speak('cloudRound2'); } }
+          ]);
+        } else {
+          setStory('11:20', '抵达手冲咖啡馆，放松片刻。', 4);
+        }
+      } else {
+        // ACT 06 · LIVE VISION & EVERYDAY MEMORY (68..84s)
+        if (t < 74.5) {
+          // Museum stillness-triggered Leica pointer
+          if (t >= 69.5) {
+            once('ch6_mus', () => AudioSys.speak('1989年他在巴黎雨夜窗边完成了这幅手稿，右侧已为你标出三层厚涂结构，也同步收录进你的周六相册了。'));
+            const a = smooth(69.5, 70.3, t) * (1 - smooth(73.8, 74.4, t));
+            drawLeicaPointer(hCtx, {
+              x: 374 - state.yaw * 8, y: 292 + state.pitch * 6,
+              tx: 500 - state.yaw * 5, ty: 224 + state.pitch * 4,
+              title: '《星轨漩涡》 · 1989',
+              sub: '调色刀三层厚涂金箔 · 巴黎雨夜手稿',
+              alpha: a, t, veilStrength: 0.16
+            });
+          }
+          setStory('13:35', '展厅驻足两秒，一根极细引线从画布轻起——听完一句策展故事，转身即散。', 5);
+        } else if (t < 80.8) {
+          // Supermarket: cross-time memory + two real cartons lifted in hands!
+          if (t < 76.4) {
+            once('ch6_mem', () => AudioSys.earcon('whisper'));
+            drawWhisper(hCtx, { alpha: smooth(74.8, 75.3, t) * (1 - smooth(76.1, 76.4, t)), dx: gx, dy: gy, label: '记忆 · 冷柜区', teaser: '燕麦奶鸡蛋', dotColor: '#4ADE80', t });
+            setStory('15:30', '走进超市冷柜区，自动想起上午 Lin 托带的燕麦奶与早上快吃完的鸡蛋。', 5);
+          } else {
+            once('ch6_hand', () => AudioSys.speak('你左手这盒零糖燕麦奶配料最干净，右手焦糖款含糖十八克偏高；顺手把早上快用完的有机鸡蛋也一起打勾了。'));
+            const a = smooth(76.8, 77.4, t) * (1 - smooth(79.9, 80.6, t));
+            drawLeicaPointer(hCtx, { x: 332 - state.yaw * 3, y: 196, tx: 266 - state.yaw * 2, ty: 128, title: '0g 蔗糖 · 推荐', sub: '配料纯净 · 已与鸡蛋同步打勾', dotColor: '#4ADE80', align: 'right', alpha: a, t, veilStrength: 0.44 });
+            drawLeicaPointer(hCtx, { x: 484 - state.yaw * 3, y: 196, tx: 542 - state.yaw * 2, ty: 128, title: '18g 糖 · 偏甜', sub: '焦糖风味 · 热量较高', dotColor: 'rgba(255,255,255,0.72)', align: 'left', alpha: a, t, veilStrength: 0.44 });
+            setStory('15:31', '随手拿起两盒燕麦奶对比——无需扫码、无需开口，两行光字悬停在双手上方直接给答案。', 5);
+          }
+        } else {
+          // Evening silence & homecoming closure
+          once('ch6_home', () => AudioSys.earcon('soft'));
+          const a = smooth(81.2, 81.9, t) * (1 - smooth(83.2, 83.9, t));
+          if (a > 0.02) {
+            LUMEN.veil(hCtx, 400, 512, 240, 62, 0.44);
+            LUMEN.type(hCtx, '今日 18 张展馆照已静默归档 · 晚安', 400, 512, { size: 14, weight: 300, align: 'center', color: 'rgba(255,255,255,0.86)', alpha: a, tracking: 0.8 });
+          }
+          setStory('20:30', '一天结束，无需整理相册或回看待办——光渐熄，世界归于宁静。', 5);
+        }
+      }
+
+      // Composite 2x Retina Frame (Pure Reality + Zero-Box High-Nit Floating Light)
+      mainCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      mainCtx.fillStyle = '#000000'; mainCtx.fillRect(0, 0, W, H);
+      if (!state.opticOnly) mainCtx.drawImage(bgCanvas, 0, 0, W, H);
+      mainCtx.drawImage(hudCanvas, 0, 0, W, H);
+      if (!state.opticOnly) {
+        mainCtx.save();
+        mainCtx.globalCompositeOperation = 'lighter';
+        mainCtx.globalAlpha = 0.20;
+        mainCtx.drawImage(hudCanvas, 0, 0, W, H);
+        mainCtx.restore();
+      }
+
+      // Scrubber & clock UI
+      const pct = (state.t / DURATION) * 100;
+      document.getElementById('scrubber-fill').style.width = `${pct.toFixed(2)}%`;
+      const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+      document.getElementById('time-label').textContent = `${fmt(state.t)} / ${fmt(DURATION)}`;
+
+      requestAnimationFrame(tick);
+    }
+
+    // ─── INTERACTIONS ───
+    document.getElementById('btn-play').addEventListener('click', (e) => {
+      if (state.t >= DURATION - 0.1) seek(0);
+      state.playing = !state.playing;
+      if (state.playing) { state.interact = false; document.getElementById('btn-interact').classList.remove('active'); }
+      e.currentTarget.textContent = state.playing ? '❚❚' : '▶';
+    });
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      AudioSys.enabled = !AudioSys.enabled;
+      if (!AudioSys.enabled) AudioSys.stopVoice();
+      e.currentTarget.classList.toggle('active', AudioSys.enabled);
+      e.currentTarget.textContent = AudioSys.enabled ? '有声' : '静音';
+    });
+    document.getElementById('btn-interact').addEventListener('click', (e) => {
+      state.interact = !state.interact;
+      state.playing = !state.interact;
+      e.currentTarget.classList.toggle('active', state.interact);
+      document.getElementById('btn-play').textContent = state.playing ? '❚❚' : '▶';
+    });
+    document.getElementById('btn-optic').addEventListener('click', (e) => {
+      state.opticOnly = !state.opticOnly;
+      e.currentTarget.classList.toggle('active', state.opticOnly);
+      e.currentTarget.textContent = state.opticOnly ? '纯光层' : '实景佩戴';
+    });
+    document.getElementById('btn-thesis').addEventListener('click', () => document.getElementById('thesis-modal').classList.add('open'));
+    document.getElementById('btn-close-thesis').addEventListener('click', () => document.getElementById('thesis-modal').classList.remove('open'));
+    document.getElementById('thesis-modal').addEventListener('click', (e) => { if (e.target.id === 'thesis-modal') e.currentTarget.classList.remove('open'); });
+
+    document.querySelectorAll('#chapter-list .chap').forEach((b) => {
+      b.addEventListener('click', () => { seek(Number(b.dataset.t)); state.playing = true; state.interact = false; document.getElementById('btn-interact').classList.remove('active'); document.getElementById('btn-play').textContent = '❚❚'; });
+    });
+    document.getElementById('scrubber-track').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      seek(clamp((e.clientX - r.left) / r.width, 0, 1) * DURATION);
+    });
+
+    // Direct drag-to-look & click-to-interact right on the optical stage!
+    const stageWrap = document.getElementById('stage-wrap');
+    let moved = 0;
+    stageWrap.addEventListener('pointerdown', (e) => {
+      state.dragging = true; moved = 0; state.dragX = e.clientX; state.dragY = e.clientY;
+      stageWrap.setPointerCapture(e.pointerId);
+    });
+    stageWrap.addEventListener('pointermove', (e) => {
+      if (!state.dragging) return;
+      const dx = e.clientX - state.dragX, dy = e.clientY - state.dragY;
+      moved += Math.hypot(dx, dy);
+      if (moved > 6 && !state.interact) {
+        state.interact = true; state.playing = false;
+        document.getElementById('btn-interact').classList.add('active');
+        document.getElementById('btn-play').textContent = '▶';
+      }
+      state.userYaw = clamp(state.userYaw - dx * 0.08, -22, 22);
+      state.userPitch = clamp(state.userPitch + dy * 0.08, -16, 18);
+      state.dragX = e.clientX; state.dragY = e.clientY;
+    });
+    stageWrap.addEventListener('pointerup', () => {
+      if (moved < 6) {
+        // Direct click on optical viewport triggers the active contextual interaction!
+        const firstBtn = document.querySelector('#live-actions .live-chip.primary') || document.querySelector('#live-actions .live-chip');
+        if (firstBtn) firstBtn.click();
+      }
+      state.dragging = false;
+    });
+
+    window.__LUMEN_ONEDAY__ = {
+      seek,
+      pause() { state.playing = false; },
+      play() { state.playing = true; },
+      setRideDist(m) { state.rideDistM = m; state.rideNavActive = false; },
+      setRideNav(on) { state.rideNavActive = !!on; },
+      setLin(expanded, replied = false) { state.linExpanded = !!expanded; state.linReplied = !!replied; },
+      setKyoto(plan, booked = false) { state.kyotoPlan = plan; state.kyotoBooked = !!booked; },
+      setOpticOnly(on) { state.opticOnly = !!on; },
+      getState() {
+        return { t: +state.t.toFixed(2), apl: +measureAPL().toFixed(2), rideDistM: state.rideDistM, kyotoPlan: state.kyotoPlan, kyotoBooked: state.kyotoBooked };
+      }
+    };
+
+    requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>
