@@ -459,10 +459,10 @@
     const W = 800, H = 600, DPR = 2, DURATION = 84.0;
     const FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Noto Sans SC","Inter",sans-serif';
 
-    // ─── SINGLE-PASS GPU-ACCELERATED CANVAS (ZERO willReadFrequently, ZERO offscreen full-screen blits!) ───
+    // ─── SINGLE-PASS GPU-ACCELERATED CANVAS (Rock-solid across Chrome/Safari/iOS!) ───
     const mainCanvas = document.getElementById('optical-canvas');
     mainCanvas.width = W * DPR; mainCanvas.height = H * DPR;
-    const mainCtx = mainCanvas.getContext('2d', { alpha: false, desynchronized: true });
+    const mainCtx = mainCanvas.getContext('2d', { alpha: false });
 
     // Cached DOM refs — zero querySelector/getElementById inside 60fps loop!
     const elPlay = document.getElementById('btn-play');
@@ -521,41 +521,46 @@
     const BITMAPS = Object.create(null);
     const LOADING = new Set();
 
-    function loadSceneImage(key, priority = 'auto') {
-      if (BITMAPS[key] || LOADING.has(key)) return;
+    function loadSceneImage(key, priority = 'auto', onDone = null) {
+      if (BITMAPS[key]) { if (onDone) onDone(); return; }
+      if (LOADING.has(key)) return;
       LOADING.add(key);
       const img = new Image();
       img.decoding = 'async';
       if (priority === 'high') img.fetchPriority = 'high';
-      img.src = `./assets/oneday/${key}.webp`;
       const finish = () => {
         if (typeof createImageBitmap === 'function') {
-          createImageBitmap(img).then((bmp) => { BITMAPS[key] = bmp; }).catch(() => { BITMAPS[key] = img; });
+          createImageBitmap(img).then((bmp) => { BITMAPS[key] = bmp; if (onDone) onDone(); }).catch(() => { BITMAPS[key] = img; if (onDone) onDone(); });
         } else {
           BITMAPS[key] = img;
+          if (onDone) onDone();
         }
       };
+      img.onerror = () => {
+        if (img.src.endsWith('.webp')) { img.src = `./assets/pov_${key}.jpg`; }
+      };
+      img.src = `./assets/oneday/${key}.webp`;
       if (typeof img.decode === 'function') {
         img.decode().then(finish).catch(() => {
           img.onload = finish;
-          img.src = `./assets/pov_${key}.jpg`;
+          if (img.complete && img.naturalWidth) finish();
         });
       } else {
         img.onload = finish;
       }
     }
 
-    // Immediately decode ONLY first frame (67 KB!) — stream remaining acts silently in idle time!
-    loadSceneImage('kitchen', 'high');
-    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 180));
-    function queueBackgroundScenes(idx = 1) {
-      if (idx >= IMG_ORDER.length) return;
-      idle(() => {
-        loadSceneImage(IMG_ORDER[idx]);
-        setTimeout(() => queueBackgroundScenes(idx + 1), 160);
-      });
+    // Immediately decode first frame (67 KB!), then deterministically stream Acts 2-6 every 110ms (never starved by 60fps rAF!)
+    let bgQueued = false;
+    function startBackgroundQueue() {
+      if (bgQueued) return;
+      bgQueued = true;
+      for (let i = 1; i < IMG_ORDER.length; i++) {
+        setTimeout(() => loadSceneImage(IMG_ORDER[i]), i * 110);
+      }
     }
-    setTimeout(() => queueBackgroundScenes(1), 220);
+    loadSceneImage('kitchen', 'high', startBackgroundQueue);
+    setTimeout(startBackgroundQueue, 350);
 
     function ensureScenesForTime(t) {
       if (t < 13) { loadSceneImage('kitchen', 'high'); loadSceneImage('window'); }
@@ -802,7 +807,7 @@
     };
 
     // ─── CAMERA CHOREOGRAPHY (VOR-STABILIZED NATURAL HUMAN MOTION) ───
-    const KF_P1 = [[0, 0], [2.2, 0], [3.1, 13.5], [4.1, 13.5], [5.1, 0], [13, 0]];
+    const KF_P1 = [[0, 0], [0.25, 0], [1.0, 13.5], [2.4, 13.5], [3.4, 0], [13, 0]];
     const KF_Y1 = [[0, -2], [6, 1.5], [13, 0]];
     const KF_Y2 = [[13, 0], [18, -3.5], [23, 2.5], [26, 0]];
     const KF_Y3 = [[26, 0], [31, 4.0], [36, -2.5], [41, 0]];
@@ -1112,10 +1117,10 @@
           ]
         });
       } else if (t < 13) {
-        if (t >= 2.4 && t <= 8.6) {
+        if (t >= 0.35 && t <= 7.8) {
           if (emitSideEffects) once('ch1_sky', () => AudioSys.earcon('sky'));
-          const a = smooth(2.4, 3.0, t) * (1 - smooth(8.0, 8.6, t));
-          const timerFrac = t < 5.0 ? 1 : clamp(1 - (t - 5.0) / 3.0, 0, 1);
+          const a = smooth(0.35, 0.9, t) * (1 - smooth(7.1, 7.8, t));
+          const timerFrac = t < 3.6 ? 1 : clamp(1 - (t - 3.6) / 3.5, 0, 1);
           drawSkyHorizon(ctx, {
             alpha: a, clock: '08:30', sub: 'SAT · MAY 16 · MORNING', activeIdx: 0, timerFrac, t,
             items: [
@@ -1125,13 +1130,13 @@
             ]
           });
           if (emitSideEffects) setStory('08:30', '轻抬头，纯白光字如呼吸般浮现于天际——放平视线后停留 3 秒，随后自动归于无形。', 0);
-        } else if (t >= 9.4) {
+        } else if (t >= 8.4) {
           if (emitSideEffects) once('ch1_tip', () => AudioSys.earcon('whisper'));
-          const a = smooth(9.4, 10.0, t) * (1 - smooth(12.3, 12.9, t));
+          const a = smooth(8.4, 9.0, t) * (1 - smooth(12.2, 12.8, t));
           drawWhisper(ctx, { alpha: a, dx: gx, dy: gy, label: 'AI · 早餐', teaser: '牛油果滑蛋吐司', t });
           if (emitSideEffects) setStory('08:32', '发现台面食材，仅在视野右上角浮现一行 ≤5 字轻语——绝不弹窗打断你的清晨。', 0);
         } else if (emitSideEffects) {
-          setStory('08:30', '默认 0% 熄屏纯现实——你看到的永远是真实世界，而非手机屏幕。', 0);
+          setStory('08:30', '平时 0% 熄屏纯现实——你看到的永远是真实世界，而非手机屏幕。', 0);
         }
       } else if (t < 26) {
         const voiceA = smooth(14.0, 14.7, t) * (1 - smooth(24.5, 25.4, t));
@@ -1322,6 +1327,7 @@
       if (secInt !== state.lastSec) {
         state.lastSec = secInt;
         elTime.textContent = `${fmtSec(secInt)} / ${DUR_FMT}`;
+        ensureScenesForTime(t);
       }
 
       const jsMs = performance.now() - tStart;
