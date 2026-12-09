@@ -263,14 +263,14 @@
     .speed-btn:hover { color: #fff; border-color: var(--hair-hi); }
     .chapters {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 4px;
     }
     .chap {
       background: transparent;
       border: none;
       border-top: 1px solid transparent;
-      padding: 8px 4px 2px;
+      padding: 7px 3px 2px;
       text-align: left;
       cursor: pointer;
       transition: all 180ms ease;
@@ -278,14 +278,15 @@
     }
     .chap .num {
       display: block;
-      font-size: 10px;
-      letter-spacing: 0.14em;
+      font-size: 9.5px;
+      letter-spacing: 0.10em;
       color: var(--ink-dim);
-      margin-bottom: 3px;
+      margin-bottom: 2px;
+      white-space: nowrap;
     }
     .chap .name {
       display: block;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 400;
       color: var(--ink-sub);
       white-space: nowrap;
@@ -379,6 +380,7 @@
       </div>
       <div class="nav-actions">
         <button type="button" id="btn-sound" class="ghost-btn active">有声</button>
+        <button type="button" id="btn-anchor" class="ghost-btn">抬腕/摆件 6DoF</button>
         <button type="button" id="btn-interact" class="ghost-btn">自由转头互动</button>
         <button type="button" id="btn-optic" class="ghost-btn">实景佩戴</button>
         <button type="button" id="btn-thesis" class="ghost-btn">产品与投资逻辑</button>
@@ -395,29 +397,31 @@
       <div class="story-bar">
         <div class="story-copy">
           <span class="story-clock tabular" id="story-clock">08:30</span>
-          <span class="story-line" id="story-line">清晨醒来，眼镜默认完全透明——轻抬头，一天所需如呼吸般浮现，三秒后归于无形。</span>
+          <span class="story-line" id="story-line">清晨醒来，轻抬头，纯白光字如呼吸般浮现于天际。</span>
         </div>
         <div class="live-actions" id="live-actions"></div>
       </div>
     </main>
 
-    <!-- LEICA-MINIMAL 6-ACT FILM STRIP -->
+    <!-- LEICA-MINIMAL 8-ACT FILM STRIP -->
     <footer class="footer">
       <div class="scrubber-row">
         <button type="button" id="btn-play" class="play-btn" aria-label="Play or Pause">❚❚</button>
         <div class="track" id="scrubber-track">
           <div class="track-line"><div class="track-fill" id="scrubber-fill"></div></div>
         </div>
-        <span class="time-label tabular" id="time-label">00:00 / 01:24</span>
+        <span class="time-label tabular" id="time-label">00:00 / 01:58</span>
         <button type="button" id="btn-speed" class="speed-btn tabular" title="切换播放速度">1×</button>
       </div>
       <div class="chapters" id="chapter-list">
         <button type="button" class="chap active" data-ch="0" data-t="0"><span class="num">01 · 08:30</span><span class="name">清晨抬头</span></button>
-        <button type="button" class="chap" data-ch="1" data-t="13"><span class="num">02 · 09:45</span><span class="name">随口托付</span></button>
-        <button type="button" class="chap" data-ch="2" data-t="26"><span class="num">03 · 09:55</span><span class="name">专车到站</span></button>
-        <button type="button" class="chap" data-ch="3" data-t="41"><span class="num">04 · 10:08</span><span class="name">轻语消息</span></button>
-        <button type="button" class="chap" data-ch="4" data-t="53"><span class="num">05 · 11:20</span><span class="name">咖啡验收</span></button>
-        <button type="button" class="chap" data-ch="5" data-t="68"><span class="num">06 · 13:35</span><span class="name">眼前即答案</span></button>
+        <button type="button" class="chap" data-ch="1" data-t="11"><span class="num">02 · 09:40</span><span class="name">选店与托付</span></button>
+        <button type="button" class="chap" data-ch="2" data-t="26"><span class="num">03 · 09:50</span><span class="name">导航与专车</span></button>
+        <button type="button" class="chap" data-ch="3" data-t="44"><span class="num">04 · 10:08</span><span class="name">通知降噪</span></button>
+        <button type="button" class="chap" data-ch="4" data-t="57"><span class="num">05 · 11:20</span><span class="name">全彩视频流</span></button>
+        <button type="button" class="chap" data-ch="5" data-t="74"><span class="num">06 · 11:28</span><span class="name">云端验收</span></button>
+        <button type="button" class="chap" data-ch="6" data-t="86"><span class="num">07 · 13:35</span><span class="name">展馆与超市</span></button>
+        <button type="button" class="chap" data-ch="7" data-t="102"><span class="num">08 · 20:15</span><span class="name">归家微醺</span></button>
       </div>
     </footer>
   </div>
@@ -456,7 +460,7 @@
 
   <script>
   (() => {
-    const W = 800, H = 600, DPR = 2, DURATION = 84.0;
+    const W = 800, H = 600, DPR = 2, DURATION = 118.0;
     const FONT = '-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Hiragino Sans GB","Noto Sans SC","Inter",sans-serif';
 
     // ─── SINGLE-PASS GPU-ACCELERATED CANVAS (Rock-solid across Chrome/Safari/iOS!) ───
@@ -467,6 +471,7 @@
     // Cached DOM refs — zero querySelector/getElementById inside 60fps loop!
     const elPlay = document.getElementById('btn-play');
     const elSound = document.getElementById('btn-sound');
+    const elAnchor = document.getElementById('btn-anchor');
     const elInteract = document.getElementById('btn-interact');
     const elOptic = document.getElementById('btn-optic');
     const elSpeed = document.getElementById('btn-speed');
@@ -480,7 +485,6 @@
     // ─── PRE-BAKED GPU SPRITES (ZERO per-frame createRadialGradient allocations!) ───
     function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
-    // 1) Unit 5-stop Gaussian atmospheric veil sprite (256x256 GPU texture)
     const veilSprite = makeCanvas(256, 256);
     {
       const c = veilSprite.getContext('2d');
@@ -493,7 +497,6 @@
       c.fillStyle = g; c.fillRect(0, 0, 256, 256);
     }
 
-    // 2) Peripheral optical vignette sprite (256x192 GPU texture)
     const vigSprite = makeCanvas(256, 192);
     {
       const c = vigSprite.getContext('2d');
@@ -503,7 +506,6 @@
       c.fillStyle = g; c.fillRect(0, 0, 256, 192);
     }
 
-    // 3) Breathing light-mote sprites (white & emerald)
     function makeMoteSprite(core, mid) {
       const sp = makeCanvas(64, 64), c = sp.getContext('2d');
       const g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -515,6 +517,7 @@
     }
     const moteWhiteSp = makeMoteSprite('#FFFFFF', 'rgba(255,255,255,0.24)');
     const moteGreenSp = makeMoteSprite('#4ADE80', 'rgba(74,222,128,0.28)');
+    const moteAmberSp = makeMoteSprite('#FBBF24', 'rgba(251,191,36,0.28)');
 
     // ─── PROGRESSIVE GPU-DECODED WEBP STREAMER (First frame = 67 KB only!) ───
     const IMG_ORDER = ['kitchen', 'window', 'street', 'museum', 'supermarket', 'supermarket_hands', 'sofa'];
@@ -550,7 +553,6 @@
       }
     }
 
-    // Immediately decode first frame (67 KB!), then deterministically stream Acts 2-6 every 110ms (never starved by 60fps rAF!)
     let bgQueued = false;
     function startBackgroundQueue() {
       if (bgQueued) return;
@@ -563,12 +565,12 @@
     setTimeout(startBackgroundQueue, 350);
 
     function ensureScenesForTime(t) {
-      if (t < 13) { loadSceneImage('kitchen', 'high'); loadSceneImage('window'); }
+      if (t < 11) { loadSceneImage('kitchen', 'high'); loadSceneImage('window'); }
       else if (t < 26) { loadSceneImage('window', 'high'); loadSceneImage('street'); }
-      else if (t < 53) { loadSceneImage('street', 'high'); loadSceneImage('window'); }
-      else if (t < 68) { loadSceneImage('window', 'high'); loadSceneImage('museum'); }
-      else if (t < 75) { loadSceneImage('museum', 'high'); loadSceneImage('supermarket'); }
-      else if (t < 81) { loadSceneImage('supermarket', 'high'); loadSceneImage('supermarket_hands', 'high'); loadSceneImage('sofa'); }
+      else if (t < 57) { loadSceneImage('street', 'high'); loadSceneImage('window'); }
+      else if (t < 86) { loadSceneImage('window', 'high'); loadSceneImage('museum'); }
+      else if (t < 93) { loadSceneImage('museum', 'high'); loadSceneImage('supermarket'); }
+      else if (t < 102) { loadSceneImage('supermarket', 'high'); loadSceneImage('supermarket_hands', 'high'); loadSceneImage('sofa'); }
       else { loadSceneImage('sofa', 'high'); }
     }
 
@@ -643,12 +645,14 @@
     }
 
     const CHAPTERS = [
-      { id: 0, start: 0,  end: 13, clock: '08:30', name: '清晨抬头' },
-      { id: 1, start: 13, end: 26, clock: '09:45', name: '随口托付' },
-      { id: 2, start: 26, end: 41, clock: '09:55', name: '专车到站' },
-      { id: 3, start: 41, end: 53, clock: '10:08', name: '轻语消息' },
-      { id: 4, start: 53, end: 68, clock: '11:20', name: '咖啡验收' },
-      { id: 5, start: 68, end: 84, clock: '13:35', name: '眼前即答案' }
+      { id: 0, start: 0,   end: 11,  clock: '08:30', name: '清晨抬头' },
+      { id: 1, start: 11,  end: 26,  clock: '09:40', name: '选店与托付' },
+      { id: 2, start: 26,  end: 44,  clock: '09:50', name: '导航与专车' },
+      { id: 3, start: 44,  end: 57,  clock: '10:08', name: '通知降噪' },
+      { id: 4, start: 57,  end: 74,  clock: '11:20', name: '全彩视频流' },
+      { id: 5, start: 74,  end: 86,  clock: '11:28', name: '云端验收' },
+      { id: 6, start: 86,  end: 102, clock: '13:35', name: '展馆与超市' },
+      { id: 7, start: 102, end: 118, clock: '20:15', name: '归家微醺' }
     ];
 
     const state = {
@@ -658,17 +662,29 @@
       playing: true,
       interact: false,
       opticOnly: false,
+      anchorMode: false, // Global 6DoF Watch / Desk Familiar toggle
       yaw: 0, pitch: 0,
       userYaw: 0, userPitch: 0,
       gimbalYaw: 0, gimbalPitch: 0, gimbalVY: 0, gimbalVP: 0,
       dragging: false, dragX: 0, dragY: 0,
       fired: new Set(),
+      // Parallel Universe Branches per Act (A = default, B / C = live alternate user desires!)
+      u0: 'horizon',   // 'horizon' | 'recipe' | 'watch'
+      u1: 'delegate',  // 'delegate' | 'shop' | 'mail'
+      u2: 'ride85',    // 'ride85' | 'walk' | 'ride10'
+      u3: 'triage',    // 'triage' | 'podcast' | 'capture'
+      u4: 'cinema',    // 'cinema' | 'pir' | 'read'
+      u5: 'planA',     // 'planA' | 'planB' | 'menu'
+      u6: 'live',      // 'live' | 'memory' | 'finder'
+      u7: 'ritual',    // 'ritual' | 'familiar' | 'zen'
+      // Interactive sub-states
       rideDistM: 85,
       rideNavActive: false,
       linExpanded: false,
       linReplied: false,
       kyotoPlan: 'A',
       kyotoBooked: false,
+      shopPick: 'walk', // 'walk' | 'ride'
       skyManual: false,
       skyTimer: 0,
       lastActionSig: '',
@@ -697,7 +713,6 @@
     // ─── BEYOND-APPLE ZERO-BOX GPU PRIMITIVES ("LIGHT WITHOUT BOXES") ───
     const trackCache = new Map();
     const LUMEN = {
-      // Single GPU texture quad — 0 gradient allocations, 0 blur cost!
       veil(c, cx, cy, rx, ry, strength = 0.44) {
         const prev = c.globalAlpha;
         c.globalAlpha = prev * strength;
@@ -716,7 +731,6 @@
         c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
         c.restore();
       },
-      // Zero-shadowBlur 2x Retina typographic primitive with cached glyph widths (25x faster than shadowBlur!)
       type(c, str, x, y, { size = 15, weight = 400, align = 'left', color = '#FFFFFF', alpha = 1, tracking = 0, maxW = 640, shadow = true } = {}) {
         const prevA = c.globalAlpha;
         c.globalAlpha = prevA * alpha;
@@ -737,21 +751,17 @@
               acc += c.measureText(chars[i]).width + tracking;
             }
             entry = { chars, offsets, total: acc - tracking };
-            if (trackCache.size > 240) trackCache.clear();
+            if (trackCache.size > 320) trackCache.clear();
             trackCache.set(cacheKey, entry);
           }
           const startX = align === 'center' ? x - entry.total * 0.5 : align === 'right' ? x - entry.total : x;
           c.textAlign = 'left';
           if (shadow) {
             c.fillStyle = 'rgba(4,6,10,0.44)';
-            for (let i = 0; i < entry.chars.length; i++) {
-              c.fillText(entry.chars[i], Math.round(startX + entry.offsets[i]), ry + 1);
-            }
+            for (let i = 0; i < entry.chars.length; i++) c.fillText(entry.chars[i], Math.round(startX + entry.offsets[i]), ry + 1);
           }
           c.fillStyle = color;
-          for (let i = 0; i < entry.chars.length; i++) {
-            c.fillText(entry.chars[i], Math.round(startX + entry.offsets[i]), ry);
-          }
+          for (let i = 0; i < entry.chars.length; i++) c.fillText(entry.chars[i], Math.round(startX + entry.offsets[i]), ry);
         } else {
           const rx = Math.round(x);
           c.textAlign = align;
@@ -764,18 +774,16 @@
         }
         c.globalAlpha = prevA;
       },
-      // Pre-baked GPU halo mote sprite
       mote(c, x, y, { r = 3.2, color = '#FFFFFF', halo = true, t = 0, pulse = 1 } = {}) {
         if (halo) {
           const p = Math.sin(t * 3.2) * 0.5 + 0.5;
           const hr = r * (3.6 + p * 1.4 * pulse);
-          const sp = color === '#FFFFFF' ? moteWhiteSp : moteGreenSp;
+          const sp = color === '#FFFFFF' ? moteWhiteSp : color === '#FBBF24' ? moteAmberSp : moteGreenSp;
           c.drawImage(sp, x - hr, y - hr, hr * 2, hr * 2);
         }
         c.fillStyle = color;
         c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
       },
-      // Signature Ethereal 3-Strand Silk Light Ribbon (ONLY during active AI voice listening / speaking!)
       voiceSilk(c, cx, cy, width, t, energy = 1, alpha = 1) {
         if (alpha <= 0.02) return;
         const prevA = c.globalAlpha;
@@ -786,45 +794,45 @@
           ['rgba(255,255,255,0.96)', 0.017, 2.5, 6.5 * energy, 1.5, 1.8],
           ['rgba(216,180,254,0.72)', 0.027, 4.1, 7.5 * energy, 1.2, 3.5]
         ];
-        const steps = 44;
-        const xStart = cx - width * 0.5;
+        const steps = 44, xStart = cx - width * 0.5;
         for (let s = 0; s < 3; s++) {
           const st = strands[s];
           c.beginPath();
           for (let i = 0; i <= steps; i++) {
-            const u = i / steps;
-            const env = Math.sin(u * Math.PI);
+            const u = i / steps, env = Math.sin(u * Math.PI);
             const x = xStart + u * width;
             const y = cy + Math.sin(u * width * st[1] + t * st[2] + st[5]) * st[3] * env * env;
             if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
           }
-          c.strokeStyle = st[0];
-          c.lineWidth = st[4];
-          c.stroke();
+          c.strokeStyle = st[0]; c.lineWidth = st[4]; c.stroke();
         }
         c.globalAlpha = prevA;
       }
     };
 
     // ─── CAMERA CHOREOGRAPHY (VOR-STABILIZED NATURAL HUMAN MOTION) ───
-    const KF_P1 = [[0, 0], [0.25, 0], [1.0, 13.5], [2.4, 13.5], [3.4, 0], [13, 0]];
-    const KF_Y1 = [[0, -2], [6, 1.5], [13, 0]];
-    const KF_Y2 = [[13, 0], [18, -3.5], [23, 2.5], [26, 0]];
-    const KF_Y3 = [[26, 0], [31, 4.0], [36, -2.5], [41, 0]];
-    const KF_Y4 = [[41, 0], [45, 5.5], [49, -4.0], [53, 0]];
-    const KF_P5 = [[53, 0], [53.6, 0], [54.4, 13.0], [55.2, 13.0], [56.1, 0], [68, 0]];
-    const KF_Y5 = [[53, 0], [59, -4.0], [64, 3.0], [68, 0]];
-    const KF_Y6 = [[68, 4], [71, -1.5], [74.5, 0], [77, 1.5], [81, 0], [84, 0]];
+    const KF_P1 = [[0, 0], [0.25, 0], [1.0, 13.5], [2.4, 13.5], [3.4, 0], [11, 0]];
+    const KF_Y1 = [[0, -2], [5, 1.5], [11, 0]];
+    const KF_Y2 = [[11, 0], [17, -3.5], [23, 2.5], [26, 0]];
+    const KF_Y3 = [[26, 0], [34, 4.0], [40, -2.5], [44, 0]];
+    const KF_Y4 = [[44, 0], [49, 5.5], [53, -4.0], [57, 0]];
+    const KF_Y5 = [[57, 0], [65, -3.5], [72, 2.5], [74, 0]];
+    const KF_P6 = [[74, 0], [74.4, 0], [75.1, 13.0], [75.8, 13.0], [76.6, 0], [86, 0]];
+    const KF_Y6 = [[74, 0], [80, -3.5], [84, 2.5], [86, 0]];
+    const KF_Y7 = [[86, 4], [90, -1.5], [93, 0], [97, 1.5], [102, 0]];
+    const KF_Y8 = [[102, 0], [110, -2.0], [118, 0]];
 
     function computeCamera(t) {
       const breathY = Math.sin(t * 0.55) * 0.35;
       const breathP = Math.sin(t * 0.75) * 0.25;
-      if (t < 13) return { yaw: evalKF(KF_Y1, t) + breathY, pitch: evalKF(KF_P1, t) + breathP };
+      if (t < 11) return { yaw: evalKF(KF_Y1, t) + breathY, pitch: evalKF(KF_P1, t) + breathP };
       if (t < 26) return { yaw: evalKF(KF_Y2, t) + breathY, pitch: breathP };
-      if (t < 41) return { yaw: evalKF(KF_Y3, t) + breathY * 0.4, pitch: Math.sin((t - 26) * 10.681) * 0.07 + breathP * 0.3 };
-      if (t < 53) return { yaw: evalKF(KF_Y4, t) + breathY * 0.4, pitch: Math.sin((t - 41) * 10.681) * 0.07 + breathP * 0.3 };
-      if (t < 68) return { yaw: evalKF(KF_Y5, t) + breathY * 0.5, pitch: evalKF(KF_P5, t) + breathP * 0.4 };
-      return { yaw: evalKF(KF_Y6, t) + breathY * 0.4, pitch: breathP * 0.4 };
+      if (t < 44) return { yaw: evalKF(KF_Y3, t) + breathY * 0.4, pitch: Math.sin((t - 26) * 10.681) * 0.07 + breathP * 0.3 };
+      if (t < 57) return { yaw: evalKF(KF_Y4, t) + breathY * 0.4, pitch: Math.sin((t - 44) * 10.681) * 0.07 + breathP * 0.3 };
+      if (t < 74) return { yaw: evalKF(KF_Y5, t) + breathY * 0.5, pitch: breathP * 0.4 };
+      if (t < 86) return { yaw: evalKF(KF_Y6, t) + breathY * 0.5, pitch: evalKF(KF_P6, t) + breathP * 0.4 };
+      if (t < 102) return { yaw: evalKF(KF_Y7, t) + breathY * 0.4, pitch: breathP * 0.4 };
+      return { yaw: evalKF(KF_Y8, t) + breathY * 0.3, pitch: breathP * 0.3 };
     }
 
     // ─── SINGLE-PASS DIRECT GPU REAL-WORLD RENDERER ───
@@ -847,14 +855,26 @@
     function drawRealWorld(ctx, t, yaw, pitch, heldLift) {
       ctx.fillStyle = '#07090D'; ctx.fillRect(0, 0, W, H);
 
-      const m1 = smooth(12.5, 13.3, t);
-      const m2 = smooth(25.5, 26.3, t);
-      const m4 = smooth(52.5, 53.3, t);
-      const m5 = smooth(67.5, 68.3, t);
-      const m5b = smooth(74.2, 75.0, t);
-      const m6 = smooth(80.6, 81.4, t);
+      // Special Parallel Universe override: Act 5 PiR walking uses street backdrop!
+      if (t >= 57 && t < 74 && state.u4 === 'pir') {
+        const wT = t - 57, cyc = 5.4;
+        const p1 = (wT % cyc) / cyc, p2 = ((wT + cyc * 0.5) % cyc) / cyc;
+        const w1 = Math.sin(p1 * Math.PI), w2 = Math.sin(p2 * Math.PI), n = Math.max(0.001, w1 + w2);
+        drawPhoto(ctx, 'street', yaw, pitch, 1.0 + p1 * 0.16, w1 / n);
+        drawPhoto(ctx, 'street', yaw, pitch, 1.0 + p2 * 0.16, w2 / n);
+        ctx.fillStyle = 'rgba(4,6,10,0.16)'; ctx.fillRect(0, 0, W, H);
+        ctx.drawImage(vigSprite, 0, 0, W, H);
+        return;
+      }
 
-      if (m1 < 0.99) drawPhoto(ctx, 'kitchen', yaw, pitch, 1.0 + smooth(0, 12, t) * 0.04, 1 - m1);
+      const m1 = smooth(10.5, 11.3, t);
+      const m2 = smooth(25.5, 26.3, t);
+      const m4 = smooth(56.5, 57.3, t);
+      const m6 = smooth(85.5, 86.3, t);
+      const m6b = smooth(92.4, 93.2, t);
+      const m7 = smooth(101.5, 102.3, t);
+
+      if (m1 < 0.99) drawPhoto(ctx, 'kitchen', yaw, pitch, 1.0 + smooth(0, 11, t) * 0.04, 1 - m1);
       if (m1 > 0.01 && m2 < 0.99) drawPhoto(ctx, 'window', yaw, pitch, 1.02 + Math.sin(t * 0.25) * 0.01, m1 * (1 - m2));
       if (m2 > 0.01 && m4 < 0.99) {
         const wT = Math.max(0, t - 25.5), cyc = 5.4;
@@ -864,17 +884,16 @@
         drawPhoto(ctx, 'street', yaw, pitch, 1.0 + p1 * 0.16, (w1 / n) * vis);
         drawPhoto(ctx, 'street', yaw, pitch, 1.0 + p2 * 0.16, (w2 / n) * vis);
       }
-      if (m4 > 0.01 && m5 < 0.99) drawPhoto(ctx, 'window', yaw, pitch, 1.04 + Math.sin(t * 0.2) * 0.012, m4 * (1 - m5));
-      if (m5 > 0.01 && m5b < 0.99) drawPhoto(ctx, 'museum', yaw, pitch, 1.0 + smooth(68, 73, t) * 0.10, m5 * (1 - m5b));
-      if (m5b > 0.01 && m6 < 0.99) {
-        const shelfAlpha = m5b * (1 - m6) * (1 - heldLift * 0.92);
-        if (shelfAlpha > 0.01) drawPhoto(ctx, 'supermarket', yaw, pitch, 1.0 + smooth(74.5, 76.6, t) * 0.08, shelfAlpha);
-        if (heldLift > 0.01) drawPhoto(ctx, 'supermarket_hands', yaw * 0.5, pitch * 0.5, 1.0 + smooth(76.4, 80.2, t) * 0.04, m5b * (1 - m6) * heldLift, 1.08);
+      if (m4 > 0.01 && m6 < 0.99) drawPhoto(ctx, 'window', yaw, pitch, 1.03 + Math.sin(t * 0.2) * 0.012, m4 * (1 - m6));
+      if (m6 > 0.01 && m6b < 0.99) drawPhoto(ctx, 'museum', yaw, pitch, 1.0 + smooth(86, 92, t) * 0.10, m6 * (1 - m6b));
+      if (m6b > 0.01 && m7 < 0.99) {
+        const shelfAlpha = m6b * (1 - m7) * (1 - heldLift * 0.92);
+        if (shelfAlpha > 0.01) drawPhoto(ctx, 'supermarket', yaw, pitch, 1.0 + smooth(93, 96, t) * 0.08, shelfAlpha);
+        if (heldLift > 0.01) drawPhoto(ctx, 'supermarket_hands', yaw * 0.5, pitch * 0.5, 1.0 + smooth(95, 101, t) * 0.04, m6b * (1 - m7) * heldLift, 1.08);
       }
-      if (m6 > 0.01) drawPhoto(ctx, 'sofa', yaw, pitch, 1.02 + smooth(81, 84, t) * 0.05, m6);
+      if (m7 > 0.01) drawPhoto(ctx, 'sofa', yaw, pitch, 1.02 + smooth(102, 118, t) * 0.05, m7);
 
-      // Subtle sunglass transmittance + pre-baked GPU vignette sprite
-      ctx.fillStyle = m6 > 0.5 ? 'rgba(4,6,10,0.08)' : 'rgba(4,6,10,0.16)';
+      ctx.fillStyle = m7 > 0.5 ? 'rgba(4,6,10,0.08)' : 'rgba(4,6,10,0.16)';
       ctx.fillRect(0, 0, W, H);
       ctx.drawImage(vigSprite, 0, 0, W, H);
     }
@@ -910,17 +929,17 @@
       c.restore();
     }
 
-    function drawWhisper(c, { alpha, dx = 0, dy = 0, label, teaser, dotColor = '#FFFFFF', t = 0 }) {
+    function drawWhisper(c, { alpha, dx = 0, dy = 0, label, teaser, dotColor = '#FFFFFF', muted = false, t = 0 }) {
       if (alpha <= 0.02) return;
-      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -90, 18), dy * 0.5);
+      c.save(); c.globalAlpha *= alpha * (muted ? 0.55 : 1); c.translate(clamp(dx, -90, 18), dy * 0.5);
       const chars = Array.from(teaser || '');
       const short = chars.length > 5 ? `${chars.slice(0, 5).join('')}…` : teaser;
 
-      LUMEN.veil(c, 668, 64, 150, 68, 0.46);
-      LUMEN.mote(c, 578, 54, { r: 2.8, color: dotColor, t });
+      LUMEN.veil(c, 668, 64, 150, 68, muted ? 0.30 : 0.46);
+      LUMEN.mote(c, 578, 54, { r: muted ? 2.2 : 2.8, color: dotColor, halo: !muted, t });
       LUMEN.type(c, label, 592, 54, { size: 11, weight: 400, color: 'rgba(255,255,255,0.66)', tracking: 0.8 });
-      LUMEN.type(c, short, 592, 76, { size: 16, weight: 400, color: '#FFFFFF' });
-      LUMEN.type(c, '›', 746, 65, { size: 18, weight: 300, align: 'right', color: 'rgba(255,255,255,0.56)' });
+      LUMEN.type(c, short, 592, 76, { size: 16, weight: 400, color: muted ? 'rgba(255,255,255,0.68)' : '#FFFFFF' });
+      LUMEN.type(c, muted ? '已静默' : '›', 746, 65, { size: muted ? 10.5 : 18, weight: 300, align: 'right', color: 'rgba(255,255,255,0.56)' });
       c.restore();
     }
 
@@ -967,11 +986,11 @@
       c.restore();
     }
 
-    function drawWalkingPickupNav(c, { alpha, distM, t }) {
+    function drawWalkingPickupNav(c, { alpha, distM, title = '↱  上车点 · 沪A·8829', sub = '樱花通东口 · 约 1 分钟', showChevrons = false, t }) {
       if (alpha <= 0.02) return;
       c.save(); c.globalAlpha *= alpha;
-      if (distM <= 28) {
-        const chevA = smooth(28, 16, distM);
+      if (showChevrons || distM <= 28) {
+        const chevA = showChevrons ? 0.85 : smooth(28, 16, distM);
         c.lineWidth = 2.0; c.lineCap = 'round'; c.lineJoin = 'round';
         for (let i = 0; i < 3; i++) {
           const p = ((t * 0.8 + i * 0.33) % 1);
@@ -983,8 +1002,8 @@
       }
       LUMEN.veil(c, 535, 534, 260, 74, 0.48);
       LUMEN.type(c, `${Math.round(distM)}m`, 340, 534, { size: 28, weight: 300, color: '#FFFFFF' });
-      LUMEN.type(c, '↱  上车点 · 沪A·8829', 416, 526, { size: 14, weight: 500, color: '#FFFFFF' });
-      LUMEN.type(c, '樱花通东口 · 约 1 分钟', 416, 546, { size: 11.5, weight: 300, color: 'rgba(255,255,255,0.68)' });
+      LUMEN.type(c, title, 416, 526, { size: 14, weight: 500, color: '#FFFFFF' });
+      LUMEN.type(c, sub, 416, 546, { size: 11.5, weight: 300, color: 'rgba(255,255,255,0.68)' });
       drawWireframePickupMap(c, 652, 476, 94, 82, distM, t);
       c.restore();
     }
@@ -1062,7 +1081,6 @@
       const dir = align === 'right' ? -1 : 1;
       LUMEN.veil(c, tx + dir * 92, ty, 240, 118, veilStrength);
       LUMEN.mote(c, x, y, { r: 2.8, color: dotColor, t });
-      // Crisp 0-blur Leica elbow (subtle dark under-stroke + bright 0.95px filament)
       c.lineWidth = 2.0; c.strokeStyle = 'rgba(4,6,10,0.34)';
       c.beginPath(); c.moveTo(x, y + 1); c.lineTo(tx, ty + 1); c.lineTo(tx + dir * 18, ty + 1); c.stroke();
       c.lineWidth = 0.95; c.strokeStyle = 'rgba(255,255,255,0.78)';
@@ -1074,7 +1092,186 @@
       c.restore();
     }
 
-    // ─── ZERO-THRASH STORY & INTERACTION BAR SYNC ───
+    // ─── NEW FULL-DESIRE ZERO-BOX RENDERERS (PARALLEL UNIVERSES!) ───
+
+    // A) FULL-COLOR BORDERLESS 3DoF CINEMA VIDEO + EDITORIAL FEED (with smooth PiR tuck when walking!)
+    function drawFullColorCinema(c, { alpha, dx = 0, dy = 0, pir = false, t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -70, 24), dy * 0.45);
+
+      const bmp = BITMAPS.museum || BITMAPS.window;
+      if (pir) {
+        // Picture-in-Rest: tiny floating upper-right borderless full-color thumbnail — sidewalk 100% open!
+        const vx = 574, vy = 42, vw = 176, vh = 99;
+        c.save();
+        c.beginPath(); c.roundRect(vx, vy, vw, vh, 10); c.clip();
+        if (bmp) {
+          const z = 1.08 + Math.sin(t * 0.5) * 0.04;
+          const dw = vw * z, dh = vh * z;
+          c.drawImage(bmp, vx - (dw - vw) * 0.5, vy - (dh - vh) * 0.5, dw, dh);
+        }
+        c.fillStyle = 'rgba(0,0,0,0.18)'; c.fillRect(vx, vy, vw, vh);
+        c.restore();
+        const prog = ((t - 57) % 18) / 18;
+        c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(vx + 8, vy + vh - 6, vw - 16, 1.5);
+        c.fillStyle = '#FFFFFF'; c.fillRect(vx + 8, vy + vh - 6, (vw - 16) * prog, 1.5);
+        LUMEN.type(c, '步行自动收起 · 继续播放', vx + vw, vy + vh + 14, { size: 10.5, weight: 400, align: 'right', color: 'rgba(255,255,255,0.72)' });
+        c.restore();
+        return;
+      }
+
+      // Seated Full-Color 3DoF Cinema (Left: Borderless 16:9 Floating Full-Color Reel | Right: Swiss Editorial Feed)
+      LUMEN.veil(c, 420, 224, 410, 210, 0.44);
+      const vx = 68, vy = 96, vw = 376, vh = 212;
+      c.save();
+      c.beginPath(); c.roundRect(vx, vy, vw, vh, 12); c.clip();
+      if (bmp) {
+        const pan = Math.sin(t * 0.42) * 14;
+        const z = 1.14 + Math.cos(t * 0.3) * 0.04;
+        const dw = vw * z, dh = vh * z;
+        c.drawImage(bmp, vx - (dw - vw) * 0.5 + pan, vy - (dh - vh) * 0.5, dw, dh);
+      }
+      // Subtle lower cinema gradient for title legibility
+      const cg = c.createLinearGradient(0, vy + vh - 64, 0, vy + vh);
+      cg.addColorStop(0, 'rgba(0,0,0,0)');
+      cg.addColorStop(1, 'rgba(0,0,0,0.58)');
+      c.fillStyle = cg; c.fillRect(vx, vy + vh - 64, vw, 64);
+      c.restore();
+
+      const prog = ((t - 57) % 18) / 18;
+      LUMEN.type(c, '4K · FULL-COLOR 3DoF', vx + 14, vy + 18, { size: 9.5, weight: 500, color: 'rgba(255,255,255,0.82)', tracking: 1.6 });
+      LUMEN.type(c, '美秀美术馆 · 贝聿铭的光影隧道', vx + 14, vy + vh - 26, { size: 14, weight: 500, color: '#FFFFFF' });
+      c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(vx + 14, vy + vh - 10, vw - 28, 1.5);
+      c.fillStyle = '#FFFFFF'; c.fillRect(vx + 14, vy + vh - 10, (vw - 28) * prog, 1.5);
+
+      // Right-hand pure Swiss magazine stream (ZERO boxes!)
+      const rx = 472, rx1 = 744;
+      LUMEN.mote(c, rx + 4, 108, { r: 2.6, color: '#FFFFFF', t });
+      LUMEN.type(c, 'TODAY · CURATED', rx + 16, 108, { size: 10, weight: 500, color: 'rgba(255,255,255,0.68)', tracking: 1.8 });
+      LUMEN.hairline(c, rx, 126, rx1, 126, 0.22, 0.8);
+
+      const news = [
+        ['01', '陶板名画庭秋日光线指南', '建筑杂志 · 3 分钟读完'],
+        ['02', '安藤忠雄清水混凝土新作', 'Kyoto Journal · 刚更新'],
+        ['03', '东京手冲咖啡馆秋季豆单', '生活方式 · 推荐']
+      ];
+      for (let i = 0; i < news.length; i++) {
+        const y = 152 + i * 54;
+        LUMEN.type(c, news[i][0], rx, y, { size: 10, weight: 500, color: i === 0 ? '#4ADE80' : 'rgba(255,255,255,0.42)', tracking: 1.0 });
+        LUMEN.type(c, news[i][1], rx + 24, y, { size: 14, weight: i === 0 ? 500 : 400, color: i === 0 ? '#FFFFFF' : 'rgba(255,255,255,0.76)' });
+        LUMEN.type(c, news[i][2], rx + 24, y + 20, { size: 11, weight: 300, color: 'rgba(255,255,255,0.52)' });
+      }
+      c.restore();
+    }
+
+    // B) VOICE SHOP CHOICE (Walk 8 min vs Ride ¥22 — Zero-Box Swiss Editorial)
+    function drawCafeChoice(c, { alpha, dx = 0, dy = 0, pick = 'walk', t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -90, 18), dy * 0.5);
+      LUMEN.veil(c, 588, 224, 300, 210, 0.54);
+      const x0 = 434, x1 = 746;
+      LUMEN.mote(c, x0 + 4, 96, { r: 2.8, color: '#4ADE80', t });
+      LUMEN.type(c, 'ALONG THE WAY · 2 PICKS', x0 + 18, 96, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.72)', tracking: 1.6 });
+      LUMEN.type(c, '顺路手冲咖啡馆', x0, 128, { size: 22, weight: 300, color: '#FFFFFF' });
+      LUMEN.hairline(c, x0, 152, x1, 152, 0.24, 0.8);
+
+      const isW = pick === 'walk';
+      if (isW) { c.fillStyle = '#FFFFFF'; c.fillRect(x0, 174, 2, 48); }
+      LUMEN.type(c, '樱花通手冲馆', x0 + 14, 184, { size: 15.5, weight: isW ? 500 : 400, color: isW ? '#FFFFFF' : 'rgba(255,255,255,0.66)' });
+      LUMEN.type(c, '步行 8 min · 0 元', x1, 184, { size: 12.5, weight: 400, align: 'right', color: isW ? '#4ADE80' : 'rgba(255,255,255,0.56)' });
+      LUMEN.type(c, '阴天 18° 适合散步 · 直达艺术馆东门', x0 + 14, 208, { size: 12, weight: 300, color: isW ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.50)' });
+
+      LUMEN.hairline(c, x0, 238, x1, 238, 0.16, 0.7);
+
+      if (!isW) { c.fillStyle = '#FFFFFF'; c.fillRect(x0, 256, 2, 48); }
+      LUMEN.type(c, '青山烘焙馆', x0 + 14, 266, { size: 15.5, weight: !isW ? 500 : 400, color: !isW ? '#FFFFFF' : 'rgba(255,255,255,0.66)' });
+      LUMEN.type(c, '专车 6 min · ¥22', x1, 266, { size: 12.5, weight: 400, align: 'right', color: !isW ? '#4ADE80' : 'rgba(255,255,255,0.56)' });
+      LUMEN.type(c, '一键呼叫极氪 001 · 3 分钟楼下接驾', x0 + 14, 290, { size: 12, weight: 300, color: !isW ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0.50)' });
+
+      LUMEN.hairline(c, x0, 322, x1, 322, 0.24, 0.8);
+      LUMEN.type(c, isW ? '推门即开启实景步行导航  →' : '已呼叫专车 · 到达自动浮现车牌  →', x0, 346, { size: 13.5, weight: 500, color: '#FFFFFF' });
+      c.restore();
+    }
+
+    // C) EVENING HIGHBALL RITUAL + VINYL AMBIANCE
+    function drawEveningRitual(c, { alpha, dx = 0, dy = 0, t = 0 }) {
+      if (alpha <= 0.02) return;
+      c.save(); c.globalAlpha *= alpha; c.translate(clamp(dx, -60, 18), dy * 0.4);
+      LUMEN.veil(c, 594, 210, 260, 176, 0.48);
+      const x0 = 456, x1 = 742;
+      LUMEN.mote(c, x0 + 4, 102, { r: 2.8, color: '#FBBF24', t });
+      LUMEN.type(c, 'EVENING · CRAFT POUR', x0 + 18, 102, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.72)', tracking: 1.8 });
+      LUMEN.type(c, '白州威士忌嗨棒', x0, 134, { size: 22, weight: 300, color: '#FFFFFF' });
+      LUMEN.hairline(c, x0, 158, x1, 158, 0.22, 0.8);
+      LUMEN.type(c, '01  威士忌 30ml · 冻杯老冰', x0, 186, { size: 13.5, weight: 400, color: '#FFFFFF' });
+      LUMEN.type(c, '02  顺时针轻搅 3 圈醒香', x0, 214, { size: 13.5, weight: 300, color: 'rgba(255,255,255,0.80)' });
+      LUMEN.type(c, '03  冰苏打水沿杯壁慢注', x0, 242, { size: 13.5, weight: 300, color: 'rgba(255,255,255,0.68)' });
+      LUMEN.hairline(c, x0, 272, x1, 272, 0.16, 0.8);
+      LUMEN.type(c, '♪  Bill Evans · Peace Piece', x0, 294, { size: 12, weight: 400, color: 'rgba(255,255,255,0.72)', tracking: 0.6 });
+
+      // Warm closure whisper at bottom
+      LUMEN.veil(c, 400, 524, 240, 54, 0.42);
+      LUMEN.type(c, '今日 18 张展馆照已静默归档 · 晚安', 400, 524, { size: 13.5, weight: 300, align: 'center', color: 'rgba(255,255,255,0.88)', tracking: 0.8 });
+      c.restore();
+    }
+
+    // D) 6DoF PHYSICAL ANCHOR MODE — RAISED WRIST WATCH LAUNCHER (Day) & DESK 3D FAMILIAR (Evening)
+    function drawWatch6DoF(c, { alpha = 1, t = 0 }) {
+      c.save(); c.globalAlpha *= alpha;
+      // Subtle minimalist watch face anchor at lower-left
+      const wx = 210, wy = 446;
+      c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 1.2;
+      c.beginPath(); c.arc(wx, wy, 38, 0, Math.PI * 2); c.stroke();
+      LUMEN.mote(c, wx, wy, { r: 3.0, color: '#4ADE80', t });
+      LUMEN.type(c, '6DoF WRIST', wx, wy + 54, { size: 9.5, weight: 500, align: 'center', color: 'rgba(255,255,255,0.58)', tracking: 1.6 });
+
+      // Floating borderless holographic watch dashboard hovering above the wrist!
+      LUMEN.veil(c, 456, 360, 260, 150, 0.56);
+      c.strokeStyle = 'rgba(255,255,255,0.42)'; c.lineWidth = 0.85;
+      c.beginPath(); c.moveTo(wx + 28, wy - 28); c.lineTo(312, 310); c.lineTo(332, 310); c.stroke();
+
+      const x0 = 342;
+      LUMEN.type(c, '抬腕即显 · 放腕 0% 归零', x0, 276, { size: 10.5, weight: 500, color: '#4ADE80', tracking: 1.4 });
+      LUMEN.type(c, '09:55', x0, 316, { size: 38, weight: 200, color: '#FFFFFF' });
+      LUMEN.type(c, '18° 阴 · 94%', x0 + 132, 316, { size: 13, weight: 400, color: 'rgba(255,255,255,0.74)' });
+      LUMEN.hairline(c, x0, 348, 636, 348, 0.24, 0.8);
+      LUMEN.type(c, '专车 沪A·8829  ·  距你 85m', x0, 376, { size: 14.5, weight: 500, color: '#FFFFFF' });
+      LUMEN.type(c, 'Lin · 美术馆东门不用排队   |   云端京都行程已完成', x0, 404, { size: 12, weight: 300, color: 'rgba(255,255,255,0.76)' });
+      c.restore();
+    }
+
+    function drawDeskFamiliar6DoF(c, { alpha = 1, t = 0 }) {
+      c.save(); c.globalAlpha *= alpha;
+      // Ethereal 3D Living Familiar hovering above the desk/table!
+      const fx = 286, fy = 264;
+      LUMEN.veil(c, 452, 266, 310, 180, 0.54);
+      const breath = Math.sin(t * 2.2) * 5;
+
+      // 3-axis pearlescent orbital light rings
+      for (let i = 0; i < 3; i++) {
+        c.save();
+        c.translate(fx, fy + breath);
+        c.rotate(t * (0.45 + i * 0.22) + i * 1.05);
+        c.strokeStyle = i === 0 ? 'rgba(147,219,255,0.72)' : i === 1 ? 'rgba(255,255,255,0.88)' : 'rgba(216,180,254,0.65)';
+        c.lineWidth = i === 1 ? 1.5 : 1.1;
+        c.beginPath(); c.ellipse(0, 0, 42 - i * 4, 16 + i * 3, 0, 0, Math.PI * 2); c.stroke();
+        c.restore();
+      }
+      LUMEN.mote(c, fx, fy + breath, { r: 6.5, color: '#FFFFFF', t, pulse: 1.3 });
+      LUMEN.type(c, 'DESK 6DoF · LUMEN FAMILIAR', fx, fy + 66, { size: 9.5, weight: 500, align: 'center', color: 'rgba(255,255,255,0.64)', tracking: 1.6 });
+
+      // Right-side floating companion summary
+      const x0 = 388;
+      LUMEN.type(c, '桌面摆件空间伴侣 · 离目即隐', x0, 196, { size: 10.5, weight: 500, color: '#6EE7B7', tracking: 1.4 });
+      LUMEN.type(c, '今晚一切就绪', x0, 230, { size: 24, weight: 300, color: '#FFFFFF' });
+      LUMEN.hairline(c, x0, 256, 684, 256, 0.22, 0.8);
+      LUMEN.type(c, '✓  今日 18 张展馆照已自动整理入册', x0, 284, { size: 13.5, weight: 400, color: '#FFFFFF' });
+      LUMEN.type(c, '✓  周四 10:00 美秀美术馆门票 #MH-4092 已备好', x0, 312, { size: 13, weight: 300, color: 'rgba(255,255,255,0.82)' });
+      LUMEN.type(c, '“随时说话，或闭眼休息。”', x0, 344, { size: 12.5, weight: 300, color: 'rgba(255,255,255,0.62)' });
+      c.restore();
+    }
+
+    // ─── ZERO-THRASH STORY & PARALLEL-UNIVERSE BAR SYNC ───
     function setStory(clock, line, chIdx, actions = []) {
       if (state.lastClock !== clock) { state.lastClock = clock; elClock.textContent = clock; }
       if (state.lastLine !== line) { state.lastLine = line; elLine.textContent = line; }
@@ -1100,8 +1297,26 @@
       }
     }
 
-    // ─── PURE HUD RENDERER (Shared by main single-pass GPU loop + lazy on-demand APL meter) ───
+    // ─── PURE HUD RENDERER (8 ACTS × 3 PARALLEL UNIVERSES!) ───
     function renderHudLayer(ctx, t, gx, gy, emitSideEffects = true) {
+      // Global 6DoF Watch / Desk Anchor Mode (One-tap from topbar at any moment!)
+      if (state.anchorMode) {
+        const isNight = t >= 102;
+        if (isNight) drawDeskFamiliar6DoF(ctx, { alpha: 1, t });
+        else drawWatch6DoF(ctx, { alpha: 1, t });
+        if (emitSideEffects) setStory(
+          isNight ? '20:15' : '09:55',
+          isNight ? '【6DoF 桌面摆件】注视桌面即浮现 3D 呼吸小光灵与今日总结，移开视线瞬间归零。' : '【6DoF 抬腕表盘】抬腕 2 秒看表盘全息信息，放下手腕瞬间 0% 熄屏，不占平时视野。',
+          isNight ? 7 : 2,
+          [
+            { id: 'sw_w', label: '抬腕手表 6DoF', primary: !isNight, onClick: () => seek(30) },
+            { id: 'sw_d', label: '桌面 3D 小光灵', primary: isNight, onClick: () => seek(105) },
+            { id: 'sw_x', label: '退出 6DoF', onClick: () => { state.anchorMode = false; elAnchor.classList.remove('active'); } }
+          ]
+        );
+        return;
+      }
+
       if (state.interact && state.skyManual) {
         drawSkyHorizon(ctx, {
           alpha: clamp(state.skyTimer / 0.35, 0, 1),
@@ -1116,139 +1331,280 @@
             { short: 'Lin · 消息', meta: '美术馆东门…' }
           ]
         });
-      } else if (t < 13) {
-        if (t >= 0.35 && t <= 7.8) {
+        return;
+      }
+
+      if (t < 11) {
+        // ACT 01 · MORNING KITCHEN (3 Parallel Universes: Horizon / Breakfast Recipe / 6DoF Wrist)
+        const acts0 = [
+          { id: 'u0h', label: '抬头天际', primary: state.u0 === 'horizon', onClick: () => { state.u0 = 'horizon'; AudioSys.earcon('sky'); } },
+          { id: 'u0r', label: '食谱指引', primary: state.u0 === 'recipe', onClick: () => { state.u0 = 'recipe'; AudioSys.earcon('soft'); } },
+          { id: 'u0w', label: '抬腕 6DoF', primary: state.u0 === 'watch', onClick: () => { state.u0 = 'watch'; AudioSys.earcon('soft'); } }
+        ];
+        if (state.u0 === 'recipe') {
+          LUMEN.veil(ctx, 594, 180, 250, 150, 0.50);
+          const x0 = 458;
+          LUMEN.mote(ctx, x0 + 4, 96, { r: 2.8, color: '#4ADE80', t });
+          LUMEN.type(ctx, 'KITCHEN · LIVE RECIPE', x0 + 18, 96, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.72)', tracking: 1.6 });
+          LUMEN.type(ctx, '牛油果滑蛋吐司', x0, 128, { size: 22, weight: 300, color: '#FFFFFF' });
+          LUMEN.hairline(ctx, x0, 152, 742, 152, 0.22, 0.8);
+          LUMEN.type(ctx, '01  铸铁锅中小火微热 · 黄油 5g', x0, 180, { size: 13.5, weight: 400, color: '#FFFFFF' });
+          LUMEN.type(ctx, '02  蛋液轻推 45 秒 · 保持嫩滑', x0, 208, { size: 13.5, weight: 300, color: 'rgba(255,255,255,0.82)' });
+          LUMEN.type(ctx, '03  铺切片牛油果 · 现磨黑胡椒', x0, 236, { size: 13.5, weight: 300, color: 'rgba(255,255,255,0.68)' });
+          if (emitSideEffects) setStory('08:31', '【平行宇宙 · 食谱】识别台面食材，解放双手边煎蛋边看 3 步无框微光指引。', 0, acts0);
+        } else if (state.u0 === 'watch') {
+          drawWatch6DoF(ctx, { alpha: 1, t });
+          if (emitSideEffects) setStory('08:30', '【平行宇宙 · 抬腕】不抬头也行——抬腕 2 秒即在表盘上方浮现今日安排，放腕归零。', 0, acts0);
+        } else if (t >= 0.35 && t <= 7.2) {
           if (emitSideEffects) once('ch1_sky', () => AudioSys.earcon('sky'));
-          const a = smooth(0.35, 0.9, t) * (1 - smooth(7.1, 7.8, t));
-          const timerFrac = t < 3.6 ? 1 : clamp(1 - (t - 3.6) / 3.5, 0, 1);
+          const a = smooth(0.35, 0.9, t) * (1 - smooth(6.5, 7.2, t));
           drawSkyHorizon(ctx, {
-            alpha: a, clock: '08:30', sub: 'SAT · MAY 16 · MORNING', activeIdx: 0, timerFrac, t,
+            alpha: a, clock: '08:30', sub: 'SAT · MAY 16 · MORNING', activeIdx: 0, timerFrac: t < 3.4 ? 1 : clamp(1 - (t - 3.4) / 3.2, 0, 1), t,
             items: [
               { kicker: 'WEATHER', title: '18°  阴', detail: '16:15 有阵雨 · 记得带伞' },
               { short: '13:30 艺术展', meta: '表参道东门' },
               { short: 'Lin · 1', meta: '刚刚' }
             ]
           });
-          if (emitSideEffects) setStory('08:30', '轻抬头，纯白光字如呼吸般浮现于天际——放平视线后停留 3 秒，随后自动归于无形。', 0);
-        } else if (t >= 8.4) {
+          if (emitSideEffects) setStory('08:30', '轻抬头，纯白光字如呼吸般浮现于天际——随时点击右侧切换平行需求分支。', 0, acts0);
+        } else if (t >= 7.6) {
           if (emitSideEffects) once('ch1_tip', () => AudioSys.earcon('whisper'));
-          const a = smooth(8.4, 9.0, t) * (1 - smooth(12.2, 12.8, t));
-          drawWhisper(ctx, { alpha: a, dx: gx, dy: gy, label: 'AI · 早餐', teaser: '牛油果滑蛋吐司', t });
-          if (emitSideEffects) setStory('08:32', '发现台面食材，仅在视野右上角浮现一行 ≤5 字轻语——绝不弹窗打断你的清晨。', 0);
+          drawWhisper(ctx, { alpha: smooth(7.6, 8.2, t) * (1 - smooth(10.3, 10.9, t)), dx: gx, dy: gy, label: 'AI · 早餐', teaser: '牛油果滑蛋吐司', t });
+          if (emitSideEffects) setStory('08:32', '发现台面食材，右上角仅浮现一行 ≤5 字轻语——点击「食谱指引」即可展开。', 0, acts0);
         } else if (emitSideEffects) {
-          setStory('08:30', '平时 0% 熄屏纯现实——你看到的永远是真实世界，而非手机屏幕。', 0);
+          setStory('08:30', '平时 0% 熄屏纯现实——你看到的永远是真实世界。', 0, acts0);
         }
       } else if (t < 26) {
-        const voiceA = smooth(14.0, 14.7, t) * (1 - smooth(24.5, 25.4, t));
-        const listening = t < 18.2;
-        if (emitSideEffects && t >= 18.2) once('ch2_voice', () => AudioSys.speak('dispatch'));
-        if (voiceA > 0.02) {
-          LUMEN.veil(ctx, 400, 530, 350, 92, 0.50);
-          LUMEN.voiceSilk(ctx, 400, 544, 244, t, listening ? 1.15 : 0.72, voiceA);
-          LUMEN.type(ctx, listening ? '“帮我把下周京都的小众建筑馆和门票理出来，避开闭馆日。”' : '已交由云端持续处理 · 备好后轻声提醒你', 400, 506, { size: 15, weight: listening ? 400 : 500, align: 'center', color: '#FFFFFF', alpha: voiceA });
-          LUMEN.type(ctx, listening ? 'LUMEN · 聆听中' : '你可以直接出门 · 全程不占视野', 400, 569, { size: 10.5, weight: 400, align: 'center', color: 'rgba(255,255,255,0.62)', alpha: voiceA, tracking: listening ? 1.8 : 0.4 });
+        // ACT 02 · MORNING WINDOW (3 Parallel Universes: Cloud Delegate / Voice Shop Choice / Instant Mail Brief)
+        const acts1 = [
+          { id: 'u1d', label: '云端托付', primary: state.u1 === 'delegate', onClick: () => { state.u1 = 'delegate'; AudioSys.earcon('soft'); } },
+          { id: 'u1s', label: '选店：步行 vs 打车', primary: state.u1 === 'shop', onClick: () => { state.u1 = 'shop'; AudioSys.earcon('soft'); } },
+          { id: 'u1m', label: '外文邮件速览', primary: state.u1 === 'mail', onClick: () => { state.u1 = 'mail'; AudioSys.earcon('soft'); } }
+        ];
+        if (state.u1 === 'shop' || (state.u1 === 'delegate' && t >= 20.5)) {
+          drawCafeChoice(ctx, { alpha: smooth(20.5, 21.1, state.u1 === 'shop' ? 22 : t), dx: gx, dy: gy, pick: state.shopPick, t });
+          if (emitSideEffects) setStory('09:42', '【平行宇宙 · 选店决策】顺路两家高分咖啡馆——走路 8 分钟还是专车 6 分钟，一眼定夺。', 1, [
+            ...acts1,
+            { id: 'togshop', label: state.shopPick === 'walk' ? '改选：一键叫车 ¥22' : '改选：步行 8 min', onClick: () => { state.shopPick = state.shopPick === 'walk' ? 'ride' : 'walk'; AudioSys.earcon('confirm'); } }
+          ]);
+        } else if (state.u1 === 'mail') {
+          LUMEN.veil(ctx, 590, 196, 270, 154, 0.54);
+          const x0 = 434;
+          LUMEN.mote(ctx, x0 + 4, 102, { r: 2.8, color: '#FFFFFF', t });
+          LUMEN.type(ctx, 'MAIL · EN → ZH BRIEF', x0 + 18, 102, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.72)', tracking: 1.6 });
+          LUMEN.type(ctx, '东京策展人 · Kenji', x0, 134, { size: 20, weight: 300, color: '#FFFFFF' });
+          LUMEN.hairline(ctx, x0, 158, 744, 158, 0.22, 0.8);
+          LUMEN.type(ctx, '周四东门 VIP 通道已为你留好 2 张名额，', x0, 188, { size: 14.5, weight: 400, color: '#FFFFFF' });
+          LUMEN.type(ctx, '上午 10:00 直接报姓名入场即可。', x0, 214, { size: 14.5, weight: 400, color: '#FFFFFF' });
+          LUMEN.type(ctx, '语音一句“谢谢，周四见”即可英文回复  →', x0, 254, { size: 12.5, weight: 400, color: '#4ADE80' });
+          if (emitSideEffects) setStory('09:41', '【平行宇宙 · 外文速览】喝咖啡看窗外，长英文邮件自动提炼成两行中文并支持语音回信。', 1, acts1);
+        } else {
+          const voiceA = smooth(11.4, 12.0, t) * (1 - smooth(20.0, 20.5, t));
+          const listening = t < 15.8;
+          if (emitSideEffects && t >= 15.8) once('ch2_voice', () => AudioSys.speak('dispatch'));
+          if (voiceA > 0.02) {
+            LUMEN.veil(ctx, 400, 530, 350, 92, 0.50);
+            LUMEN.voiceSilk(ctx, 400, 544, 244, t, listening ? 1.15 : 0.72, voiceA);
+            LUMEN.type(ctx, listening ? '“帮我把下周京都的小众建筑馆和门票理出来，避开闭馆日。”' : '已交由云端持续处理 · 备好后轻声提醒你', 400, 506, { size: 15, weight: listening ? 400 : 500, align: 'center', color: '#FFFFFF', alpha: voiceA });
+            LUMEN.type(ctx, listening ? 'LUMEN · 聆听中' : '你可以直接出门 · 全程不占视野', 400, 569, { size: 10.5, weight: 400, align: 'center', color: 'rgba(255,255,255,0.62)', alpha: voiceA, tracking: listening ? 1.8 : 0.4 });
+          }
+          if (emitSideEffects) setStory('09:40', listening ? '随口一句话托付复杂任务——流光丝带仅在 AI 语音聆听与回复时轻盈呼吸。' : '云端个人电脑接管深度调研与查票，眼镜瞬间归静。', 1, acts1);
         }
-        if (emitSideEffects) setStory('09:45', listening ? '出门前随口一句话托付复杂任务——流光丝带仅在 AI 语音聆听与回复时轻盈呼吸。' : '云端个人电脑接管深度调研与查票，眼镜瞬间归静，空手出门。', 1);
-      } else if (t < 41) {
-        const autoNav = state.rideNavActive || (t >= 34.8 && state.rideDistM > 15);
-        if (t >= 27.6 && !autoNav) {
-          if (emitSideEffects) once('ch3_arr', () => AudioSys.earcon('arrive'));
-          drawRideArrival(ctx, { alpha: smooth(27.6, 28.2, t), dx: gx, dy: gy, distM: state.rideDistM, t });
-          if (emitSideEffects) setStory('09:55', '叫车平时不占视野；车辆一到，直接浮现车牌、距离与无框上车点路线——远则导路，近则核对上车。', 2, [
-            { id: 'dist', label: state.rideDistM > 15 ? '模拟已在车旁 (10m)' : '模拟距车 85m', onClick: () => { state.rideDistM = state.rideDistM > 15 ? 10 : 85; state.rideNavActive = false; } },
-            ...(state.rideDistM > 15 ? [{ id: 'gonav', label: '前往上车点 85m →', primary: true, onClick: () => { state.rideNavActive = true; AudioSys.earcon('confirm'); } }] : [])
-          ]);
-        } else if (autoNav) {
-          if (emitSideEffects) once('ch3_nav', () => AudioSys.earcon('confirm'));
-          const curDist = Math.max(12, state.rideDistM - Math.max(0, t - 34.8) * 11.5);
-          drawWalkingPickupNav(ctx, { alpha: smooth(34.8, 35.4, t) * (1 - smooth(40.2, 40.9, t)), distM: curDist, t });
-          if (emitSideEffects) setStory('09:56', '无框极简上车点导航——中路视野完全通透，仅临近路口 25 米内贴地浮现微光引导纹。', 2, [
-            { id: 'backarr', label: '回到到站提示', onClick: () => { state.rideNavActive = false; seek(29.0); } }
-          ]);
-        } else if (emitSideEffects) {
-          setStory('09:54', '步行途中零遮挡——叫车进度藏在抬头视界里，绝不常驻霸屏。', 2);
+      } else if (t < 44) {
+        // ACT 03 · STREET MOBILITY (3 Parallel Universes: Ride 85m -> Pickup Nav / Full Walking Nav / At Car 10m)
+        const acts2 = [
+          { id: 'u2r85', label: '专车到站 85m', primary: state.u2 === 'ride85' && !state.rideNavActive, onClick: () => { state.u2 = 'ride85'; state.rideDistM = 85; state.rideNavActive = false; } },
+          { id: 'u2w',   label: '完整步行导航', primary: state.u2 === 'walk', onClick: () => { state.u2 = 'walk'; state.rideNavActive = false; AudioSys.earcon('confirm'); } },
+          { id: 'u2r10', label: '已在车旁 10m', primary: state.u2 === 'ride10', onClick: () => { state.u2 = 'ride10'; state.rideDistM = 10; state.rideNavActive = false; } }
+        ];
+        if (state.u2 === 'walk') {
+          const wDist = Math.max(20, 260 - (t - 26) * 9);
+          drawWalkingPickupNav(ctx, { alpha: 1, distM: wDist, title: '↱  右转进入樱花通 · 手冲馆', sub: '步行 3 分钟 · 途经艺术馆东门', showChevrons: true, t });
+          if (emitSideEffects) setStory('09:50', '【平行宇宙 · 完整步行导航】中路视野 100% 通透，贴地微光人字纹与无框微缩地图自然引路。', 2, acts2);
+        } else if (state.u2 === 'ride10') {
+          drawRideArrival(ctx, { alpha: 1, dx: gx, dy: gy, distM: 10, t });
+          if (emitSideEffects) setStory('09:55', '【平行宇宙 · 已在车旁】距车 ≤15m 自动收敛为「✓ 就在前方 · 核对车牌上车」，绝不多余导路。', 2, acts2);
+        } else {
+          const autoNav = state.rideNavActive || t >= 36.2;
+          if (!autoNav) {
+            if (emitSideEffects) once('ch3_arr', () => AudioSys.earcon('arrive'));
+            drawRideArrival(ctx, { alpha: smooth(26.4, 27.0, t), dx: gx, dy: gy, distM: 85, t });
+            if (emitSideEffects) setStory('09:55', '车辆一到，直接浮现车牌、距离与无框上车点路线——远则导路，近则核对上车。', 2, [
+              ...acts2,
+              { id: 'gonav', label: '前往上车点 85m →', primary: true, onClick: () => { state.rideNavActive = true; AudioSys.earcon('confirm'); } }
+            ]);
+          } else {
+            if (emitSideEffects) once('ch3_nav', () => AudioSys.earcon('confirm'));
+            const curDist = Math.max(12, 85 - Math.max(0, t - 36.2) * 11.5);
+            drawWalkingPickupNav(ctx, { alpha: smooth(36.0, 36.6, t) * (1 - smooth(43.2, 43.9, t)), distM: curDist, t });
+            if (emitSideEffects) setStory('09:56', '无框极简上车点导航——临近路口 25 米内贴地浮现微光引导纹。', 2, acts2);
+          }
         }
-      } else if (t < 53) {
-        const autoExp = state.linExpanded || t >= 45.8;
-        const autoRep = state.linReplied || t >= 49.4;
-        if (t >= 41.5 && !autoExp) {
-          if (emitSideEffects) once('ch4_wh', () => AudioSys.earcon('whisper'));
-          drawWhisper(ctx, { alpha: smooth(41.5, 42.1, t), dx: gx, dy: gy, label: 'Lin · 消息', teaser: '美术馆东门不用排队', dotColor: '#4ADE80', t });
-          if (emitSideEffects) setStory('10:08', '新消息先以「来源 + ≤5字」无框轻语静静提醒——不想看就忽略，想看再轻点展开。', 3, [
-            { id: 'exp', label: '点击展开消息 ›', primary: true, onClick: () => { state.linExpanded = true; AudioSys.earcon('soft'); } }
-          ]);
-        } else if (autoExp) {
-          if (emitSideEffects && autoRep) once('ch4_rep', () => AudioSys.speak('lin'));
-          drawLinExpanded(ctx, { alpha: smooth(45.6, 46.1, t) * (1 - smooth(52.1, 52.8, t)), dx: gx, dy: gy, replied: autoRep, t });
-          if (emitSideEffects) setStory('10:08', autoRep ? '一句确认，自动回复并写入下午购物记忆——随即彻底归零，零残留。' : '展开后靠右排版，人行道正前方依然 100% 通透安全。', 3, autoRep ? [] : [
-            { id: 'rep', label: '确认回复：没问题顺路买', primary: true, onClick: () => { state.linReplied = true; AudioSys.speak('lin'); } }
-          ]);
-        } else if (emitSideEffects) {
-          setStory('10:07', '走过街角，眼前依然只有真实的城市。', 3);
+      } else if (t < 57) {
+        // ACT 04 · WALKING FOCUS (3 Parallel Universes: Notification Triage / Podcast + Quote / Instant Capture)
+        const acts3 = [
+          { id: 'u3t', label: '通知降噪', primary: state.u3 === 'triage', onClick: () => { state.u3 = 'triage'; } },
+          { id: 'u3p', label: '播客金句摘录', primary: state.u3 === 'podcast', onClick: () => { state.u3 = 'podcast'; AudioSys.earcon('soft'); } },
+          { id: 'u3c', label: '第一视角抓拍', primary: state.u3 === 'capture', onClick: () => { state.u3 = 'capture'; AudioSys.earcon('confirm'); } }
+        ];
+        if (state.u3 === 'podcast') {
+          LUMEN.veil(ctx, 400, 526, 330, 74, 0.48);
+          LUMEN.voiceSilk(ctx, 400, 544, 180, t, 0.55, 0.85);
+          LUMEN.type(ctx, '“好的设计不是增加更多屏幕，而是让技术退到生活背后。”', 400, 508, { size: 14.5, weight: 400, align: 'center', color: '#FFFFFF' });
+          LUMEN.type(ctx, 'PODCAST · DESIGN MATTERS  ·  ✓ 已自动摘录至笔记', 400, 566, { size: 10.5, weight: 400, align: 'center', color: '#6EE7B7', tracking: 1.0 });
+          if (emitSideEffects) setStory('10:08', '【平行宇宙 · 播客摘录】边走边听播客，听到金句轻声说“记一下”即刻无框落入笔记。', 3, acts3);
+        } else if (state.u3 === 'capture') {
+          // Ultra-clean Leica 4-corner viewfinder framing
+          const x1 = 150, y1 = 100, x2 = 650, y2 = 500, L = 18;
+          ctx.strokeStyle = 'rgba(255,255,255,0.72)'; ctx.lineWidth = 1.2;
+          [[x1, y1, 1, 1], [x2, y1, -1, 1], [x1, y2, 1, -1], [x2, y2, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+            ctx.beginPath(); ctx.moveTo(cx, cy + sy * L); ctx.lineTo(cx, cy); ctx.lineTo(cx + sx * L, cy); ctx.stroke();
+          });
+          LUMEN.veil(ctx, 646, 62, 140, 48, 0.44);
+          LUMEN.type(ctx, '✓ 已收录 · 樱花通光影', 736, 62, { size: 13, weight: 500, align: 'right', color: '#4ADE80' });
+          if (emitSideEffects) setStory('10:08', '【平行宇宙 · 随手拍】四枚极细徕卡取景角，解放双手以第一视角定格街头光影。', 3, acts3);
+        } else {
+          // Notification Triage: first Promo auto-silenced (44..47s), then Lin whisper -> expand -> reply!
+          if (t < 47.0 && !state.linExpanded) {
+            drawWhisper(ctx, { alpha: smooth(44.3, 44.8, t) * (1 - smooth(46.5, 47.0, t)), dx: gx, dy: gy, label: '推广 · 咖啡券', teaser: '满30减5限时领', dotColor: 'rgba(255,255,255,0.45)', muted: true, t });
+            if (emitSideEffects) setStory('10:07', '推广广告自动降噪静默——绝不弹窗打扰你的步行视野。', 3, acts3);
+          } else {
+            const autoExp = state.linExpanded || t >= 50.5;
+            const autoRep = state.linReplied || t >= 53.8;
+            if (!autoExp) {
+              if (emitSideEffects) once('ch4_wh', () => AudioSys.earcon('whisper'));
+              drawWhisper(ctx, { alpha: smooth(47.0, 47.5, t), dx: gx, dy: gy, label: 'Lin · 消息', teaser: '美术馆东门不用排队', dotColor: '#4ADE80', t });
+              if (emitSideEffects) setStory('10:08', '好友消息仅以「来源 + ≤5字」轻语提醒——想看再轻点展开。', 3, [
+                ...acts3,
+                { id: 'exp', label: '点击展开消息 ›', primary: true, onClick: () => { state.linExpanded = true; AudioSys.earcon('soft'); } }
+              ]);
+            } else {
+              if (emitSideEffects && autoRep) once('ch4_rep', () => AudioSys.speak('lin'));
+              drawLinExpanded(ctx, { alpha: smooth(50.3, 50.8, t) * (1 - smooth(56.2, 56.9, t)), dx: gx, dy: gy, replied: autoRep, t });
+              if (emitSideEffects) setStory('10:08', autoRep ? '一句确认，自动回复并写入下午购物记忆——随即彻底归零。' : '展开后靠右排版，人行道正前方依然 100% 通透安全。', 3, autoRep ? acts3 : [
+                ...acts3,
+                { id: 'rep', label: '确认回复：顺路买', primary: true, onClick: () => { state.linReplied = true; AudioSys.speak('lin'); } }
+              ]);
+            }
+          }
         }
-      } else if (t < 68) {
-        if (t >= 53.6 && t < 57.4) {
+      } else if (t < 74) {
+        // ACT 05 · CAFÉ FULL-COLOR CINEMA & IMMERSIVE CONSUMPTION (3 Parallel Universes: Full-Color 3DoF Video / Walking PiR / Zen Reading)
+        const acts4 = [
+          { id: 'u4c', label: '全彩 3DoF 视频', primary: state.u4 === 'cinema', onClick: () => { state.u4 = 'cinema'; AudioSys.earcon('soft'); } },
+          { id: 'u4p', label: '起身走路 → 收起 PiR', primary: state.u4 === 'pir', onClick: () => { state.u4 = 'pir'; AudioSys.earcon('confirm'); } },
+          { id: 'u4r', label: '沉浸长文阅读', primary: state.u4 === 'read', onClick: () => { state.u4 = 'read'; AudioSys.earcon('soft'); } }
+        ];
+        if (state.u4 === 'read') {
+          LUMEN.veil(ctx, 400, 260, 320, 210, 0.56);
+          const x0 = 190;
+          LUMEN.type(ctx, 'ARCHITECTURE · CHAPTER 03', x0, 124, { size: 10.5, weight: 500, color: 'rgba(255,255,255,0.66)', tracking: 1.8 });
+          LUMEN.type(ctx, '光如何塑造空间的情绪', x0, 158, { size: 24, weight: 300, color: '#FFFFFF' });
+          LUMEN.hairline(ctx, x0, 184, 610, 184, 0.22, 0.8);
+          LUMEN.type(ctx, '在美秀美术馆的隧道尽头，光线并非均匀洒满整个房间，', x0, 218, { size: 15, weight: 300, color: 'rgba(255,255,255,0.92)' });
+          LUMEN.type(ctx, '而是随季节与云层缓缓移动。当你放下手机抬头看窗外，', x0, 248, { size: 15, weight: 300, color: 'rgba(255,255,255,0.92)' });
+          LUMEN.type(ctx, '文字像浮于空气中的印刷品，读完即散，不留一丝负担。', x0, 278, { size: 15, weight: 300, color: 'rgba(255,255,255,0.92)' });
+          LUMEN.type(ctx, '14 / 32  ·  轻滑镜腿翻页', x0, 330, { size: 11, weight: 400, color: 'rgba(255,255,255,0.52)', tracking: 1.0 });
+          if (emitSideEffects) setStory('11:20', '【平行宇宙 · 沉浸阅读】无框纯白长文浮于窗外雨景之上，彻底告别低头刷手机。', 4, acts4);
+        } else {
+          const isPir = state.u4 === 'pir';
+          drawFullColorCinema(ctx, { alpha: smooth(57.3, 57.9, t) * (1 - smooth(73.2, 73.9, t)), dx: gx, dy: gy, pir: isPir, t });
+          if (emitSideEffects) setStory(
+            '11:20',
+            isPir ? '【平行宇宙 · 步态自动收起】起身离开咖啡馆，全彩视频丝滑缩至右上角 PiR，人行道 100% 通透安全。' : '坐下喝咖啡，空中浮现无框全彩 3DoF 视频与杂志资讯流——全彩显示最直观的消费美感。',
+            4, acts4
+          );
+        }
+      } else if (t < 86) {
+        // ACT 06 · CAFÉ CLOUD AGENT APPROVAL (3 Parallel Universes: Plan A / Plan B / Live Menu Translation)
+        const acts5 = [
+          { id: 'u5a', label: '方案 A · 慢游', primary: state.u5 === 'planA', onClick: () => { state.u5 = 'planA'; state.kyotoPlan = 'A'; AudioSys.earcon('soft'); } },
+          { id: 'u5b', label: '方案 B · 紧凑', primary: state.u5 === 'planB', onClick: () => { state.u5 = 'planB'; state.kyotoPlan = 'B'; AudioSys.earcon('soft'); } },
+          { id: 'u5m', label: '手写菜单直译', primary: state.u5 === 'menu', onClick: () => { state.u5 = 'menu'; AudioSys.earcon('soft'); } }
+        ];
+        if (state.u5 === 'menu') {
+          drawLeicaPointer(ctx, { x: 356, y: 452, tx: 468, ty: 392, title: '埃塞俄比亚 · 耶加雪菲', sub: '水洗浅烘 · 茉莉花与白桃尾韵 · ¥48', dotColor: '#4ADE80', alpha: 1, t, veilStrength: 0.42 });
+          if (emitSideEffects) setStory('11:28', '【平行宇宙 · 实景菜单直译】视线扫过外文手写豆单，无框徕卡引线直接给出风味与价格。', 5, acts5);
+        } else if (t < 77.2 && !state.kyotoBooked) {
           if (emitSideEffects) once('ch5_sky', () => AudioSys.earcon('sky'));
           drawSkyHorizon(ctx, {
-            alpha: smooth(53.6, 54.2, t) * (1 - smooth(56.8, 57.4, t)),
-            clock: '11:20', sub: 'SAT · CAFÉ · DYNAMIC #1', activeIdx: 0, timerFrac: 0.85, t,
+            alpha: smooth(74.2, 74.8, t) * (1 - smooth(76.6, 77.2, t)),
+            clock: '11:28', sub: 'SAT · CAFÉ · DYNAMIC #1', activeIdx: 0, timerFrac: 0.85, t,
             items: [
               { kicker: 'CLOUD AGENT · READY', title: '京都行程已备好', detail: '两套建筑方案待你挑选', dot: '#4ADE80' },
               { short: '19° 阴', meta: '16:15 阵雨' },
               { short: '13:30 艺术展', meta: '步行 3 min' }
             ]
           });
-          if (emitSideEffects) setStory('11:20', '坐下喝咖啡，抬头一看——云端电脑刚完成的京都方案已自动排在第一位。', 4);
-        } else if (t >= 57.4) {
-          const isBooked = state.kyotoBooked || t >= 63.4;
-          if (emitSideEffects && t >= 57.6 && !isBooked) once('ch5_acc', () => AudioSys.speak('accept'));
+          if (emitSideEffects) setStory('11:28', '抬头一看——云端电脑刚完成的京都方案已自动排在第一位。', 5, acts5);
+        } else {
+          const isBooked = state.kyotoBooked || t >= 82.2;
+          if (emitSideEffects && !isBooked) once('ch5_acc', () => AudioSys.speak('accept'));
           if (emitSideEffects && isBooked) once('ch5_r2', () => AudioSys.speak('booked'));
-          const bookEl = state.kyotoBooked ? 2.0 : Math.max(0, t - 63.4);
+          const bookEl = state.kyotoBooked ? 2.0 : Math.max(0, t - 82.2);
           drawKyotoEditorial(ctx, {
-            alpha: smooth(57.4, 58.0, t) * (1 - smooth(67.2, 67.9, t)),
+            alpha: smooth(77.2, 77.8, t) * (1 - smooth(85.2, 85.9, t)),
             dx: gx, dy: gy, plan: state.kyotoPlan, booked: isBooked, bookEl, t
           });
-          if (emitSideEffects) setStory('11:21', isBooked ? '轻点一下，云端自动订好周四东门门票并写入日历——无需掏出手机。' : '左侧留给热拿铁与窗外庭院，右侧以无框杂志排版对比两套方案。', 4, isBooked ? [] : [
-            { id: 'planA', label: '方案 A · 慢游', primary: state.kyotoPlan === 'A', onClick: () => { state.kyotoPlan = 'A'; AudioSys.earcon('soft'); } },
-            { id: 'planB', label: '方案 B · 紧凑', primary: state.kyotoPlan === 'B', onClick: () => { state.kyotoPlan = 'B'; AudioSys.earcon('soft'); } },
+          if (emitSideEffects) setStory('11:28', isBooked ? '轻点一下，云端自动订好周四东门门票并存入凭证 #MH-4092。' : '左侧留给热拿铁与窗外庭院，右侧无框杂志排版对比两套方案。', 5, isBooked ? acts5 : [
+            ...acts5,
             { id: 'book', label: `确认方案 ${state.kyotoPlan} 并订票 →`, primary: true, onClick: () => { state.kyotoBooked = true; AudioSys.speak('booked'); } }
           ]);
-        } else if (emitSideEffects) {
-          setStory('11:20', '抵达手冲咖啡馆，放松片刻。', 4);
         }
-      } else {
-        if (t < 74.5) {
-          if (t >= 69.5) {
+      } else if (t < 102) {
+        // ACT 07 · MUSEUM & SUPERMARKET LIVE VISION (3 Parallel Universes: Live Leica Vision / Cross-Time Memory / Golden-Ratio Finder)
+        const acts6 = [
+          { id: 'u6l', label: '实景答案', primary: state.u6 === 'live', onClick: () => { state.u6 = 'live'; } },
+          { id: 'u6m', label: '跨时段记忆', primary: state.u6 === 'memory', onClick: () => { state.u6 = 'memory'; AudioSys.earcon('whisper'); } },
+          { id: 'u6f', label: '黄金构图取景', primary: state.u6 === 'finder', onClick: () => { state.u6 = 'finder'; AudioSys.earcon('soft'); } }
+        ];
+        if (state.u6 === 'memory') {
+          drawWhisper(ctx, { alpha: 1, dx: gx, dy: gy, label: '记忆 · 冷柜区', teaser: '燕麦奶鸡蛋', dotColor: '#4ADE80', t });
+          if (emitSideEffects) setStory('15:30', '【平行宇宙 · 跨时段记忆】走进超市冷柜区，自动想起上午 Lin 托带的燕麦奶与早上快吃完的鸡蛋。', 6, acts6);
+        } else if (state.u6 === 'finder') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(267, 60); ctx.lineTo(267, 540); ctx.moveTo(533, 60); ctx.lineTo(533, 540);
+          ctx.moveTo(80, 200); ctx.lineTo(720, 200); ctx.moveTo(80, 400); ctx.lineTo(720, 400); ctx.stroke();
+          LUMEN.type(ctx, 'LEICA · 35MM · RAW', 720, 48, { size: 10.5, weight: 500, align: 'right', color: 'rgba(255,255,255,0.72)', tracking: 1.6 });
+          if (emitSideEffects) setStory('13:36', '【平行宇宙 · 构图取景】极细三分线浮于真实画作前，轻按镜腿即可第一视角拍大片。', 6, acts6);
+        } else if (t < 93.0) {
+          if (t >= 87.2) {
             if (emitSideEffects) once('ch6_mus', () => AudioSys.speak('museum'));
             drawLeicaPointer(ctx, {
               x: 374 - state.yaw * 8, y: 292 + state.pitch * 6,
               tx: 500 - state.yaw * 5, ty: 224 + state.pitch * 4,
-              title: '《星轨漩涡》 · 1989',
-              sub: '调色刀三层厚涂金箔 · 巴黎雨夜手稿',
-              alpha: smooth(69.5, 70.3, t) * (1 - smooth(73.8, 74.4, t)), t, veilStrength: 0.16
+              title: '《星轨漩涡》 · 1989', sub: '调色刀三层厚涂金箔 · 巴黎雨夜手稿',
+              alpha: smooth(87.2, 88.0, t) * (1 - smooth(92.2, 92.9, t)), t, veilStrength: 0.16
             });
           }
-          if (emitSideEffects) setStory('13:35', '展厅驻足两秒，一根极细引线从画布轻起——听完一句策展故事，转身即散。', 5);
-        } else if (t < 80.8) {
-          if (t < 76.4) {
-            if (emitSideEffects) once('ch6_mem', () => AudioSys.earcon('whisper'));
-            drawWhisper(ctx, { alpha: smooth(74.8, 75.3, t) * (1 - smooth(76.1, 76.4, t)), dx: gx, dy: gy, label: '记忆 · 冷柜区', teaser: '燕麦奶鸡蛋', dotColor: '#4ADE80', t });
-            if (emitSideEffects) setStory('15:30', '走进超市冷柜区，自动想起上午 Lin 托带的燕麦奶与早上快吃完的鸡蛋。', 5);
-          } else {
-            if (emitSideEffects) once('ch6_hand', () => AudioSys.speak('milk'));
-            const a = smooth(76.8, 77.4, t) * (1 - smooth(79.9, 80.6, t));
-            drawLeicaPointer(ctx, { x: 332 - state.yaw * 3, y: 196, tx: 266 - state.yaw * 2, ty: 128, title: '0g 蔗糖 · 推荐', sub: '配料纯净 · 已与鸡蛋同步打勾', dotColor: '#4ADE80', align: 'right', alpha: a, t, veilStrength: 0.44 });
-            drawLeicaPointer(ctx, { x: 484 - state.yaw * 3, y: 196, tx: 542 - state.yaw * 2, ty: 128, title: '18g 糖 · 偏甜', sub: '焦糖风味 · 热量较高', dotColor: 'rgba(255,255,255,0.72)', align: 'left', alpha: a, t, veilStrength: 0.44 });
-            if (emitSideEffects) setStory('15:31', '随手拿起两盒燕麦奶对比——无需扫码、无需开口，两行光字悬停在双手上方直接给答案。', 5);
-          }
+          if (emitSideEffects) setStory('13:35', '展厅驻足两秒，一根极细引线从画布轻起——听完一句策展故事，转身即散。', 6, acts6);
+        } else if (t < 95.0) {
+          if (emitSideEffects) once('ch6_mem', () => AudioSys.earcon('whisper'));
+          drawWhisper(ctx, { alpha: smooth(93.1, 93.6, t) * (1 - smooth(94.6, 95.0, t)), dx: gx, dy: gy, label: '记忆 · 冷柜区', teaser: '燕麦奶鸡蛋', dotColor: '#4ADE80', t });
+          if (emitSideEffects) setStory('15:30', '走进超市冷柜区，自动想起上午 Lin 托带的燕麦奶与早上快吃完的鸡蛋。', 6, acts6);
         } else {
-          if (emitSideEffects) once('ch6_home', () => AudioSys.earcon('soft'));
-          const a = smooth(81.2, 81.9, t) * (1 - smooth(83.2, 83.9, t));
-          if (a > 0.02) {
-            LUMEN.veil(ctx, 400, 512, 240, 62, 0.44);
-            LUMEN.type(ctx, '今日 18 张展馆照已静默归档 · 晚安', 400, 512, { size: 14, weight: 300, align: 'center', color: 'rgba(255,255,255,0.88)', alpha: a, tracking: 0.8 });
-          }
-          if (emitSideEffects) setStory('20:30', '一天结束，无需整理相册或回看待办——光渐熄，世界归于宁静。', 5);
+          if (emitSideEffects) once('ch6_hand', () => AudioSys.speak('milk'));
+          const a = smooth(95.2, 95.8, t) * (1 - smooth(101.0, 101.7, t));
+          drawLeicaPointer(ctx, { x: 332 - state.yaw * 3, y: 196, tx: 266 - state.yaw * 2, ty: 128, title: '0g 蔗糖 · 推荐', sub: '配料纯净 · 已与鸡蛋同步打勾', dotColor: '#4ADE80', align: 'right', alpha: a, t, veilStrength: 0.44 });
+          drawLeicaPointer(ctx, { x: 484 - state.yaw * 3, y: 196, tx: 542 - state.yaw * 2, ty: 128, title: '18g 糖 · 偏甜', sub: '焦糖风味 · 热量较高', dotColor: 'rgba(255,255,255,0.72)', align: 'left', alpha: a, t, veilStrength: 0.44 });
+          if (emitSideEffects) setStory('15:31', '随手拿起两盒燕麦奶对比——无需扫码、无需开口，两行光字悬停在双手上方直接给答案。', 6, acts6);
+        }
+      } else {
+        // ACT 08 · EVENING HOMECOMING (3 Parallel Universes: Highball Ritual / Desk 3D Familiar 6DoF / 0% Zen)
+        const acts7 = [
+          { id: 'u7r', label: '微醺调酒仪式', primary: state.u7 === 'ritual', onClick: () => { state.u7 = 'ritual'; AudioSys.earcon('soft'); } },
+          { id: 'u7f', label: '桌面 3D 小光灵', primary: state.u7 === 'familiar', onClick: () => { state.u7 = 'familiar'; AudioSys.earcon('sky'); } },
+          { id: 'u7z', label: '0% 熄屏冥想', primary: state.u7 === 'zen', onClick: () => { state.u7 = 'zen'; } }
+        ];
+        if (state.u7 === 'familiar') {
+          drawDeskFamiliar6DoF(ctx, { alpha: 1, t });
+          if (emitSideEffects) setStory('20:20', '【平行宇宙 · 桌面 6DoF 摆件】注视桌面即浮现 3D 呼吸小光灵与今日总结，离目归零。', 7, acts7);
+        } else if (state.u7 === 'zen') {
+          if (emitSideEffects) setStory('20:30', '【平行宇宙 · 0% 熄屏】光彻底退场，世界只剩暖灯、热茶与宁静。', 7, acts7);
+        } else {
+          if (emitSideEffects) once('ch8_home', () => AudioSys.earcon('soft'));
+          drawEveningRitual(ctx, { alpha: smooth(102.4, 103.2, t) * (1 - smooth(117.0, 117.9, t)), dx: gx, dy: gy, t });
+          if (emitSideEffects) setStory('20:15', '回到家，3 步微醺调酒指引与爵士黑胶轻轻伴随——相册静默归档，光渐熄。', 7, acts7);
         }
       }
     }
@@ -1309,9 +1665,8 @@
       const gy = clamp((state.pitch - state.gimbalPitch) * 9.0, -45, 45);
 
       const t = state.t;
-      const heldLift = (t >= 76.2 && t <= 80.5) ? smooth(76.2, 77.1, t) * (1 - smooth(79.8, 80.5, t)) : 0;
+      const heldLift = (t >= 94.8 && t <= 101.6 && state.u6 === 'live') ? smooth(94.8, 95.6, t) * (1 - smooth(100.8, 101.6, t)) : 0;
 
-      // SINGLE-PASS GPU DRAW: Reality + Optical HUD directly onto mainCtx!
       mainCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
       if (state.opticOnly) {
         mainCtx.fillStyle = '#000000';
@@ -1321,7 +1676,6 @@
       }
       renderHudLayer(mainCtx, t, gx, gy, true);
 
-      // Zero-layout GPU transform scrubber + integer-second clock update!
       elFill.style.transform = `scaleX(${(t / DURATION).toFixed(4)})`;
       const secInt = t | 0;
       if (secInt !== state.lastSec) {
@@ -1350,6 +1704,11 @@
       elSound.classList.toggle('active', AudioSys.enabled);
       elSound.textContent = AudioSys.enabled ? '有声' : '静音';
     });
+    elAnchor.addEventListener('click', () => {
+      state.anchorMode = !state.anchorMode;
+      elAnchor.classList.toggle('active', state.anchorMode);
+      AudioSys.earcon(state.anchorMode ? 'sky' : 'soft');
+    });
     elInteract.addEventListener('click', () => {
       state.interact = !state.interact;
       state.playing = !state.interact;
@@ -1374,6 +1733,7 @@
 
     elChaps.forEach((b) => {
       b.addEventListener('click', () => {
+        state.anchorMode = false; elAnchor.classList.remove('active');
         seek(Number(b.dataset.t));
         state.playing = true; state.interact = false;
         elInteract.classList.remove('active'); elPlay.textContent = '❚❚';
@@ -1415,13 +1775,15 @@
       pause() { state.playing = false; },
       play() { state.playing = true; },
       setSpeed(s) { state.speed = s; elSpeed.textContent = `${s}×`; },
+      setBranch(act, val) { state[`u${act}`] = val; },
+      setAnchor(on) { state.anchorMode = !!on; elAnchor.classList.toggle('active', state.anchorMode); },
       setRideDist(m) { state.rideDistM = m; state.rideNavActive = false; },
       setRideNav(on) { state.rideNavActive = !!on; },
       setLin(expanded, replied = false) { state.linExpanded = !!expanded; state.linReplied = !!replied; },
       setKyoto(plan, booked = false) { state.kyotoPlan = plan; state.kyotoBooked = !!booked; },
       setOpticOnly(on) { state.opticOnly = !!on; },
       getState() {
-        return { t: +state.t.toFixed(2), apl: +measureAPL().toFixed(2), rideDistM: state.rideDistM, kyotoPlan: state.kyotoPlan, kyotoBooked: state.kyotoBooked };
+        return { t: +state.t.toFixed(2), apl: +measureAPL().toFixed(2), anchorMode: state.anchorMode };
       },
       getPerf() {
         const s = state.perfSamples.slice().sort((a, b) => a - b);
