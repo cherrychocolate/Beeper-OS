@@ -20,13 +20,17 @@
 | 路径 | 职责 |
 |---|---|
 | [`index.html`](./index.html) | 开箱即用的全自包含 Lumen Sim 交互式光学工作台（GitHub Pages 部署入口） |
+| [`watchface-studio.html`](./watchface-studio.html) | **30° FoV · 1.5m 空间首页与活体 AI 伴侣实验室 (v9.0)**（KuroCat 风格 60fps 弹簧骨骼偶 Snoopy + 红男爵双翼机转头跟随 + `LumenAgentOS` 后台任务/打字机/光雕确认看板 + 六大去模板化 IP 世界与单键微游：404 跑酷 / 变距跳一跳 / 香槟叠叠塔 / 黄金矿工 / 1977 全息合成星球 / J.A.R.V.I.S. LIDAR） |
 | [`AGENTS.md`](./AGENTS.md) | 下游执行模型交接手册、角色任务卡（P1–P9）与裁决优先级 |
 | [`docs/SPEC.md`](./docs/SPEC.md) | 系统 UI 框架宪法规范 |
+| [`docs/HOME-CUSTOMIZATION-SPEC.md`](./docs/HOME-CUSTOMIZATION-SPEC.md) | 30° FoV / 1.5m 空间首页与活体 AI 伴侣设计宪法（v9.0） |
+| [`docs/BRANCH-STATUS-V9.md`](./docs/BRANCH-STATUS-V9.md) | 当前分支 `feat/spatial-home-v9-familiar-os` 工作目标、进展状态与已完成工作清单 |
 | [`docs/adr/001-system-shell-architecture.md`](./docs/adr/001-system-shell-architecture.md) | 四层系统壳、`Z-CORE` / `Z-PANEL-R` 分区与 Stage 模板决策 |
 | [`docs/adr/002-vor-locomotion-pitch-shelves-a2ui.md`](./docs/adr/002-vor-locomotion-pitch-shelves-a2ui.md) | VOR 稳定前进光流、阴天默认基准与具身光灵 A2UI 协议 |
 | [`docs/adr/003-marker-based-windows-and-proactive-chain.md`](./docs/adr/003-marker-based-windows-and-proactive-chain.md) | 多 DoF 主动链路、One Day 右上圆标、Always-On 伴随与 6DoF 标靶互斥窗口 |
 | [`docs/adr/004-live-multimodal-ai-and-6dof-slam.md`](./docs/adr/004-live-multimodal-ai-and-6dof-slam.md) | 真实 6DoF SLAM 立体标靶、零残留圆标、多态可变高 Live AI 与居中优先 VUI |
 | [`docs/adr/005-ergonomic-pitch-context-gating.md`](./docs/adr/005-ergonomic-pitch-context-gating.md) | 俯仰垂直货架上下文隔离与人因角度阈值校准（`-22°/+18°/±18°`） |
+| [`docs/adr/007-spatial-home-face-customization-and-ring-interaction.md`](./docs/adr/007-spatial-home-face-customization-and-ring-interaction.md) | 空间首页 v9.0 架构决策：KuroCat 弹簧骨骼偶、Living Familiar Agent OS 与单键微游 |
 | [`design/tokens.json`](./design/tokens.json) | 唯一视觉与人因真相源 v2.3 |
 | [`src/contracts/index.ts`](./src/contracts/index.ts) | 五层解耦 TypeScript 接口契约 |
 | [`src/lumen/lumen-kit.js`](./src/lumen/lumen-kit.js) | 系统 UI 框架参考内核 v2.3（32 个受控组件与线性 APL 计量） |
