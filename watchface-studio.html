@@ -3259,6 +3259,9 @@ const WorldPokemon = {
   curPadIdx: 0,
   charging: false,
   charge: 0,
+  // Smooth idle-facing-user (0, front sprite) -> hop-turn spin -> battle/play (1, real back sprite)!
+  turnAmt: 0,
+  turnTarget: 0,
   turnHop: 0,
   // Classic Pokémon anime charred half-ash-gray fail state + curling smoke!
   charredT: 0,
@@ -3303,7 +3306,7 @@ const WorldPokemon = {
 
   getAgentAnchor() { return this._agentAnchor; },
 
-  onEnter() { this._resetPads(); },
+  onEnter() { this._resetPads(); this.turnAmt = 0; this.turnTarget = 0; },
 
   _nextPokemonForPad(padNumber) {
     if (!this.rosterBag || this.rosterBag.length === 0) {
@@ -3519,6 +3522,7 @@ const WorldPokemon = {
     }
     if (!this.game.active) {
       this.game.active = true;
+      this.turnTarget = 1;
       this.turnHop = 1.0;
       app._syncControlsUI();
     }
@@ -3562,9 +3566,11 @@ const WorldPokemon = {
   startGame(app) {
     this._resetPads();
     this.game.active = true;
+    this.turnAmt = 0;
+    this.turnTarget = 1;
     this.turnHop = 1.0;
     const wNote = app.state.weather === 'rain' ? '雨天十万伏特强化' : (app.state.weather === 'snow' ? '雪天低重力' : '晴日草甸');
-    app.toast(`皮卡丘蓄势待发 (${wNote}) · 跳上平台与 36 只宝可梦展开 1 回合 PvP 对战！`);
+    app.toast(`皮卡丘跃起转身进入战斗状态 (${wNote}) · 跳上平台与 36 只宝可梦展开 1 回合 PvP！`);
   },
 
   stopGame() {
@@ -3573,7 +3579,8 @@ const WorldPokemon = {
     this.charge = 0;
     this.battle.active = false;
     this.charredT = 0;
-    this.turnHop = 0.8;
+    this.turnTarget = 0;
+    this.turnHop = 1.0;
   },
 
   renderGL() {
@@ -3896,7 +3903,10 @@ const WorldPokemon = {
     // ---- 4. HOLD-RELEASE CHARGE, JUMP-JUMP PHYSICS & 1-ROUND PVP BATTLE STEP ----
     const agentMood = (app && app.agentOS) ? app.agentOS.getMood() : 'idle';
     if (this.charging) this.charge = Math.min(1.0, this.charge + dt * 0.88);
-    if (this.turnHop > 0) this.turnHop = Math.max(0, this.turnHop - dt * 3.1);
+    // Crisp ~0.42s hop-turn progression: 0 = front facing user, 1 = real back facing platforms/battle!
+    if (this.turnAmt < this.turnTarget) this.turnAmt = Math.min(this.turnTarget, this.turnAmt + dt * 2.35);
+    else if (this.turnAmt > this.turnTarget) this.turnAmt = Math.max(this.turnTarget, this.turnAmt - dt * 2.35);
+    if (this.turnHop > 0) this.turnHop = Math.max(0, this.turnHop - dt * 2.35);
     if (this.charredT > 0) this.charredT = Math.max(0, this.charredT - dt);
     if (this.charredFlashT > 0) this.charredFlashT = Math.max(0, this.charredFlashT - dt);
 
@@ -4154,19 +4164,37 @@ const WorldPokemon = {
     const pikaX = pPt.x + battleOffX + shiverX;
     const pikaY = pPt.y - 34 - arcH - turnHopY - moodBounce + squashOffset + battleOffY + slumpY;
 
-    // Draw authentic Gen-5 animated BACK-VIEW Pikachu (43x49 aspect -> 65x74)!
-    const pikaBackImg = (assets.pikachu_back && assets.pikachu_back.complete && assets.pikachu_back.naturalWidth)
-      ? assets.pikachu_back
-      : assets.pikachu_sheet;
-    const pikaW = pikaBackImg === assets.pikachu_back ? 65 : 78;
-    const pikaH = pikaBackImg === assets.pikachu_back ? 74 : 78;
+    // Smooth hop-turn animation:
+    // turnAmt = 0 (idle) -> front-facing assets.pikachu_sheet smiling at user;
+    // turnAmt = 0 -> 1 (game start) -> mid-air spin crossing scaleX=0 into real back-view assets.pikachu_back!
+    const easedTurn = smoothstep(0, 1, this.turnAmt);
+    const turnCos = Math.cos(easedTurn * Math.PI);
+    const showBack = turnCos < 0;
+    const turnSx = Math.max(0.10, Math.abs(turnCos));
+    const hasBackImg = Boolean(assets.pikachu_back && assets.pikachu_back.complete && assets.pikachu_back.naturalWidth);
+    const activePikaImg = (showBack && hasBackImg) ? assets.pikachu_back : assets.pikachu_sheet;
+    const pikaW = (showBack && hasBackImg) ? 65 : 82;
+    const pikaH = (showBack && hasBackImg) ? 74 : 82;
+
+    // Electric spin aura ring mid-turn as Pikachu hops around into battle stance!
+    if (easedTurn > 0.06 && easedTurn < 0.94 && pPt.vis * globalAlpha > 0.02) {
+      const spinA = Math.sin(easedTurn * Math.PI) * pPt.vis * globalAlpha * 0.85;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255, 229, 127, ${spinA})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(pikaX, pikaY + 8, 28 + easedTurn * 8, 9, -0.15, 0, Math.PI * 1.65);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.save();
     ctx.translate(pikaX, pikaY);
-    if (this.charging) ctx.rotate(0.12 * this.charge);
-    else if (this.leap.active) ctx.rotate(0.11);
+    if (showBack && this.charging) ctx.rotate(0.12 * this.charge);
+    else if (showBack && this.leap.active) ctx.rotate(0.11);
     else if (isCharred) ctx.rotate(Math.sin(time * 10) * 0.06);
-    ctx.scale(chargeSx, chargeSy);
+    ctx.scale(turnSx * chargeSx, chargeSy);
     if (isCharred) {
       // Classic Pokémon anime charred / electrocuted half-ash-gray tone (legible on additive optical glass!)
       ctx.filter = this.charredFlashT > 0.12
@@ -4174,7 +4202,7 @@ const WorldPokemon = {
         : 'grayscale(100%) brightness(0.64) contrast(1.32)';
     }
     const fps = isCharred ? 4 : (this.leap.active ? 22 : (this.battle.active ? 16 : (agentMood === 'working' ? 18 : 11)));
-    drawSpriteFrame(ctx, pikaBackImg, time * fps, 24, 0, 0, pikaW, pikaH, false, pPt.vis * globalAlpha);
+    drawSpriteFrame(ctx, activePikaImg, time * fps, 24, 0, 0, pikaW, pikaH, false, pPt.vis * globalAlpha);
     ctx.filter = 'none';
     ctx.restore();
 
