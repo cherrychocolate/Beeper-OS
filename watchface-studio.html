@@ -862,6 +862,7 @@ class LumenWebGL {
       uniform float uPixelRatio;
       uniform float uTwinkle;
       uniform float uWaveY;
+      uniform float uSizeScale;
       out vec3 vColor;
       out float vAlpha;
       out float vDefocus;
@@ -874,8 +875,8 @@ class LumenWebGL {
         float dist = max(0.35, -mv.z);
         float defocus = clamp(abs(dist - uFocalDist) * 2.2, 0.0, 1.0);
         vDefocus = defocus;
-        float sz = (aSize * 1.55 * (1.0 + defocus * 1.35 + waveBoost * 0.65)) * (2.1 / dist) * uPixelRatio;
-        gl_PointSize = clamp(sz, 2.2, 48.0);
+        float sz = (aSize * 1.55 * max(0.25, uSizeScale) * (1.0 + defocus * 1.35 + waveBoost * 0.65)) * (2.1 / dist) * uPixelRatio;
+        gl_PointSize = clamp(sz, 1.6, 48.0);
         vColor = aColor * (1.18 + waveBoost * 0.85);
         vAlpha = mix(1.0, tw, uTwinkle) * mix(1.0, 0.58, defocus) * (1.0 + waveBoost * 0.5);
       }`,
@@ -1343,7 +1344,7 @@ class LumenWebGL {
     gl.colorMask(true, true, true, true);
   }
 
-  drawBokeh(vaoObj, mv, time, globalAlpha, focalDist = 1.9, twinkle = 0.65, waveY = -99) {
+  drawBokeh(vaoObj, mv, time, globalAlpha, focalDist = 1.9, twinkle = 0.65, waveY = -99, sizeScale = 1.0) {
     const gl = this.gl;
     gl.useProgram(this.bokehProg);
     gl.disable(gl.DEPTH_TEST);
@@ -1355,6 +1356,7 @@ class LumenWebGL {
     gl.uniform1f(gl.getUniformLocation(this.bokehProg, 'uPixelRatio'), this.canvas.width / 800);
     gl.uniform1f(gl.getUniformLocation(this.bokehProg, 'uTwinkle'), twinkle);
     gl.uniform1f(gl.getUniformLocation(this.bokehProg, 'uWaveY'), waveY);
+    gl.uniform1f(gl.getUniformLocation(this.bokehProg, 'uSizeScale'), sizeScale);
     gl.uniform1f(gl.getUniformLocation(this.bokehProg, 'uGlobalAlpha'), globalAlpha);
     gl.bindVertexArray(vaoObj.vao);
     gl.drawArrays(gl.POINTS, 0, vaoObj.count);
@@ -3197,13 +3199,58 @@ const _PKXMSW = {
 };
 
 // ============================================================================
-// WORLD 2: POKÉMON — 《Nintendo Poké-Diorama · 精灵球浮石岛链「跳一跳」》
+// WORLD 2: POKÉMON — 《Nintendo Poké-Diorama · 精灵球浮石跳一跳 × 1回合 PvP 对战》
 // ============================================================================
+const POKEMON_ROSTER = [
+  { id: 'bulbasaur',  name: '妙蛙种子', type: 'grass',    typeLabel: '草',   color: '#7CE89A', skill: '飞叶快刀', frames: 16, fw: 37,  fh: 38, drawH: 46, tier: 1 },
+  { id: 'charmander', name: '小火龙',   type: 'fire',     typeLabel: '火',   color: '#FF8A54', skill: '喷射火花', frames: 16, fw: 41,  fh: 42, drawH: 48, tier: 1 },
+  { id: 'squirtle',   name: '杰尼龟',   type: 'water',    typeLabel: '水',   color: '#74D8FF', skill: '高压水枪', frames: 16, fw: 39,  fh: 43, drawH: 48, tier: 1 },
+  { id: 'jigglypuff', name: '胖丁',     type: 'fairy',    typeLabel: '妖精', color: '#FFB8DF', skill: '魅惑之声', frames: 16, fw: 47,  fh: 46, drawH: 46, tier: 1 },
+  { id: 'meowth',     name: '喵喵',     type: 'normal',   typeLabel: '一般', color: '#FFE4A8', skill: '聚宝功',   frames: 16, fw: 48,  fh: 65, drawH: 52, tier: 1 },
+  { id: 'psyduck',    name: '可达鸭',   type: 'water',    typeLabel: '水',   color: '#FFE066', skill: '念力水波', frames: 16, fw: 39,  fh: 46, drawH: 48, tier: 1 },
+  { id: 'growlithe',  name: '卡蒂狗',   type: 'fire',     typeLabel: '火',   color: '#FF985C', skill: '火焰轮',   frames: 16, fw: 56,  fh: 49, drawH: 50, tier: 1 },
+  { id: 'abra',       name: '凯西',     type: 'psychic',  typeLabel: '超能', color: '#FF9AE2', skill: '幻象光线', frames: 16, fw: 62,  fh: 53, drawH: 50, tier: 1 },
+  { id: 'machop',     name: '腕力',     type: 'fighting', typeLabel: '格斗', color: '#FFA46B', skill: '空手劈',   frames: 16, fw: 50,  fh: 50, drawH: 50, tier: 1 },
+  { id: 'slowpoke',   name: '呆呆兽',   type: 'water',    typeLabel: '水',   color: '#FFA8CE', skill: '水之波动', frames: 16, fw: 65,  fh: 54, drawH: 48, tier: 1 },
+  { id: 'magnemite',  name: '小磁怪',   type: 'electric', typeLabel: '电',   color: '#9CE4FF', skill: '电磁波',   frames: 16, fw: 37,  fh: 33, drawH: 42, tier: 1 },
+  { id: 'cubone',     name: '卡拉卡拉', type: 'rock',     typeLabel: '岩石', color: '#E8C692', skill: '骨头回旋', frames: 16, fw: 49,  fh: 43, drawH: 48, tier: 1 },
+  { id: 'magikarp',   name: '鲤鱼王',   type: 'water',    typeLabel: '水',   color: '#FF966E', skill: '超级水溅跃', frames: 16, fw: 47, fh: 64, drawH: 52, tier: 1 },
+  { id: 'ditto',      name: '百变怪',   type: 'normal',   typeLabel: '一般', color: '#E0A8FF', skill: '变身撞击', frames: 16, fw: 47,  fh: 32, drawH: 40, tier: 1 },
+  { id: 'togepi',     name: '波克比',   type: 'fairy',    typeLabel: '妖精', color: '#FFF0C2', skill: '摇手指',   frames: 16, fw: 40,  fh: 38, drawH: 42, tier: 1 },
+  { id: 'mudkip',     name: '水跃鱼',   type: 'water',    typeLabel: '水',   color: '#7CE0FF', skill: '泥巴射击', frames: 16, fw: 43,  fh: 49, drawH: 48, tier: 1 },
+  { id: 'piplup',     name: '波加曼',   type: 'water',    typeLabel: '水',   color: '#88E2FF', skill: '泡沫光线', frames: 16, fw: 30,  fh: 41, drawH: 46, tier: 1 },
+  { id: 'wobbuffet',  name: '果然翁',   type: 'psychic',  typeLabel: '超能', color: '#7AC8FF', skill: '镜面反射', frames: 16, fw: 53,  fh: 58, drawH: 54, tier: 2 },
+  { id: 'vaporeon',   name: '水伊布',   type: 'water',    typeLabel: '水',   color: '#7AE8FF', skill: '水流尾',   frames: 16, fw: 50,  fh: 59, drawH: 54, tier: 2 },
+  { id: 'jolteon',    name: '雷伊布',   type: 'electric', typeLabel: '电',   color: '#FFE566', skill: '疯狂伏特', frames: 16, fw: 47,  fh: 49, drawH: 52, tier: 2 },
+  { id: 'flareon',    name: '火伊布',   type: 'fire',     typeLabel: '火',   color: '#FF9254', skill: '闪焰冲锋', frames: 16, fw: 66,  fh: 60, drawH: 54, tier: 2 },
+  { id: 'umbreon',    name: '月亮伊布', type: 'dark',     typeLabel: '恶',   color: '#FFD970', skill: '恶之波动', frames: 16, fw: 43,  fh: 51, drawH: 52, tier: 2 },
+  { id: 'lapras',     name: '拉普拉斯', type: 'ice',      typeLabel: '冰',   color: '#A2F0FF', skill: '急冻光线', frames: 16, fw: 68,  fh: 72, drawH: 60, tier: 2 },
+  { id: 'onix',       name: '大岩蛇',   type: 'rock',     typeLabel: '岩石', color: '#D4D0C4', skill: '落石崩击', frames: 16, fw: 74,  fh: 74, drawH: 62, tier: 2 },
+  { id: 'scizor',     name: '巨钳螳螂', type: 'steel',    typeLabel: '钢',   color: '#FF7070', skill: '子弹拳',   frames: 16, fw: 75,  fh: 73, drawH: 60, tier: 2 },
+  { id: 'gardevoir',  name: '沙奈朵',   type: 'fairy',    typeLabel: '妖精', color: '#A8FFC4', skill: '月亮之力', frames: 16, fw: 71,  fh: 77, drawH: 62, tier: 2 },
+  { id: 'lucario',    name: '路卡利欧', type: 'fighting', typeLabel: '格斗', color: '#78C8FF', skill: '波导弹',   frames: 16, fw: 47,  fh: 63, drawH: 58, tier: 2 },
+  { id: 'gengar',     name: '耿鬼',     type: 'ghost',    typeLabel: '幽灵', color: '#C8A2FF', skill: '暗影球',   frames: 16, fw: 74,  fh: 63, drawH: 58, tier: 3 },
+  { id: 'snorlax',    name: '卡比兽',   type: 'normal',   typeLabel: '一般', color: '#A2D8DF', skill: '泰山压顶', frames: 16, fw: 74,  fh: 75, drawH: 62, tier: 3 },
+  { id: 'blastoise',  name: '水箭龟',   type: 'water',    typeLabel: '水',   color: '#72C8FF', skill: '加农水炮', frames: 16, fw: 70,  fh: 66, drawH: 60, tier: 3 },
+  { id: 'charizard',  name: '喷火龙',   type: 'fire',     typeLabel: '火',   color: '#FF7E42', skill: '喷射火焰', frames: 16, fw: 87,  fh: 89, drawH: 66, tier: 3 },
+  { id: 'gyarados',   name: '暴鲤龙',   type: 'water',    typeLabel: '水',   color: '#6CD4FF', skill: '破坏光线', frames: 16, fw: 102, fh: 84, drawH: 64, tier: 3 },
+  { id: 'dragonite',  name: '快龙',     type: 'dragon',   typeLabel: '龙',   color: '#FFBD66', skill: '龙星群',   frames: 16, fw: 80,  fh: 82, drawH: 64, tier: 3 },
+  { id: 'garchomp',   name: '烈咬陆鲨', type: 'dragon',   typeLabel: '龙',   color: '#7EB0FF', skill: '龙之俯冲', frames: 16, fw: 83,  fh: 80, drawH: 64, tier: 3 },
+  { id: 'mew',        name: '梦幻',     type: 'psychic',  typeLabel: '超能', color: '#FFB8E4', skill: '精神强念', frames: 16, fw: 77,  fh: 53, drawH: 54, tier: 3 },
+  { id: 'mewtwo',     name: '超梦',     type: 'psychic',  typeLabel: '超能', color: '#D4B6FF', skill: '精神击破', frames: 16, fw: 90,  fh: 69, drawH: 64, tier: 3 }
+];
+
+const PIKACHU_MOVES = [
+  { id: 'thunderbolt', label: '十万伏特', icon: '⚡', type: 'electric', color: '#FFE566' },
+  { id: 'irontail',    label: '铁尾',     icon: '✦', type: 'steel',    color: '#D8F2FF' },
+  { id: 'quickattack', label: '电光一闪', icon: '»', type: 'normal',   color: '#FFF6D6' }
+];
+
 const WorldPokemon = {
   id: 'pokemon',
   name: 'Pokémon',
-  subtitle: '可变距多格精灵球跳一跳 · 转身起跳过渡 · 伊布与巴大蝶栖息地',
-  archetype: 'Variable-Distance Multi-Pad Jump-Jump',
+  subtitle: '背影跳一跳 · 36只宝可梦平台驻守 · 1回合 PvP 对战 · 动画焦黑特效',
+  archetype: 'Back-View Jump-Jump + 1-Round PvP Arena',
   defaultDensity: 'balanced',
   defaultScene: 'window',
   defaultEnv: 'overcast',
@@ -3212,67 +3259,246 @@ const WorldPokemon = {
   curPadIdx: 0,
   charging: false,
   charge: 0,
-  // Smooth idle-facing-user (0) -> playing-facing-pads (1) hop-turn transition!
-  turnAmt: 0,
-  turnTarget: 0,
   turnHop: 0,
-  missWobbleT: 0,
+  // Classic Pokémon anime charred half-ash-gray fail state + curling smoke!
+  charredT: 0,
+  charredFlashT: 0,
+  charredSmoke: [],
+  koBursts: [],
+  rosterBag: [],
   leap: { active: false, t: 0, sx: 0, sy: 0, tx: 0, ty: 0, dist: 0 },
   camOffset: { x: 0, y: 0, tx: 0, ty: 0 },
   score: 0,
+  wins: 0,
   combo: 0,
   stage: 1,
   bolts: [],
   topFlash: 0,
   eeveeCheerT: 0,
   pollen: Array.from({ length: 18 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1 })),
+  // 1-Round PvP Battle State!
+  battle: {
+    active: false,
+    padIdx: -1,
+    enemy: null,
+    phase: 'select', // 'select' | 'clash' | 'lost'
+    phaseT: 0,
+    moveIdx: 0,
+    gaugePos: 0.5,
+    gaugeDir: 1,
+    playerHp: 100,
+    playerHpTarget: 100,
+    enemyHp: 100,
+    enemyHpTarget: 100,
+    result: null, // 'win' | 'lose'
+    chosenMove: null,
+    effText: '',
+    counterFired: false,
+    fxParticles: [],
+    btnRects: [],
+    rematchRect: null
+  },
   _agentAnchor: { x: 485, y: 390, accent: '#FFD43B', worldId: 'pokemon' },
   game: { active: false },
 
   getAgentAnchor() { return this._agentAnchor; },
 
-  onEnter() { this._resetPads(); this.turnAmt = 0; this.turnTarget = 0; },
+  onEnter() { this._resetPads(); },
 
-  _spawnPadAfter(tail, forceTier = null) {
-    // True WeChat Jump-Jump variable distances: 1-step close (~70px), 2-step medium (~114px), 3-step far (~162px)!
+  _nextPokemonForPad(padNumber) {
+    if (!this.rosterBag || this.rosterBag.length === 0) {
+      // Build a fresh shuffled bag of all 36 Pokémon!
+      const pool = POKEMON_ROSTER.slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      // Put a friendly starter/classic near the front of the first bag
+      if (padNumber <= 2) {
+        const idx = pool.findIndex(p => p.tier === 1);
+        if (idx > 0) [pool[0], pool[idx]] = [pool[idx], pool[0]];
+      }
+      this.rosterBag = pool;
+    }
+    return this.rosterBag.pop();
+  },
+
+  _moveEffectiveness(moveId, enemy, weather) {
+    if (!enemy) return { mult: 1.0, label: '均势' };
+    const t = enemy.type;
+    let mult = 1.0;
+    if (moveId === 'thunderbolt') {
+      if (t === 'water' || enemy.id === 'charizard' || enemy.id === 'dragonite' || enemy.id === 'lapras') mult = 2.0;
+      else if (t === 'rock' || t === 'dragon' || t === 'electric') mult = 0.55;
+      else if (t === 'grass') mult = 0.78;
+      if (weather === 'rain') mult += 0.35;
+    } else if (moveId === 'irontail') {
+      if (t === 'rock' || t === 'ice' || t === 'fairy') mult = 2.0;
+      else if (t === 'normal' || t === 'grass' || t === 'dragon') mult = 1.3;
+      else if (t === 'water' || t === 'fire' || t === 'steel' || t === 'electric') mult = 0.68;
+    } else if (moveId === 'quickattack') {
+      if (t === 'psychic' || t === 'ghost' || t === 'fighting' || t === 'dark' || t === 'fire' || t === 'grass') mult = 1.75;
+      else if (t === 'rock' || t === 'steel') mult = 0.68;
+      else mult = 1.1;
+    }
+    const label = mult >= 1.65 ? '效果绝佳' : (mult <= 0.75 ? '效果一般' : '均衡克制');
+    return { mult, label };
+  },
+
+  _triggerCharred(duration = 3.2) {
+    this.charredT = duration;
+    this.charredFlashT = 0.32;
+    this.charredSmoke = [];
+    for (let i = 0; i < 12; i++) {
+      this.charredSmoke.push({
+        ox: (Math.random() - 0.5) * 32,
+        oy: -10 - Math.random() * 24,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -18 - Math.random() * 22,
+        r: 4.5 + Math.random() * 5.5,
+        life: 0.7 + Math.random() * 0.8,
+        maxLife: 1.5,
+        curl: Math.random() * Math.PI * 2
+      });
+    }
+  },
+
+  _startBattle(padIdx, app) {
+    const pad = this.pads[padIdx];
+    if (!pad || !pad.pokemon || pad.defeated) return;
+    const enemy = pad.pokemon;
+    // Pre-focus move 0 (user can scrub ←/→ or click any of the 3 moves!)
+    this.battle = {
+      active: true,
+      padIdx,
+      enemy,
+      phase: 'select',
+      phaseT: 0,
+      moveIdx: 0,
+      gaugePos: 0.18,
+      gaugeDir: 1,
+      playerHp: 100,
+      playerHpTarget: 100,
+      enemyHp: 100,
+      enemyHpTarget: 100,
+      result: null,
+      chosenMove: null,
+      effText: '',
+      counterFired: false,
+      fxParticles: [],
+      btnRects: [],
+      rematchRect: null
+    };
+    app.audio.playZap();
+    app.toast(`⚔ 遭遇野生 ${enemy.name}（${enemy.typeLabel}系）· 选择招式并在金区出手赢下 1 回合 PvP！`);
+    app._syncControlsUI();
+  },
+
+  _executeBattleMove(app) {
+    const b = this.battle;
+    if (!b.active || b.phase !== 'select') return;
+    const move = PIKACHU_MOVES[b.moveIdx];
+    const weather = app ? app.state.weather : 'clear';
+    const eff = this._moveEffectiveness(move.id, b.enemy, weather);
+    // Accuracy: 1.0 at dead center (0.5), 0.0 at far edges (0 or 1)
+    const acc = clamp(1 - Math.abs(b.gaugePos - 0.5) * 2, 0, 1);
+    const crit = acc >= 0.66;
+    const rawDmg = Math.round(58 * eff.mult * (0.45 + 0.85 * acc));
+    const win = rawDmg >= 92 || (eff.mult >= 1.65 && acc >= 0.36) || (crit && eff.mult >= 1.0);
+
+    b.chosenMove = move;
+    b.phase = 'clash';
+    b.phaseT = 0;
+    b.counterFired = false;
+    b.result = win ? 'win' : 'lose';
+    b.enemyHpTarget = win ? 0 : Math.max(18, 100 - Math.min(76, rawDmg));
+    b.playerHpTarget = win ? 100 : 0;
+    b.effText = crit ? `${eff.label} · 击中要害！` : eff.label;
+    b.fxParticles = [];
+
+    if (move.id === 'thunderbolt') app.audio.playZap();
+    else app.audio.playMarimba(win ? 3 : 1);
+  },
+
+  _spawnPadAfter(tail, padNum, forceTier = null) {
+    // True WeChat Jump-Jump variable distances: 1-step close (~76px), 2-step medium (~118px), 3-step far (~162px)!
     const tier = forceTier || (Math.random() < 0.34 ? 1 : (Math.random() < 0.68 ? 2 : 3));
-    const stepDists = { 1: 68 + Math.random() * 14, 2: 108 + Math.random() * 18, 3: 152 + Math.random() * 20 };
+    const stepDists = { 1: 76 + Math.random() * 14, 2: 114 + Math.random() * 18, 3: 154 + Math.random() * 20 };
     const d = stepDists[tier];
-    // Constant isometric diagonal direction vector (cos ≈ 0.952, sin ≈ -0.306)
     const dirX = 0.952, dirY = -0.306;
-    const baseR = tier === 1 ? 34 : (tier === 2 ? 29 : 25);
+    const baseR = tier === 1 ? 35 : (tier === 2 ? 30 : 27);
     const special = (Math.random() < 0.24) ? 'gold' : 'normal';
     return {
       wx: tail.wx + dirX * d,
       wy: tail.wy + dirY * d,
-      r: Math.max(21, baseR - (this.stage >= 3 ? 3 : 0)),
+      r: Math.max(23, baseR - (this.stage >= 3 ? 2 : 0)),
       tier,
       special,
-      seed: tail.seed + 1.37
+      seed: tail.seed + 1.37,
+      pokemon: this._nextPokemonForPad(padNum),
+      defeated: false
     };
   },
 
   _resetPads() {
-    const p0 = { wx: 0, wy: 0, r: 36, tier: 1, special: 'normal', seed: 1.1 };
-    const p1 = this._spawnPadAfter(p0, 1); // Start with an inviting 1-step close pad
-    const p2 = this._spawnPadAfter(p1, 2); // Followed by a 2-step medium pad
-    const p3 = this._spawnPadAfter(p2, 3); // Followed by a 3-step far leap pad!
-    const p4 = this._spawnPadAfter(p3, 1);
+    this.rosterBag = [];
+    const p0 = { wx: 0, wy: 0, r: 36, tier: 1, special: 'normal', seed: 1.1, pokemon: null, defeated: true };
+    const p1 = this._spawnPadAfter(p0, 1, 1);
+    const p2 = this._spawnPadAfter(p1, 2, 2);
+    const p3 = this._spawnPadAfter(p2, 3, 3);
+    const p4 = this._spawnPadAfter(p3, 4, 1);
     this.pads = [p0, p1, p2, p3, p4];
     this.curPadIdx = 0;
     this.charging = false;
     this.charge = 0;
-    this.missWobbleT = 0;
+    this.charredT = 0;
+    this.charredFlashT = 0;
+    this.charredSmoke = [];
+    this.koBursts = [];
     this.leap = { active: false, t: 0, sx: 0, sy: 0, tx: 0, ty: 0, dist: 0 };
     this.camOffset = { x: 0, y: 0, tx: 0, ty: 0 };
     this.score = 0;
+    this.wins = 0;
     this.combo = 0;
     this.stage = 1;
     this.bolts = [];
     this.eeveeCheerT = 0;
+    this.battle.active = false;
+  },
+
+  onRingStep(app, dir) {
+    if (this.battle.active && this.battle.phase === 'select') {
+      this.battle.moveIdx = (this.battle.moveIdx + dir + PIKACHU_MOVES.length) % PIKACHU_MOVES.length;
+      app.audio.playMarimba(this.battle.moveIdx);
+      return true;
+    }
+    return false;
   },
 
   onRingMove(app, idx) { app.audio.playMarimba(idx); },
+
+  handleCanvasClick(lx, ly, app) {
+    if (!this.battle.active) return false;
+    const b = this.battle;
+    if (b.phase === 'select' && b.btnRects) {
+      for (let i = 0; i < b.btnRects.length; i++) {
+        const r = b.btnRects[i];
+        if (lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h) {
+          b.moveIdx = i;
+          this._executeBattleMove(app);
+          return true;
+        }
+      }
+    } else if (b.phase === 'lost' && b.rematchRect) {
+      const r = b.rematchRect;
+      if (lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h) {
+        this.charredT = 0;
+        this._startBattle(b.padIdx, app);
+        return true;
+      }
+    }
+    return false;
+  },
 
   onSpaceDown(app) {
     if (this.leap.active) return;
@@ -3280,23 +3506,33 @@ const WorldPokemon = {
       app.agentOS.resolveConfirm(true, app);
       return;
     }
+    // If currently in 1-round PvP battle!
+    if (this.battle.active) {
+      if (this.battle.phase === 'select') {
+        this._executeBattleMove(app);
+      } else if (this.battle.phase === 'lost') {
+        // Shake off the charred ash and rematch!
+        this.charredT = 0;
+        this._startBattle(this.battle.padIdx, app);
+      }
+      return;
+    }
     if (!this.game.active) {
       this.game.active = true;
-      this.turnTarget = 1;
       this.turnHop = 1.0;
       app._syncControlsUI();
     }
+    // Pressing Space while charred shakes off the ash so player is never stuck!
+    if (this.charredT > 0) this.charredT = 0;
     this.charging = true;
     this.charge = 0.04;
   },
 
   onSpaceUp(app) {
-    if (!this.charging || this.leap.active) return;
+    if (this.battle.active || !this.charging || this.leap.active) return;
     this.charging = false;
     const cur = this.pads[this.curPadIdx];
     if (!cur) return;
-    // TRUE physical charge-to-distance curve (NOT locked to next pad's distance!)
-    // Allows 1-step (short), 2-step (medium), 3-step (far), OR skipping a pad for DOUBLE LEAP!
     const dirX = 0.952, dirY = -0.306;
     const jumpDist = 42 + this.charge * 238;
     this.leap = {
@@ -3313,6 +3549,10 @@ const WorldPokemon = {
   },
 
   triggerAction(app) {
+    if (this.battle.active) {
+      this.onSpaceDown(app);
+      return;
+    }
     if (this.leap.active) return;
     this.onSpaceDown(app);
     this.charge = 0.36;
@@ -3322,18 +3562,18 @@ const WorldPokemon = {
   startGame(app) {
     this._resetPads();
     this.game.active = true;
-    this.turnTarget = 1;
     this.turnHop = 1.0;
-    const wNote = app.state.weather === 'rain' ? '雨天导电 +50%' : (app.state.weather === 'snow' ? '雪天低重力' : '晴日草甸');
-    app.toast(`皮卡丘转身面向浮石 (${wNote}) · 1格/2格/3格可变距，蓄满可连跳两格！`);
+    const wNote = app.state.weather === 'rain' ? '雨天十万伏特强化' : (app.state.weather === 'snow' ? '雪天低重力' : '晴日草甸');
+    app.toast(`皮卡丘蓄势待发 (${wNote}) · 跳上平台与 36 只宝可梦展开 1 回合 PvP 对战！`);
   },
 
   stopGame() {
     this.game.active = false;
     this.charging = false;
     this.charge = 0;
-    this.turnTarget = 0;
-    this.turnHop = 1.0;
+    this.battle.active = false;
+    this.charredT = 0;
+    this.turnHop = 0.8;
   },
 
   renderGL() {
@@ -3653,32 +3893,28 @@ const WorldPokemon = {
       }
     }
 
-    // ---- 4. HOLD-RELEASE CHARGE, TURNAROUND TRANSITION & MULTI-PAD JUMP-JUMP PHYSICS ----
+    // ---- 4. HOLD-RELEASE CHARGE, JUMP-JUMP PHYSICS & 1-ROUND PVP BATTLE STEP ----
     const agentMood = (app && app.agentOS) ? app.agentOS.getMood() : 'idle';
     if (this.charging) this.charge = Math.min(1.0, this.charge + dt * 0.88);
-    if (this.missWobbleT > 0) this.missWobbleT = Math.max(0, this.missWobbleT - dt);
-
-    // Smooth hop-turn transition: idle (0 = facing user) <-> playing (1 = facing diagonally toward upcoming pads!)
-    this.turnAmt = lerp(this.turnAmt, this.turnTarget, Math.min(1, dt * 8.5));
-    if (Math.abs(this.turnAmt - this.turnTarget) < 0.01) this.turnAmt = this.turnTarget;
     if (this.turnHop > 0) this.turnHop = Math.max(0, this.turnHop - dt * 3.1);
+    if (this.charredT > 0) this.charredT = Math.max(0, this.charredT - dt);
+    if (this.charredFlashT > 0) this.charredFlashT = Math.max(0, this.charredFlashT - dt);
 
     const toScreen = (wx, wy) => {
       const rx = wx - this.camOffset.x, ry = wy - this.camOffset.y;
-      return parallaxPoint(478 + rx, 488 + ry, 1.42 + Math.max(0, -ry) * 0.008, cam);
+      return parallaxPoint(466 + rx, 476 + ry, 1.42 + Math.max(0, -ry) * 0.008, cam);
     };
 
     if (this.leap.active) {
       this.leap.t += dt * (weather === 'snow' ? 1.55 : 2.05);
       if (this.leap.t >= 1) {
         this.leap.active = false;
-        // Check landing against ANY upcoming pad (+1, +2, +3) so player can execute a DOUBLE LEAP SKIP!
         let landedIdx = -1;
         let bestErr = 999;
         for (let k = this.curPadIdx + 1; k < Math.min(this.pads.length, this.curPadIdx + 4); k++) {
           const cand = this.pads[k];
           const err = Math.hypot(this.leap.tx - cand.wx, this.leap.ty - cand.wy);
-          if (err < cand.r + 14 && err < bestErr) {
+          if (err < cand.r + 16 && err < bestErr) {
             bestErr = err;
             landedIdx = k;
           }
@@ -3686,7 +3922,7 @@ const WorldPokemon = {
         if (landedIdx !== -1) {
           const skipped = landedIdx - this.curPadIdx - 1;
           const targetPad = this.pads[landedIdx];
-          const perfect = bestErr < 13;
+          const perfect = bestErr < 14;
           this.curPadIdx = landedIdx;
           this.combo = (perfect || skipped > 0) ? this.combo + 1 : 1;
           const rainMul = weather === 'rain' ? 1.5 : 1;
@@ -3699,9 +3935,12 @@ const WorldPokemon = {
           if (newStage > this.stage) { this.stage = newStage; app.onStageUp('pokemon', newStage); }
           this.camOffset.tx = targetPad.wx; this.camOffset.ty = targetPad.wy;
           while (this.pads.length < this.curPadIdx + 5) {
-            this.pads.push(this._spawnPadAfter(this.pads[this.pads.length - 1]));
+            this.pads.push(this._spawnPadAfter(this.pads[this.pads.length - 1], this.pads.length));
           }
-          if (perfect || skipped > 0 || goldBonus > 0 || this.stage >= 3) {
+          // If this platform has an undefeated Pokémon, immediately enter 1-round PvP battle!
+          if (targetPad.pokemon && !targetPad.defeated) {
+            this._startBattle(landedIdx, app);
+          } else if (perfect || skipped > 0 || goldBonus > 0 || this.stage >= 3) {
             this.topFlash = 1.0;
             this.eeveeCheerT = 1.0;
             const landPt = toScreen(targetPad.wx, targetPad.wy);
@@ -3710,16 +3949,64 @@ const WorldPokemon = {
               tx: hdr.x - 168, ty: hdr.y - 16, rainBoost: weather === 'rain'
             });
             app.audio.playZap();
-            const tag = skipped > 0 ? `连跳 ${skipped + 1} 格 DOUBLE LEAP` : (goldBonus > 0 ? '金色精灵球 BONUS' : (perfect ? 'PERFECT' : 'BONUS'));
+            const tag = skipped > 0 ? `连跳 ${skipped + 1} 格` : (goldBonus > 0 ? '金色精灵球 BONUS' : (perfect ? 'PERFECT' : 'BONUS'));
             app.toast(`⚡ ${tag} ×${this.combo} (+${pts})`);
           } else {
             app.audio.playMarimba(this.curPadIdx);
           }
         } else {
+          // Missed the platform! Classic Pokémon anime charred half-ash-gray & smoking gag!
           this.combo = 0;
-          this.missWobbleT = 0.65;
-          app.toast('落空啦！观察浮石远近（1格/2格/3格）调整蓄力时长');
+          this._triggerCharred(3.0);
+          app.toast('⚡ 落空劈焦啦！皮卡丘浑身半灰冒烟中… 调整蓄力时长再跳');
           app.audio.playBrassTick();
+        }
+      }
+    }
+
+    // Step 1-round PvP battle choreography
+    if (this.battle.active) {
+      const b = this.battle;
+      b.playerHp = lerp(b.playerHp, b.playerHpTarget, Math.min(1, dt * 8.5));
+      b.enemyHp = lerp(b.enemyHp, b.enemyHpTarget, Math.min(1, dt * 8.5));
+      if (b.phase === 'select') {
+        const speed = 1.15 + Math.min(0.65, this.wins * 0.06);
+        b.gaugePos += b.gaugeDir * speed * dt;
+        if (b.gaugePos >= 1) { b.gaugePos = 1; b.gaugeDir = -1; }
+        if (b.gaugePos <= 0) { b.gaugePos = 0; b.gaugeDir = 1; }
+      } else if (b.phase === 'clash') {
+        b.phaseT += dt;
+        if (b.result === 'lose' && !b.counterFired && b.phaseT >= 0.56) {
+          b.counterFired = true;
+          this._triggerCharred(3.4);
+          app.audio.playBrassTick();
+          app.toast(`💥 被 ${b.enemy.name} 的「${b.enemy.skill}」击中烧焦！按 Space 抖灰重战`);
+        }
+        if (b.result === 'win' && b.phaseT >= 1.18) {
+          const pad = this.pads[b.padIdx];
+          if (pad) {
+            pad.defeated = true;
+            const ep = toScreen(pad.wx, pad.wy);
+            this.koBursts.push({ x: ep.x + 22, y: ep.y - 26, life: 0.72, color: b.enemy.color });
+          }
+          this.wins += 1;
+          const battlePts = Math.round((60 + (b.enemy.tier || 1) * 35) * (weather === 'rain' ? 1.5 : 1) * (this.stage >= 3 ? 2 : 1));
+          this.score += battlePts;
+          this.topFlash = 1.0;
+          this.eeveeCheerT = 1.0;
+          const curP = this.pads[this.curPadIdx];
+          if (curP) {
+            const lp = toScreen(curP.wx, curP.wy);
+            this.bolts.push({ life: 0.65, sx: lp.x, sy: lp.y - 36, tx: hdr.x - 168, ty: hdr.y - 16, rainBoost: weather === 'rain' });
+          }
+          app.audio.playZap();
+          app.toast(`⚡ 对战胜利！击败 ${b.enemy.name} (+${battlePts}) · 蓄力跳向下一只宝可梦！`);
+          b.active = false;
+          app._syncControlsUI();
+        } else if (b.result === 'lose' && b.phaseT >= 1.22) {
+          b.phase = 'lost';
+          b.phaseT = 0;
+          app._syncControlsUI();
         }
       }
     }
@@ -3727,7 +4014,7 @@ const WorldPokemon = {
     this.camOffset.x = lerp(this.camOffset.x, this.camOffset.tx, Math.min(1, dt * 6));
     this.camOffset.y = lerp(this.camOffset.y, this.camOffset.ty, Math.min(1, dt * 6));
 
-    // ---- 5. RENDER 4 VISIBLE VARIABLE-DISTANCE POKÉBALL STEPPING STONES ----
+    // ---- 5. RENDER FLOATING POKÉBALL PLATFORMS + RESIDENT ANIMATED POKÉMON ----
     const curPad = this.pads[this.curPadIdx];
     const curPt = toScreen(curPad.wx, curPad.wy);
 
@@ -3735,14 +4022,16 @@ const WorldPokemon = {
       const pad = this.pads[i];
       const pt = toScreen(pad.wx, pad.wy);
       const isCur = i === this.curPadIdx, isNext = i === this.curPadIdx + 1;
+      const inBattleHere = this.battle.active && this.battle.padIdx === i;
       const squashY = (isCur && this.charging) ? this.charge * 10 : 0;
-      const distFade = i > this.curPadIdx + 2 ? 0.62 : 0.96;
+      const distFade = i > this.curPadIdx + 2 ? 0.65 : 0.96;
       const padA = pt.vis * globalAlpha * (i < this.curPadIdx ? 0.34 : distFade);
-      this._drawPokePlatform(ctx, pt.x, pt.y + squashY, pad.r, {
-        isCur, isNext: isNext || pad.special === 'gold', weather, time, seed: pad.seed, alpha: padA,
+      this._drawPokePlatform(ctx, pt.x, pt.y + squashY, inBattleHere ? pad.r + 7 : pad.r, {
+        isCur, isNext: isNext || pad.special === 'gold' || inBattleHere, weather, time, seed: pad.seed, alpha: padA,
         charging: this.charging, charge: this.charge
       });
-      // Subtle diegetic distance tier pips (1 / 2 / 3 tiny glowing dots) + golden crown glint on special pads!
+
+      // Subtle diegetic distance tier pips + golden crown glint on upcoming pads
       if (i > this.curPadIdx && padA > 0.08) {
         ctx.save();
         ctx.globalAlpha = padA * 0.85;
@@ -3757,9 +4046,71 @@ const WorldPokemon = {
         }
         ctx.restore();
       }
+
+      // Render resident animated Pokémon standing on this platform (unless defeated!)
+      if (pad.pokemon && !pad.defeated && padA > 0.05) {
+        const pk = pad.pokemon;
+        const pImg = assets[`poke_${pk.id}`];
+        const depthScale = isNext || inBattleHere ? 1.0 : (i === this.curPadIdx + 2 ? 0.84 : 0.70);
+        const dh = pk.drawH * depthScale;
+        const dw = dh * (pk.fw / pk.fh);
+
+        // During PvP battle on this pad, enemy steps onto upper-right of the stone facing Pikachu!
+        let ex = pt.x;
+        let ey = pt.y - dh * 0.46 + Math.sin(time * 2.6 + pad.seed) * 1.8;
+        let eScale = 1.0;
+        let eAlpha = padA;
+        let enemyHitFlash = false;
+
+        if (inBattleHere) {
+          ex = pt.x + 24;
+          ey = pt.y - dh * 0.46 - 4 + Math.sin(time * 3.4) * 1.6;
+          const b = this.battle;
+          if (b.phase === 'clash') {
+            if (b.phaseT >= 0.22 && b.phaseT <= 0.54) {
+              // Recoiling from Pikachu's strike!
+              const hitP = (b.phaseT - 0.22) / 0.32;
+              ex += Math.sin(hitP * Math.PI * 5) * 5.5 * (1 - hitP);
+              enemyHitFlash = Math.floor(b.phaseT * 26) % 2 === 0;
+            }
+            if (b.result === 'win' && b.phaseT > 0.62) {
+              // KO Pokéball shrink & dissolve!
+              const koU = clamp((b.phaseT - 0.62) / 0.50, 0, 1);
+              eScale = Math.max(0.05, 1 - koU);
+              eAlpha *= (1 - koU);
+            } else if (b.result === 'lose' && b.phaseT > 0.48 && b.phaseT < 0.88) {
+              // Enemy counterattack lunge toward Pikachu!
+              const lU = Math.sin(((b.phaseT - 0.48) / 0.40) * Math.PI);
+              ex -= lU * 14;
+              ey += lU * 4;
+            }
+          }
+        }
+
+        if (eAlpha > 0.02) {
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.scale(eScale, eScale);
+          if (enemyHitFlash) ctx.filter = 'brightness(2.3) saturate(0.2)';
+          drawSpriteFrame(ctx, pImg, time * (inBattleHere ? 14 : 10) + pad.seed * 3, pk.frames, 0, 0, dw, dh, false, eAlpha);
+          ctx.filter = 'none';
+          ctx.restore();
+
+          // Delicate hovering species tag for the immediate next pad (or active battle)
+          if (isNext && !this.battle.active) {
+            drawCrispText(ctx, `${pk.name}`, ex, ey - dh * 0.52 - 5, {
+              font: '500 10px "PingFang SC", sans-serif',
+              color: pk.color,
+              align: 'center',
+              alpha: padA * 0.90,
+              shadowBlur: 5
+            });
+          }
+        }
+      }
     }
 
-    // ---- 6. PIKACHU WITH SMOOTH IDLE->PLAY HOP-TURN TRANSITION & AGENT MOOD ----
+    // ---- 6. BACK-FACING PIKACHU (SEES PIKACHU'S BACK, STRIPES & ZIGZAG TAIL!) + ANIME CHARRED EFFECT ----
     let pWx = curPad.wx, pWy = curPad.wy, arcH = 0;
     if (this.leap.active) {
       const u = this.leap.t;
@@ -3769,32 +4120,147 @@ const WorldPokemon = {
       arcH = Math.sin(u * Math.PI) * peak;
     }
     const pPt = toScreen(pWx, pWy);
-    const turnHopY = this.turnHop > 0 ? Math.sin(this.turnHop * Math.PI) * 26 : 0;
-    const moodBounce = (agentMood === 'celebrate' ? Math.abs(Math.sin(time * 9)) * 16 : (agentMood === 'working' ? Math.abs(Math.sin(time * 12)) * 3.5 : 0));
-    const wobbleRot = this.missWobbleT > 0 ? Math.sin(this.missWobbleT * 28) * 0.24 * this.missWobbleT : 0;
+    const turnHopY = this.turnHop > 0 ? Math.sin(this.turnHop * Math.PI) * 24 : 0;
+    const moodBounce = (agentMood === 'celebrate' ? Math.abs(Math.sin(time * 9)) * 14 : (agentMood === 'working' ? Math.abs(Math.sin(time * 12)) * 3.5 : 0));
 
-    // Smooth card-flip scaleX through 0 during turnAmt 0 -> 1:
-    // turnAmt=0 (idle) -> facing user (flipX = false, scaleX = +1);
-    // turnAmt=1 (playing) -> turned toward upcoming pads on the right (scaleX = -1, angled forward!)
-    const turnCos = Math.cos(this.turnAmt * Math.PI);
-    const sxMag = Math.max(0.14, Math.abs(turnCos));
-    const facingPads = turnCos < 0;
-    const chargeSx = this.charging ? 1 + this.charge * 0.25 : 1;
-    const chargeSy = this.charging ? 1 - this.charge * 0.28 : 1;
-    const squashOffset = this.charging ? this.charge * 15 : 0;
-    const pikaY = pPt.y - 36 - arcH - turnHopY - moodBounce + squashOffset;
+    // In PvP battle, Pikachu shifts slightly lower-left facing the opponent on upper-right!
+    let battleOffX = 0, battleOffY = 0;
+    if (this.battle.active) {
+      battleOffX = -20;
+      battleOffY = 6;
+      const b = this.battle;
+      if (b.phase === 'clash') {
+        if (b.phaseT < 0.36) {
+          // Pikachu attack lunge toward opponent!
+          const lu = Math.sin((b.phaseT / 0.36) * Math.PI);
+          battleOffX += lu * 18;
+          battleOffY -= lu * 8;
+        } else if (b.result === 'lose' && b.phaseT >= 0.56 && b.phaseT < 0.96) {
+          // Knockback recoil from enemy counterattack!
+          const ku = Math.sin(((b.phaseT - 0.56) / 0.40) * Math.PI);
+          battleOffX -= ku * 12;
+          battleOffY += ku * 4;
+        }
+      }
+    }
+
+    const isCharred = this.charredT > 0;
+    const charredFade = isCharred ? clamp(this.charredT / 0.55, 0, 1) : 0;
+    const shiverX = isCharred ? Math.sin(time * 42) * 1.8 * clamp(this.charredT / 2.2, 0, 1) : 0;
+    const slumpY = isCharred ? 4.5 * charredFade : 0;
+    const chargeSx = this.charging ? 1 + this.charge * 0.24 : (isCharred ? 1.04 : 1);
+    const chargeSy = this.charging ? 1 - this.charge * 0.27 : (isCharred ? 0.92 : 1);
+    const squashOffset = this.charging ? this.charge * 13 : 0;
+    const pikaX = pPt.x + battleOffX + shiverX;
+    const pikaY = pPt.y - 34 - arcH - turnHopY - moodBounce + squashOffset + battleOffY + slumpY;
+
+    // Draw authentic Gen-5 animated BACK-VIEW Pikachu (43x49 aspect -> 65x74)!
+    const pikaBackImg = (assets.pikachu_back && assets.pikachu_back.complete && assets.pikachu_back.naturalWidth)
+      ? assets.pikachu_back
+      : assets.pikachu_sheet;
+    const pikaW = pikaBackImg === assets.pikachu_back ? 65 : 78;
+    const pikaH = pikaBackImg === assets.pikachu_back ? 74 : 78;
 
     ctx.save();
-    ctx.translate(pPt.x, pikaY);
-    if (wobbleRot) ctx.rotate(wobbleRot);
-    // Forward lean when facing pads and charging/leaping!
-    if (facingPads) ctx.rotate(this.charging ? 0.14 * this.charge : (this.leap.active ? 0.12 : 0.04));
-    ctx.scale((facingPads ? -1 : 1) * sxMag * chargeSx, chargeSy);
-    drawSpriteFrame(ctx, assets.pikachu_sheet, time * (this.leap.active ? 22 : (agentMood === 'working' ? 18 : 12)), 24, 0, 0, 86, 86, false, pPt.vis * globalAlpha);
+    ctx.translate(pikaX, pikaY);
+    if (this.charging) ctx.rotate(0.12 * this.charge);
+    else if (this.leap.active) ctx.rotate(0.11);
+    else if (isCharred) ctx.rotate(Math.sin(time * 10) * 0.06);
+    ctx.scale(chargeSx, chargeSy);
+    if (isCharred) {
+      // Classic Pokémon anime charred / electrocuted half-ash-gray tone (legible on additive optical glass!)
+      ctx.filter = this.charredFlashT > 0.12
+        ? 'grayscale(100%) brightness(1.85) contrast(1.4)'
+        : 'grayscale(100%) brightness(0.64) contrast(1.32)';
+    }
+    const fps = isCharred ? 4 : (this.leap.active ? 22 : (this.battle.active ? 16 : (agentMood === 'working' ? 18 : 11)));
+    drawSpriteFrame(ctx, pikaBackImg, time * fps, 24, 0, 0, pikaW, pikaH, false, pPt.vis * globalAlpha);
+    ctx.filter = 'none';
     ctx.restore();
 
-    // Subtle electric cheek sparks when charging OR AI Agent is working/celebrating!
-    if ((this.charging && this.charge > 0.18) || agentMood === 'working' || agentMood === 'celebrate') {
+    // ---- 6B. ANIME CHARRED HALF-ASH-GRAY OVERLAY (CURLY SMOKE, SINGED TUFT, DIZZY STARS & RESIDUAL SPARKS) ----
+    if (isCharred && pPt.vis * globalAlpha > 0.02) {
+      const ca = pPt.vis * globalAlpha * charredFade;
+      // Continuously emit curling anime ash-gray smoke wisps while charred
+      if (Math.random() < dt * 11 && this.charredSmoke.length < 22) {
+        this.charredSmoke.push({
+          ox: (Math.random() - 0.5) * 26,
+          oy: -22 + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.5) * 10,
+          vy: -16 - Math.random() * 18,
+          r: 4 + Math.random() * 5,
+          life: 0.9 + Math.random() * 0.6,
+          maxLife: 1.5,
+          curl: Math.random() * Math.PI * 2
+        });
+      }
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      // 1. Brief anime zap skeleton-flash ring on initial hit
+      if (this.charredFlashT > 0) {
+        const fu = 1 - this.charredFlashT / 0.32;
+        ctx.strokeStyle = `rgba(255, 248, 200, ${(1 - fu) * 0.9 * ca})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(pikaX, pikaY - 4, 16 + fu * 28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // 2. Curly frazzled burnt-hair tuft on top of Pikachu's singed head
+      ctx.strokeStyle = `rgba(175, 178, 184, ${0.85 * ca})`;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(pikaX - 4, pikaY - 30);
+      ctx.bezierCurveTo(pikaX - 10, pikaY - 38, pikaX + 2, pikaY - 42, pikaX - 2, pikaY - 35);
+      ctx.moveTo(pikaX + 3, pikaY - 31);
+      ctx.bezierCurveTo(pikaX + 9, pikaY - 39, pikaX - 1, pikaY - 44, pikaX + 5, pikaY - 36);
+      ctx.stroke();
+
+      // 3. Orbiting anime dizzy stars above Pikachu's head
+      for (let d = 0; d < 3; d++) {
+        const da = time * 4.2 + (d * Math.PI * 2) / 3;
+        const dx = pikaX + Math.cos(da) * 20;
+        const dy = pikaY - 38 + Math.sin(da) * 6.5;
+        _PKXMSW.drawGlint(ctx, dx, dy, 3.8, '#D4D8DF', 0.85 * ca);
+      }
+
+      // 4. Residual crackling static micro-sparks on singed fur
+      if (Math.sin(time * 21) > 0.25) {
+        ctx.strokeStyle = `rgba(220, 224, 232, ${0.78 * ca})`;
+        ctx.lineWidth = 1.1;
+        for (let k = 0; k < 2; k++) {
+          const sx = pikaX + (k === 0 ? -16 : 15) + Math.sin(time * 19 + k) * 4;
+          const sy = pikaY - 6 + Math.cos(time * 17 + k) * 9;
+          ctx.beginPath();
+          ctx.moveTo(sx - 4, sy - 3); ctx.lineTo(sx, sy); ctx.lineTo(sx + 4, sy - 4);
+          ctx.stroke();
+        }
+      }
+
+      // 5. Rising curly half-gray anime smoke puffs!
+      for (const sm of this.charredSmoke) {
+        sm.ox += (sm.vx + Math.sin(time * 3.8 + sm.curl) * 7) * dt;
+        sm.oy += sm.vy * dt;
+        sm.life -= dt;
+        if (sm.life > 0) {
+          const lf = clamp(sm.life / sm.maxLife, 0, 1);
+          const sr = sm.r * (1.35 - lf * 0.45);
+          const sa = lf * 0.46 * ca;
+          const sg = ctx.createRadialGradient(pikaX + sm.ox, pikaY + sm.oy, 0.5, pikaX + sm.ox, pikaY + sm.oy, sr);
+          sg.addColorStop(0, `rgba(195, 198, 206, ${sa})`);
+          sg.addColorStop(0.65, `rgba(145, 148, 156, ${sa * 0.52})`);
+          sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(pikaX + sm.ox, pikaY + sm.oy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      this.charredSmoke = this.charredSmoke.filter(s => s.life > 0);
+      ctx.restore();
+    }
+
+    // Subtle electric sparks when charging OR AI Agent is working/celebrating!
+    if (!isCharred && ((this.charging && this.charge > 0.18) || agentMood === 'working' || agentMood === 'celebrate')) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = '#FFE57F';
@@ -3802,14 +4268,214 @@ const WorldPokemon = {
       const spN = this.charging ? 3 : 2;
       for (let s = 0; s < spN; s++) {
         const a = time * 11 + s * 2.1;
-        const rx = pPt.x + Math.cos(a) * (20 + (this.charging ? this.charge * 12 : 6));
+        const rx = pikaX + Math.cos(a) * (20 + (this.charging ? this.charge * 12 : 6));
         const ry = pikaY - 4 + Math.sin(a * 1.3) * 14;
         ctx.beginPath(); ctx.moveTo(rx - 4, ry - 3); ctx.lineTo(rx, ry); ctx.lineTo(rx + 4, ry - 5); ctx.stroke();
       }
       ctx.restore();
     }
 
-    this._agentAnchor = { x: pPt.x, y: pikaY - 58, accent: '#FFD43B', worldId: 'pokemon' };
+    // ---- 6C. KO STARBURST DISSOLVE PARTICLES ----
+    for (let i = this.koBursts.length - 1; i >= 0; i--) {
+      const kb = this.koBursts[i];
+      kb.life -= dt;
+      if (kb.life <= 0) { this.koBursts.splice(i, 1); continue; }
+      const u = 1 - kb.life / 0.72;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (1 - u) * globalAlpha;
+      ctx.strokeStyle = kb.color || '#FFE57F';
+      ctx.lineWidth = 1.6 * (1 - u * 0.5);
+      ctx.beginPath(); ctx.arc(kb.x, kb.y, 8 + u * 34, 0, Math.PI * 2); ctx.stroke();
+      for (let r = 0; r < 8; r++) {
+        const a = (r / 8) * Math.PI * 2 + u * 1.4;
+        const rr = 6 + u * 30;
+        _PKXMSW.drawGlint(ctx, kb.x + Math.cos(a) * rr, kb.y + Math.sin(a) * rr, 4.2 * (1 - u), '#FFF7D6', (1 - u));
+      }
+      ctx.restore();
+    }
+
+    // ---- 6D. 1-ROUND PVP BATTLE ATTACK VFX & OPTICAL 1PX HAIRLINE COMMAND HUD ----
+    if (this.battle.active) {
+      const b = this.battle;
+      const enemy = b.enemy;
+      const bPad = this.pads[b.padIdx];
+      const bPt = bPad ? toScreen(bPad.wx, bPad.wy) : curPt;
+      const ex = bPt.x + 24, ey = bPt.y - 28;
+
+      // 1. Live Clash Attack VFX (Pikachu -> Enemy & Enemy Counterattack -> Pikachu!)
+      if (b.phase === 'clash') {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        if (b.phaseT >= 0.08 && b.phaseT <= 0.52) {
+          const u = (b.phaseT - 0.08) / 0.44;
+          const fa = Math.sin(u * Math.PI) * globalAlpha;
+          const mv = b.chosenMove || PIKACHU_MOVES[0];
+          if (mv.id === 'thunderbolt') {
+            // Blazing jagged Thunderbolt beam!
+            ctx.strokeStyle = weather === 'rain' ? `rgba(128, 226, 255, ${fa * 0.75})` : `rgba(255, 218, 72, ${fa * 0.8})`;
+            ctx.lineWidth = 6.5;
+            ctx.beginPath();
+            ctx.moveTo(pikaX + 10, pikaY - 12);
+            for (let k = 1; k < 6; k++) {
+              const f = k / 6;
+              ctx.lineTo(lerp(pikaX + 10, ex, f) + (Math.random() - 0.5) * 16, lerp(pikaY - 12, ey, f) + (Math.random() - 0.5) * 14);
+            }
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+            ctx.strokeStyle = `rgba(255, 255, 240, ${fa})`;
+            ctx.lineWidth = 2.0;
+            ctx.stroke();
+          } else if (mv.id === 'irontail') {
+            // Sweeping luminous silver-gold Iron Tail crescent slash!
+            ctx.strokeStyle = `rgba(216, 244, 255, ${fa * 0.95})`;
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.arc(ex - 4, ey + 2, 22 + u * 10, -Math.PI * 0.85 + u * 0.5, Math.PI * 0.15 + u * 0.5);
+            ctx.stroke();
+            _PKXMSW.drawGlint(ctx, ex, ey, 14 * fa, '#FFFDF0', fa);
+          } else {
+            // Quick Attack speed streak + shockwave ring!
+            for (let s = -1; s <= 1; s++) {
+              ctx.strokeStyle = `rgba(255, 246, 200, ${fa * (s === 0 ? 0.95 : 0.55)})`;
+              ctx.lineWidth = s === 0 ? 2.4 : 1.1;
+              ctx.beginPath();
+              ctx.moveTo(pikaX, pikaY - 6 + s * 7);
+              ctx.lineTo(lerp(pikaX, ex, Math.min(1, u * 1.35)), lerp(pikaY - 6, ey, Math.min(1, u * 1.35)) + s * 5);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = `rgba(255, 232, 130, ${fa * 0.85})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(ex, ey, 8 + u * 22, 0, Math.PI * 2); ctx.stroke();
+          }
+          // Floating effectiveness callout
+          drawCrispText(ctx, `${mv.icon} ${mv.label} · ${b.effText}`, (pikaX + ex) * 0.5, ey - 38 - u * 12, {
+            font: '600 11px "PingFang SC", sans-serif', color: '#FFE57F', align: 'center', alpha: fa
+          });
+        } else if (b.result === 'lose' && b.phaseT >= 0.54 && b.phaseT <= 1.05) {
+          // Enemy counterattack beam / orb smashing into Pikachu!
+          const u = (b.phaseT - 0.54) / 0.51;
+          const fa = Math.sin(u * Math.PI) * globalAlpha;
+          const cx = lerp(ex, pikaX, Math.min(1, u * 1.3));
+          const cy = lerp(ey, pikaY - 4, Math.min(1, u * 1.3));
+          ctx.strokeStyle = enemy.color;
+          ctx.globalAlpha = fa * 0.92;
+          ctx.lineWidth = 3.0;
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, cy, 7 + u * 14, 0, Math.PI * 2); ctx.stroke();
+          drawCrispText(ctx, `💥 ${enemy.name} 反击 · ${enemy.skill}!`, pikaX, pikaY - 48 - u * 8, {
+            font: '600 11px "PingFang SC", sans-serif', color: enemy.color, align: 'center', alpha: fa
+          });
+        }
+        ctx.restore();
+      }
+
+      // 2. Optical 1px Hairline PvP Command Board (ZERO frosted backdrop, pure black=transparent!)
+      const bx = 285, by = 228, bw = 296, bh = 114;
+      const effPreview = this._moveEffectiveness(PIKACHU_MOVES[b.moveIdx].id, enemy, weather);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = globalAlpha * 0.96;
+
+      // Crisp 1px outer hairline + four optical L-corner anchors
+      ctx.strokeStyle = 'rgba(255, 229, 127, 0.36)';
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#FFE57F';
+      ctx.lineWidth = 1.5;
+      const cl = 9;
+      ctx.beginPath();
+      ctx.moveTo(bx, by + cl); ctx.lineTo(bx, by); ctx.lineTo(bx + cl, by);
+      ctx.moveTo(bx + bw - cl, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + cl);
+      ctx.moveTo(bx, by + bh - cl); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + cl, by + bh);
+      ctx.moveTo(bx + bw - cl, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by + bh - cl);
+      ctx.stroke();
+
+      // Header row: Opponent & Type + Matchup hint
+      drawCrispText(ctx, `⚔ 1回合 PvP · ${enemy.name} [${enemy.typeLabel}]`, bx + 12, by + 18, {
+        font: '600 11.5px "PingFang SC", sans-serif', color: enemy.color, align: 'left', alpha: globalAlpha
+      });
+      const effCol = effPreview.mult >= 1.65 ? '#7CFFAE' : (effPreview.mult <= 0.75 ? '#FFA28A' : '#FFE57F');
+      drawCrispText(ctx, effPreview.label, bx + bw - 12, by + 18, {
+        font: '600 10.5px "PingFang SC", sans-serif', color: effCol, align: 'right', alpha: globalAlpha
+      });
+
+      // Dual ultra-thin 3px HP bars (Pikachu vs Enemy)
+      const hpY = by + 35;
+      const barW = 118;
+      drawCrispText(ctx, '皮卡丘', bx + 12, hpY - 3, { font: '500 9.5px "PingFang SC", sans-serif', color: '#FFE57F', alpha: globalAlpha * 0.92 });
+      ctx.strokeStyle = 'rgba(255, 229, 127, 0.42)'; ctx.lineWidth = 0.8;
+      ctx.strokeRect(bx + 12, hpY + 2, barW, 4);
+      ctx.fillStyle = b.playerHp > 35 ? '#7CFFAE' : '#FF7B72';
+      ctx.fillRect(bx + 12, hpY + 2, barW * clamp(b.playerHp / 100, 0, 1), 4);
+
+      const rx = bx + bw - 12 - barW;
+      drawCrispText(ctx, enemy.name, bx + bw - 12, hpY - 3, { font: '500 9.5px "PingFang SC", sans-serif', color: enemy.color, align: 'right', alpha: globalAlpha * 0.92 });
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 0.8;
+      ctx.strokeRect(rx, hpY + 2, barW, 4);
+      ctx.fillStyle = enemy.color;
+      ctx.fillRect(rx + barW * (1 - clamp(b.enemyHp / 100, 0, 1)), hpY + 2, barW * clamp(b.enemyHp / 100, 0, 1), 4);
+
+      if (b.phase === 'select' || b.phase === 'clash') {
+        // Timing Clash Bar with central golden CRIT sweet-spot!
+        const gx = bx + 12, gy = by + 54, gw = bw - 24, gh = 8;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(gx, gy, gw, gh);
+        // Golden sweet-spot zone (center 34%)
+        const sw = gw * 0.34;
+        ctx.fillStyle = 'rgba(255, 229, 127, 0.28)';
+        ctx.fillRect(gx + (gw - sw) * 0.5, gy + 1, sw, gh - 2);
+        ctx.strokeStyle = '#FFE57F';
+        ctx.lineWidth = 1.0;
+        ctx.strokeRect(gx + (gw - sw) * 0.5, gy, sw, gh);
+        // Live sliding cursor
+        const curX = gx + clamp(b.gaugePos, 0, 1) * gw;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(curX - 2, gy - 3, 4, gh + 6);
+
+        // 3 Hairline Skill Pills (←/→ to select, Space or direct click to attack!)
+        b.btnRects = [];
+        const pillW = 86, pillH = 26, pillY = by + 76;
+        for (let i = 0; i < PIKACHU_MOVES.length; i++) {
+          const mv = PIKACHU_MOVES[i];
+          const px = bx + 12 + i * (pillW + 7);
+          const sel = i === b.moveIdx;
+          b.btnRects.push({ x: px, y: pillY, w: pillW, h: pillH });
+          ctx.strokeStyle = sel ? mv.color : 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = sel ? 1.5 : 0.85;
+          ctx.strokeRect(px, pillY, pillW, pillH);
+          if (sel) {
+            ctx.fillStyle = 'rgba(255, 229, 127, 0.14)';
+            ctx.fillRect(px + 1, pillY + 1, pillW - 2, pillH - 2);
+          }
+          drawCrispText(ctx, `${mv.icon} ${mv.label}`, px + pillW * 0.5, pillY + 16.5, {
+            font: `${sel ? 600 : 400} 10.5px "PingFang SC", sans-serif`,
+            color: sel ? mv.color : 'rgba(255, 255, 255, 0.72)',
+            align: 'center',
+            alpha: globalAlpha
+          });
+        }
+        b.rematchRect = null;
+      } else if (b.phase === 'lost') {
+        // Charred defeat rematch prompt (click or Space to shake off ash and rematch!)
+        drawCrispText(ctx, `被「${enemy.skill}」烧成半灰啦！战胜它才能跳下一格`, bx + bw * 0.5, by + 64, {
+          font: '500 10.5px "PingFang SC", sans-serif', color: '#D4D8DF', align: 'center', alpha: globalAlpha
+        });
+        const rxBtn = bx + 78, ryBtn = by + 76, rwBtn = 140, rhBtn = 26;
+        b.rematchRect = { x: rxBtn, y: ryBtn, w: rwBtn, h: rhBtn };
+        b.btnRects = [];
+        ctx.strokeStyle = '#FFE57F';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(rxBtn, ryBtn, rwBtn, rhBtn);
+        drawCrispText(ctx, '⚡ 抖落灰尘 · 再次挑战', rxBtn + rwBtn * 0.5, ryBtn + 16.5, {
+          font: '600 11px "PingFang SC", sans-serif', color: '#FFE57F', align: 'center', alpha: globalAlpha
+        });
+      }
+      ctx.restore();
+    }
+
+    this._agentAnchor = { x: pikaX, y: pikaY - 58, accent: '#FFD43B', worldId: 'pokemon' };
 
     // ---- 7. STRICTLY LOCALIZED HERO-POCKET WEATHER AROUND PIKACHU & STONES ----
     const locA = curPt.vis * globalAlpha;
@@ -3833,8 +4499,8 @@ const WorldPokemon = {
         ctx.restore();
 
         // Translucent lotus-leaf umbrella shimmer over Pikachu's ears when idle!
-        if (!this.leap.active) {
-          const lx = pPt.x + 2;
+        if (!this.leap.active && !this.battle.active && !isCharred) {
+          const lx = pikaX + 2;
           const ly = pikaY - 40 + Math.sin(time * 3.0) * 1.6;
           ctx.save();
           ctx.globalAlpha = pPt.vis * globalAlpha * 0.94;
@@ -3932,9 +4598,9 @@ const WorldPokemon = {
       ctx.restore();
     }
 
-    if (this.score > 0 || this.game.active) {
+    if (this.score > 0 || this.game.active || this.wins > 0) {
       const stLabel = this.stage >= 3 ? 'STAGE 3 · BONUS ×2' : `STAGE ${this.stage}`;
-      const scoreStr = `${stLabel} · ${this.score} 分`;
+      const scoreStr = `${stLabel} · 胜场 ${this.wins} · ${this.score} 分`;
       drawCrispText(ctx, scoreStr, 530, 542, {
         font: '600 11.5px "PingFang SC", "SF Mono", sans-serif',
         color: this.stage >= 3 ? '#FFE066' : '#FFF7D6',
@@ -3971,25 +4637,58 @@ const WorldPokemon = {
 const WorldChristmas = {
   id: 'christmas',
   name: 'Christmas',
-  subtitle: '水晶雪球雕塑金树 · 驯鹿雪橇 · 单键香槟叠叠塔',
-  archetype: 'Snowglobe Sanctuary + One-Button Stacker',
+  subtitle: '底部双树雪坡驯鹿 · 天气动态滑降 · 旋转放大香槟叠叠塔',
+  archetype: 'Bottom Sanctuary + Morphing Snowglobe Stacker',
   defaultDensity: 'balanced',
   defaultScene: 'sofa',
   defaultEnv: 'indoor',
   accent: '#F5D78E',
   treeSpinVel: 0.24,
   treeAngle: 0,
+  smallTreeAngle: 1.2,
   treeTilt: 0,
   treeTiltVel: 0,
   waveY: -99,
   snowShakeBoost: 0,
+  morphT: 0,
   _agentAnchor: { x: 525, y: 170, accent: '#F5D78E', worldId: 'christmas' },
+  sled: {
+    phase: 'sliding',
+    u: 0.04,
+    pauseTimer: 0,
+    fade: 1,
+    brakeBurstDone: false,
+    hopPhase: 0,
+    particles: [],
+    ripples: [],
+    gifts: []
+  },
   game: {
     active: false, gameOver: false, score: 0, streak: 0, stage: 1,
     blocks: [], cur: null, shards: [], flashes: [], camY: 0
   },
 
   getAgentAnchor() { return this._agentAnchor; },
+
+  _easeInOutCubic(t) {
+    const x = clamp(t, 0, 1);
+    return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  },
+
+  _getMainTreeTransform() {
+    const m = this._easeInOutCubic(this.morphT);
+    return {
+      m,
+      wx: lerp(0.301, 0.155, m),
+      wy: lerp(-0.135, -0.02, m),
+      wz: -2.05,
+      sc: lerp(0.174, 0.305, m)
+    };
+  },
+
+  _getSmallTreeTransform() {
+    return { wx: 0.212, wy: -0.178, wz: -2.05, sc: 0.102 };
+  },
 
   onRingMove(app, idx) {
     this.treeTiltVel += (idx % 2 === 0 ? 1 : -1) * 1.15;
@@ -4104,114 +4803,459 @@ const WorldChristmas = {
       cur: this._spawnNextTier(base, 1),
       shards: [], flashes: [], camY: 0
     };
-    app.toast('《香槟精密叠叠塔》· 连击 PERFECT ×3 自动拓宽');
+    // Celebratory spin burst as main tree rotates & blooms larger, and sled lifts onto circular orbit!
+    this.treeSpinVel = 4.6;
+    this.treeTiltVel += 0.85;
+    this.waveY = -0.62;
+    this.snowShakeBoost = 1.0;
+    this.sled.phase = 'orbit';
+    this.sled.fade = 1;
+    this.sled.u = clamp(this.sled.u * 0.55 + 0.14, 0.12, 0.78);
+    app.audio.playCelesta(659.25);
+    app.toast('《香槟精密叠叠塔》· 主树旋转展开 · 驯鹿升入圆弧轨道');
   },
 
-  _treeWorldPt(lx, ly, lz) {
-    const sc = 0.305;
-    const ca = Math.cos(this.treeAngle), sa = Math.sin(this.treeAngle);
+  stopGame() {
+    this.game.active = false;
+    this.treeSpinVel = -3.4;
+    this.waveY = -0.60;
+    this.sled.phase = 'sliding';
+    this.sled.pauseTimer = 0;
+    this.sled.fade = 1;
+    this.sled.brakeBurstDone = false;
+    this.sled.u = clamp(this.sled.u * 0.72, 0.04, 0.68);
+  },
+
+  _treeWorldPt(lx, ly, lz, overrideTf) {
+    const tf = overrideTf || this._getMainTreeTransform();
+    const ang = overrideTf ? this.smallTreeAngle : this.treeAngle;
+    const sc = tf.sc;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
     const rx = ca * lx + sa * lz;
     const ry = ly;
     const rz = -sa * lx + ca * lz;
-    const tilt = this.treeTilt * 0.16;
+    const tilt = overrideTf ? this.treeTilt * 0.10 : this.treeTilt * 0.16;
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     const tx = ct * rx - st * ry;
     const ty = st * rx + ct * ry;
-    return [0.155 + tx * sc, -0.02 + ty * sc, -2.05 + rz * sc];
+    return [tf.wx + tx * sc, tf.wy + ty * sc, tf.wz + rz * sc];
   },
 
-  // Miniature glowing golden Santa sleigh + 2 prancing reindeer arcing across upper sky!
-  _drawSantaSleigh(ctx, time, cam, alpha) {
-    const u = (time * 0.048) % 1;
-    const vis = smoothstep(0.0, 0.15, u) * (1 - smoothstep(0.84, 1.0, u));
-    if (vis * alpha <= 0.02) return;
-    const baseX = lerp(320, 695, u);
-    const baseY = 104 - Math.sin(u * Math.PI) * 34;
-    const pt = parallaxPoint(baseX, baseY, 2.55, cam);
-    const sA = pt.vis * vis * alpha * 0.88;
-    if (sA <= 0.02) return;
+  // Unified parametric track: m=0 is the bottom-left-to-right snow slope (strictly inside bottom box),
+  // m=1 is the upper circular crystal-globe orbit. Interpolates seamlessly during game-mode transition!
+  _evalTrackPoint(u, m, cam, globeCenter, globeR) {
+    const t = clamp(u, 0, 1);
+    const gx = lerp(142, 514, t);
+    const gy = 516 - 48 * Math.pow(1 - t, 1.85) + Math.sin(t * Math.PI) * 5;
+    const gp = parallaxPoint(gx, gy, 2.25, cam);
 
-    const slope = -Math.cos(u * Math.PI) * 0.24;
+    const arcR = globeR + 14;
+    const ang = lerp(-Math.PI * 0.90, -Math.PI * 0.10, t);
+    const ax = globeCenter.x + Math.cos(ang) * arcR;
+    const ay = globeCenter.y + Math.sin(ang) * arcR;
 
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    // Delicate dissolving golden stardust ribbon trailing behind the sleigh runners
-    for (let k = 1; k <= 10; k++) {
-      const tu = u - k * 0.011;
-      if (tu < 0) continue;
-      const tx = lerp(320, 695, tu);
-      const ty = 104 - Math.sin(tu * Math.PI) * 34 + Math.sin(time * 5 + k) * 1.8;
-      const tp = parallaxPoint(tx, ty, 2.55, cam);
-      const ta = (1 - k / 11) * sA * 0.72;
-      ctx.fillStyle = k % 2 === 0 ? `rgba(255, 240, 186, ${ta})` : `rgba(245, 215, 142, ${ta * 0.85})`;
-      ctx.beginPath(); ctx.arc(tp.x - 10, tp.y + 3, 1.6 - k * 0.1, 0, Math.PI * 2); ctx.fill();
+    const liftArc = Math.sin(m * Math.PI) * 20;
+    return {
+      x: lerp(gp.x, ax, m),
+      y: lerp(gp.y, ay, m) - liftArc,
+      vis: lerp(gp.vis, globeCenter.vis, m)
+    };
+  },
+
+  _spawnSledParticle(x, y, weather, kind) {
+    const s = this.sled;
+    if (s.particles.length > 72) s.particles.shift();
+    const rnd = () => Math.random();
+    if (weather === 'snow') {
+      const burst = kind === 'brake';
+      s.particles.push({
+        x: x + (rnd() - 0.5) * (burst ? 16 : 8),
+        y: y + (rnd() - 0.5) * 4,
+        vx: burst ? (18 + rnd() * 44) : (-22 - rnd() * 26),
+        vy: burst ? (-24 - rnd() * 34) : (-10 - rnd() * 18),
+        r: burst ? (1.8 + rnd() * 2.2) : (1.2 + rnd() * 1.6),
+        life: burst ? (0.75 + rnd() * 0.45) : (0.55 + rnd() * 0.35),
+        maxLife: burst ? 1.15 : 0.9,
+        col: rnd() > 0.35 ? '255, 253, 245' : '220, 242, 255',
+        grav: 48,
+        kind: 'snow'
+      });
+    } else if (weather === 'rain') {
+      const burst = kind === 'brake' || kind === 'shake';
+      s.particles.push({
+        x: x + (rnd() - 0.5) * (burst ? 18 : 8),
+        y: y + (rnd() - 0.5) * 4,
+        vx: burst ? ((rnd() - 0.35) * 58) : (-26 - rnd() * 22),
+        vy: burst ? (-26 - rnd() * 36) : (-16 - rnd() * 18),
+        r: 1.1 + rnd() * 1.1,
+        life: 0.45 + rnd() * 0.3,
+        maxLife: 0.75,
+        col: rnd() > 0.3 ? '196, 238, 255' : '240, 252, 255',
+        grav: 118,
+        kind: 'rain'
+      });
+    } else {
+      const burst = kind === 'brake';
+      s.particles.push({
+        x: x + (rnd() - 0.5) * (burst ? 14 : 7),
+        y: y + (rnd() - 0.5) * 5,
+        vx: burst ? (10 + rnd() * 34) : (-18 - rnd() * 18),
+        vy: burst ? (-18 - rnd() * 28) : (-8 - rnd() * 14),
+        r: 1.2 + rnd() * 1.5,
+        life: 0.65 + rnd() * 0.45,
+        maxLife: 1.1,
+        col: rnd() > 0.4 ? '255, 238, 178' : '255, 248, 224',
+        grav: -10,
+        kind: 'sunny'
+      });
+    }
+  },
+
+  // Unified Ground Slope (Idle) -> Circular Arc Orbit (Game Mode) + Weather-Reactive Sleigh & Reindeer!
+  _drawTrackAndSleigh(ctx, time, dt, cam, weather, alpha, m, globeCenter, globeR) {
+    const s = this.sled;
+
+    // 1. Step sled choreography
+    const inOrbit = m >= 0.65;
+    if (inOrbit) {
+      s.phase = 'orbit';
+      s.fade = 1;
+      s.u = (s.u + dt * 0.068) % 1;
+    } else {
+      if (s.phase === 'orbit') {
+        s.phase = 'sliding';
+        s.pauseTimer = 0;
+        s.brakeBurstDone = false;
+        s.fade = 1;
+      }
+      if (s.phase === 'sliding') {
+        // Gravity-assisted slide down left slope (faster on steep left, easing into flat right)
+        const slopeAccel = 0.19 + 0.22 * Math.pow(1 - s.u, 1.35);
+        const weatherSpeedMul = weather === 'rain' ? 1.12 : (weather === 'snow' ? 0.94 : 1.0);
+        s.u += slopeAccel * weatherSpeedMul * dt;
+        s.fade = smoothstep(0.0, 0.08, s.u);
+        if (s.u >= 0.82) {
+          s.phase = 'braking';
+          s.brakeBurstDone = false;
+        }
+      } else if (s.phase === 'braking') {
+        const rem = Math.max(0.008, 1.0 - s.u);
+        const decel = Math.max(0.045, rem * 1.55);
+        s.u = Math.min(1.0, s.u + decel * dt);
+        s.fade = 1;
+        if (!s.brakeBurstDone && s.u > 0.91) {
+          s.brakeBurstDone = true;
+          const bp = this._evalTrackPoint(s.u, m, cam, globeCenter, globeR);
+          const count = weather === 'snow' ? 14 : (weather === 'rain' ? 12 : 10);
+          for (let k = 0; k < count; k++) this._spawnSledParticle(bp.x + 8, bp.y + 4, weather, 'brake');
+          if (weather === 'rain') {
+            s.ripples.push({ x: bp.x + 6, y: bp.y + 6, r: 4, maxR: 34, life: 0.9, maxLife: 0.9, col: '196, 238, 255' });
+          } else if (weather === 'snow') {
+            s.ripples.push({ x: bp.x + 12, y: bp.y - 2, r: 5, maxR: 40, life: 0.95, maxLife: 0.95, col: '255, 248, 224' });
+            this.snowShakeBoost = Math.max(this.snowShakeBoost, 0.55);
+          } else {
+            // Sunny: tiny warm golden gift sparkles float up toward the Christmas trees!
+            for (let g = 0; g < 3; g++) {
+              s.gifts.push({
+                x: bp.x - 10 + g * 10, y: bp.y - 4,
+                vx: 10 + g * 8, vy: -18 - g * 6,
+                life: 1.8 + g * 0.35, maxLife: 2.15, sz: 3.4 + (g % 2) * 1.1
+              });
+            }
+          }
+          // Subtle sympathetic shimmer on the trees when the sleigh arrives!
+          this.treeTiltVel += 0.32;
+        }
+        if (s.u >= 0.999) {
+          s.u = 1.0;
+          s.phase = 'parked';
+          s.pauseTimer = 3.2;
+          s.hopPhase = 0;
+        }
+      } else if (s.phase === 'parked') {
+        s.u = 1.0;
+        s.fade = 1;
+        s.pauseTimer -= dt;
+        s.hopPhase += dt;
+        // Weather-specific parked ambient micro-events
+        if (Math.random() < dt * (weather === 'snow' ? 6.5 : 4.2)) {
+          const pp = this._evalTrackPoint(1.0, m, cam, globeCenter, globeR);
+          if (weather === 'rain') {
+            this._spawnSledParticle(pp.x + 22, pp.y - 4, 'rain', 'shake');
+            if (Math.random() < 0.25) {
+              s.ripples.push({ x: pp.x + (Math.random() - 0.5) * 28, y: pp.y + 6, r: 2, maxR: 22, life: 0.75, maxLife: 0.75, col: '196, 238, 255' });
+            }
+          } else if (weather === 'snow') {
+            this._spawnSledParticle(pp.x + (Math.random() - 0.3) * 32, pp.y - 6, 'snow', 'trail');
+          } else {
+            this._spawnSledParticle(pp.x + (Math.random() - 0.4) * 30, pp.y - 6, 'sunny', 'trail');
+          }
+        }
+        if (s.pauseTimer <= 0) {
+          s.phase = 'resetting';
+        }
+      } else if (s.phase === 'resetting') {
+        s.fade = Math.max(0, s.fade - dt * 1.55);
+        if (s.fade <= 0.01) {
+          s.u = 0.0;
+          s.phase = 'sliding';
+          s.brakeBurstDone = false;
+        }
+      }
     }
 
-    ctx.translate(pt.x, pt.y);
-    ctx.rotate(slope);
-    ctx.globalAlpha = sA;
+    // 2. Draw the morphing optical hairline track (ground slope -> circular arc orbit)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const trackSteps = 34;
+    const trackCol = weather === 'rain' ? '186, 236, 255' : (weather === 'snow' ? '248, 252, 255' : '245, 215, 142');
+    const trackAlpha = alpha * lerp(0.56, 0.32, m);
+    if (trackAlpha > 0.015) {
+      const pStart = this._evalTrackPoint(0, m, cam, globeCenter, globeR);
+      const pEnd = this._evalTrackPoint(1, m, cam, globeCenter, globeR);
+      const tGrad = ctx.createLinearGradient(pStart.x, pStart.y, pEnd.x, pEnd.y);
+      tGrad.addColorStop(0, `rgba(${trackCol}, 0)`);
+      tGrad.addColorStop(0.14, `rgba(${trackCol}, ${trackAlpha * 0.75})`);
+      tGrad.addColorStop(0.75, `rgba(${trackCol}, ${trackAlpha})`);
+      tGrad.addColorStop(1, `rgba(${trackCol}, ${trackAlpha * 0.25})`);
 
-    // 1. Curved Victorian sleigh + Santa silhouette
-    ctx.strokeStyle = '#FFE8A6';
-    ctx.fillStyle = '#F7D88B';
-    ctx.lineWidth = 1.15;
-    // Sleigh runner
-    ctx.beginPath();
-    ctx.moveTo(-22, 5); ctx.lineTo(-4, 5); ctx.quadraticCurveTo(1, 5, 2, 1);
-    ctx.stroke();
-    // Sleigh body
-    ctx.beginPath();
-    ctx.moveTo(-20, 3); ctx.quadraticCurveTo(-22, -3, -17, -4);
-    ctx.lineTo(-13, -1); ctx.lineTo(-7, -1); ctx.quadraticCurveTo(-3, -4, -1, 1);
-    ctx.lineTo(-4, 3); ctx.closePath();
-    ctx.fill();
-    // Santa cap + gift sack silhouette
-    ctx.beginPath();
-    ctx.arc(-11, -4.5, 2.2, 0, Math.PI * 2);
-    ctx.arc(-15.5, -3.5, 2.4, 0, Math.PI * 2);
-    ctx.fill();
+      ctx.strokeStyle = tGrad;
+      ctx.lineWidth = lerp(1.25, 0.95, m);
+      ctx.beginPath();
+      for (let i = 0; i <= trackSteps; i++) {
+        const pt = this._evalTrackPoint(i / trackSteps, m, cam, globeCenter, globeR);
+        if (i === 0) ctx.moveTo(pt.x, pt.y + 6);
+        else ctx.lineTo(pt.x, pt.y + 6);
+      }
+      ctx.stroke();
 
-    // 2. Delicate golden reins linking sleigh to 2 prancing reindeer
-    ctx.strokeStyle = 'rgba(255, 238, 178, 0.58)';
-    ctx.lineWidth = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(-5, -1); ctx.quadraticCurveTo(6, 2, 15, -2);
-    ctx.moveTo(15, -2); ctx.quadraticCurveTo(23, 1, 31, -3);
-    ctx.stroke();
+      // Secondary delicate lower contour shimmer on the ground snow slope (fades out as it becomes arc)
+      const groundHint = (1 - smoothstep(0.15, 0.8, m)) * alpha;
+      if (groundHint > 0.02) {
+        ctx.strokeStyle = `rgba(${trackCol}, ${0.22 * groundHint})`;
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        for (let i = 0; i <= 24; i++) {
+          const uu = i / 24;
+          const pt = this._evalTrackPoint(uu, m, cam, globeCenter, globeR);
+          const wave = Math.sin(uu * Math.PI * 3 + time * 0.8) * 1.2;
+          if (i === 0) ctx.moveTo(pt.x, pt.y + 11 + wave);
+          else ctx.lineTo(pt.x, pt.y + 11 + wave);
+        }
+        ctx.stroke();
 
-    // 3. Two prancing miniature reindeer silhouettes with antlers
-    const drawDeer = (dx, dy, phase) => {
-      const gallop = Math.sin(time * 8 + phase) * 1.4;
+        // Subtle slope crest glints along the ground hill
+        for (let k = 0; k < 5; k++) {
+          const ku = 0.14 + k * 0.19;
+          const kp = this._evalTrackPoint(ku, m, cam, globeCenter, globeR);
+          const tw = 0.35 + 0.65 * Math.max(0, Math.sin(time * 2.1 + k * 1.7));
+          _PKXMSW.drawGlint(ctx, kp.x, kp.y + 6, 2.2 * tw, weather === 'rain' ? '#C4EEFF' : '#FFF4D2', 0.42 * groundHint * tw);
+        }
+      }
+    }
+
+    // 3. Evaluate sleigh position & tangent angle on the unified track
+    const pt = this._evalTrackPoint(s.u, m, cam, globeCenter, globeR);
+    const eps = 0.014;
+    const pA = this._evalTrackPoint(Math.max(0, s.u - eps), m, cam, globeCenter, globeR);
+    const pB = this._evalTrackPoint(Math.min(1, s.u + eps), m, cam, globeCenter, globeR);
+    let slopeAngle = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+
+    // Emit continuous trail particles while sliding or orbiting
+    if ((s.phase === 'sliding' || s.phase === 'braking' || s.phase === 'orbit') && Math.random() < dt * 22) {
+      this._spawnSledParticle(pt.x - 14, pt.y + 4, weather, 'trail');
+    }
+
+    // Step & draw weather particles (snow dust, rain splashes, golden stardust)
+    for (const p of s.particles) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += p.grav * dt;
+      p.life -= dt;
+      if (p.life > 0) {
+        const a = clamp(p.life / p.maxLife, 0, 1) * alpha * 0.88;
+        ctx.fillStyle = `rgba(${p.col}, ${a})`;
+        if (p.kind === 'rain') {
+          ctx.strokeStyle = `rgba(${p.col}, ${a * 0.85})`;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * (p.life / p.maxLife)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    s.particles = s.particles.filter(p => p.life > 0);
+
+    // Step & draw rain water ripples / snow bell-chime rings
+    for (const rp of s.ripples) {
+      rp.life -= dt;
+      if (rp.life > 0) {
+        const prog = 1 - rp.life / rp.maxLife;
+        const r = lerp(rp.r, rp.maxR, prog);
+        const a = (1 - prog) * 0.72 * alpha;
+        ctx.strokeStyle = `rgba(${rp.col}, ${a})`;
+        ctx.lineWidth = 1.05 * (1 - prog * 0.4);
+        ctx.beginPath();
+        ctx.ellipse(rp.x, rp.y, r, r * (weather === 'rain' ? 0.24 : 0.42), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    s.ripples = s.ripples.filter(rp => rp.life > 0);
+
+    // Step & draw sunny floating golden micro-gift sparkles drifting into the trees
+    for (const gf of s.gifts) {
+      gf.x += gf.vx * dt;
+      gf.y += gf.vy * dt;
+      gf.vx *= Math.pow(0.55, dt);
+      gf.life -= dt;
+      if (gf.life > 0) {
+        const a = smoothstep(0, 0.25, gf.life / gf.maxLife) * (1 - smoothstep(0.75, 1, 1 - gf.life / gf.maxLife)) * alpha * 0.9;
+        ctx.strokeStyle = `rgba(255, 236, 178, ${a})`;
+        ctx.lineWidth = 0.9;
+        ctx.strokeRect(gf.x - gf.sz, gf.y - gf.sz, gf.sz * 2, gf.sz * 2);
+        ctx.beginPath();
+        ctx.moveTo(gf.x, gf.y - gf.sz); ctx.lineTo(gf.x, gf.y + gf.sz);
+        ctx.moveTo(gf.x - gf.sz, gf.y); ctx.lineTo(gf.x + gf.sz, gf.y);
+        ctx.stroke();
+      }
+    }
+    s.gifts = s.gifts.filter(gf => gf.life > 0);
+
+    // 4. Draw Santa Sleigh + 2 Reindeer
+    const orbitEdgeVis = inOrbit
+      ? smoothstep(0.0, 0.14, s.u) * (1 - smoothstep(0.86, 1.0, s.u))
+      : s.fade;
+    const sA = pt.vis * orbitEdgeVis * alpha * 0.92;
+    if (sA > 0.02) {
+      // Delicate stardust / frost ribbon directly behind sleigh runners
+      for (let k = 1; k <= 10; k++) {
+        const tu = s.u - k * 0.011;
+        if (tu < 0) continue;
+        const tp = this._evalTrackPoint(tu, m, cam, globeCenter, globeR);
+        const ta = (1 - k / 11) * sA * (s.phase === 'parked' ? 0.18 : 0.72);
+        ctx.fillStyle = weather === 'rain'
+          ? `rgba(196, 238, 255, ${ta})`
+          : (weather === 'snow' ? `rgba(248, 252, 255, ${ta})` : (k % 2 === 0 ? `rgba(255, 240, 186, ${ta})` : `rgba(245, 215, 142, ${ta * 0.85})`));
+        const wobble = Math.sin(time * 5 + k) * (s.phase === 'parked' ? 0.5 : 1.8);
+        ctx.beginPath(); ctx.arc(tp.x - 10, tp.y + 3 + wobble, 1.6 - k * 0.1, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Dynamic pitch adjustments: brake tilt-back, snow celebratory hop, rain gentle glide
+      let extraTilt = 0;
+      let extraY = 0;
+      if (s.phase === 'braking') {
+        const bProg = smoothstep(0.82, 0.98, s.u) * (1 - smoothstep(0.96, 1.0, s.u));
+        extraTilt = -0.09 * bProg;
+      } else if (s.phase === 'parked') {
+        slopeAngle *= 0.25; // level out nicely beside the tree
+        if (weather === 'snow') {
+          // Joyful little hop once during snow pause!
+          const hopT = clamp((s.hopPhase - 0.8) / 0.55, 0, 1);
+          if (hopT > 0 && hopT < 1) extraY = -Math.sin(hopT * Math.PI) * 5.5;
+        }
+      }
+
       ctx.save();
-      ctx.translate(dx, dy + gallop * 0.5);
-      ctx.fillStyle = '#FFEBC0';
-      ctx.strokeStyle = '#FFEBC0';
-      ctx.lineWidth = 0.95;
-      // Sleek deer torso + neck
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 4.2, 1.7, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(3, -0.8); ctx.lineTo(5.6, -4.2); ctx.lineTo(7.4, -3.8);
-      ctx.stroke();
-      // Tiny antlers
-      ctx.lineWidth = 0.7;
-      ctx.beginPath();
-      ctx.moveTo(5.4, -4.2); ctx.lineTo(4.8, -7.0);
-      ctx.moveTo(5.2, -5.8); ctx.lineTo(6.6, -6.8);
-      ctx.stroke();
-      // Striding legs
-      ctx.beginPath();
-      ctx.moveTo(-2.8, 1.0); ctx.lineTo(-4.8 - gallop * 0.5, 4.2);
-      ctx.moveTo(2.4, 0.8); ctx.lineTo(4.6 + gallop * 0.5, 3.8);
-      ctx.stroke();
-      ctx.restore();
-    };
-    drawDeer(14, -2, 0);
-    drawDeer(30, -4, 1.6);
-    // Tiny Rudolph warm ruby-gold nose sparkle on lead reindeer!
-    _PKXMSW.drawGlint(ctx, 37.8, -7.8, 2.8, '#FFD28A', sA);
+      ctx.translate(pt.x, pt.y + extraY);
+      ctx.rotate(slopeAngle + extraTilt);
+      ctx.globalAlpha = sA;
 
+      const sleighStroke = weather === 'rain' ? '#D6F4FF' : '#FFE8A6';
+      const sleighFill = weather === 'rain' ? '#C2ECFF' : '#F7D88B';
+
+      // A. Curved Victorian sleigh + Santa silhouette
+      ctx.strokeStyle = sleighStroke;
+      ctx.fillStyle = sleighFill;
+      ctx.lineWidth = 1.15;
+      // Sleigh runner
+      ctx.beginPath();
+      ctx.moveTo(-22, 5); ctx.lineTo(-4, 5); ctx.quadraticCurveTo(1, 5, 2, 1);
+      ctx.stroke();
+      // Sleigh body
+      ctx.beginPath();
+      ctx.moveTo(-20, 3); ctx.quadraticCurveTo(-22, -3, -17, -4);
+      ctx.lineTo(-13, -1); ctx.lineTo(-7, -1); ctx.quadraticCurveTo(-3, -4, -1, 1);
+      ctx.lineTo(-4, 3); ctx.closePath();
+      ctx.fill();
+      // Santa cap + gift sack silhouette (subtle bob when parked!)
+      const santaBob = s.phase === 'parked' ? Math.sin(time * 3.2) * 0.6 : 0;
+      ctx.beginPath();
+      ctx.arc(-11, -4.5 + santaBob, 2.2, 0, Math.PI * 2);
+      ctx.arc(-15.5, -3.5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // B. Delicate reins linking sleigh to 2 reindeer
+      ctx.strokeStyle = weather === 'rain' ? 'rgba(208, 244, 255, 0.62)' : 'rgba(255, 238, 178, 0.60)';
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(-5, -1); ctx.quadraticCurveTo(6, 2, 15, -2);
+      ctx.moveTo(15, -2); ctx.quadraticCurveTo(23, 1, 31, -3);
+      ctx.stroke();
+
+      // C. Two animated miniature reindeer silhouettes with antlers
+      const isMoving = s.phase === 'sliding' || s.phase === 'orbit';
+      const isBraking = s.phase === 'braking';
+      const drawDeer = (dx, dy, phase, isLead) => {
+        const gallopSpeed = weather === 'rain' ? 10.5 : (weather === 'snow' ? 7.5 : 8.5);
+        const gallop = isMoving
+          ? Math.sin(time * gallopSpeed + phase) * 1.5
+          : (isBraking ? Math.sin(time * 4 + phase) * 0.6 : Math.sin(time * 2.2 + phase) * 0.25);
+        const headNod = s.phase === 'parked'
+          ? (weather === 'rain' ? Math.sin(time * 14 + phase) * 0.85 : Math.sin(time * 2.8 + phase) * 0.7)
+          : 0;
+        const pawLift = (s.phase === 'parked' && isLead && weather !== 'rain')
+          ? Math.max(0, Math.sin(time * 3.4)) * 1.8
+          : 0;
+
+        ctx.save();
+        ctx.translate(dx, dy + (isMoving ? gallop * 0.48 : Math.sin(time * 2.4 + phase) * 0.35));
+        ctx.fillStyle = weather === 'rain' ? '#E4F8FF' : '#FFEBC0';
+        ctx.strokeStyle = weather === 'rain' ? '#E4F8FF' : '#FFEBC0';
+        ctx.lineWidth = 0.95;
+        // Sleek deer torso
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 4.2, 1.7, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        // Neck & head (nods / shakes off raindrops when parked!)
+        ctx.beginPath();
+        ctx.moveTo(3, -0.8); ctx.lineTo(5.6, -4.2 + headNod); ctx.lineTo(7.4, -3.8 + headNod);
+        ctx.stroke();
+        // Tiny antlers
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.moveTo(5.4, -4.2 + headNod); ctx.lineTo(4.8, -7.0 + headNod);
+        ctx.moveTo(5.2, -5.8 + headNod); ctx.lineTo(6.6, -6.8 + headNod);
+        ctx.stroke();
+        // Striding / braking / pawing legs
+        ctx.beginPath();
+        if (isBraking) {
+          // Bracing front hooves forward while decelerating!
+          ctx.moveTo(-2.8, 1.0); ctx.lineTo(-4.4, 4.2);
+          ctx.moveTo(2.4, 0.8); ctx.lineTo(5.2, 4.0);
+        } else if (s.phase === 'parked') {
+          ctx.moveTo(-2.8, 1.0); ctx.lineTo(-3.2, 4.3);
+          ctx.moveTo(2.4, 0.8); ctx.lineTo(3.2 + pawLift * 0.6, 4.2 - pawLift);
+        } else {
+          ctx.moveTo(-2.8, 1.0); ctx.lineTo(-4.8 - gallop * 0.55, 4.2);
+          ctx.moveTo(2.4, 0.8); ctx.lineTo(4.6 + gallop * 0.55, 3.8);
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+      drawDeer(14, -2, 0, false);
+      drawDeer(30, -4, 1.6, true);
+
+      // Rudolph glowing nose sparkle on lead reindeer (pulses warmly when parked!)
+      const nosePulse = s.phase === 'parked' ? (0.85 + 0.35 * Math.sin(time * 5.2)) : 1.0;
+      const noseColor = weather === 'rain' ? '#FFE0B2' : '#FFAD78';
+      _PKXMSW.drawGlint(ctx, 37.8, -7.8, 3.1 * nosePulse, noseColor, sA);
+      ctx.restore();
+    }
     ctx.restore();
   },
 
@@ -4241,10 +5285,18 @@ const WorldChristmas = {
   renderGL(glEngine, state) {
     if (!glEngine.ready) return;
     const { time, dt, cam, weather, globalAlpha } = state;
+
+    // Smooth morph progress: 0 = compact bottom-right dual-tree decoration, 1 = full rotating game-mode snowglobe!
+    const targetMorph = this.game.active ? 1 : 0;
+    const morphRate = 0.92;
+    if (this.morphT < targetMorph) this.morphT = Math.min(targetMorph, this.morphT + dt * morphRate);
+    else if (this.morphT > targetMorph) this.morphT = Math.max(targetMorph, this.morphT - dt * morphRate);
+
     this.treeTiltVel += (-18 * this.treeTilt - 3.6 * this.treeTiltVel) * dt;
     this.treeTilt += this.treeTiltVel * dt;
-    this.treeSpinVel = lerp(this.treeSpinVel, 0.24, Math.min(1, dt * 2.0));
+    this.treeSpinVel = lerp(this.treeSpinVel, 0.24, Math.min(1, dt * 1.8));
     this.treeAngle += this.treeSpinVel * dt;
+    this.smallTreeAngle -= 0.19 * dt;
     if (this.snowShakeBoost > 0) this.snowShakeBoost = Math.max(0, this.snowShakeBoost - dt * 0.7);
     if (this.waveY > -5) {
       this.waveY += 1.35 * dt;
@@ -4255,118 +5307,162 @@ const WorldChristmas = {
       LumenWebGL.mat4RotX((cam.pitch * Math.PI) / 180),
       LumenWebGL.mat4RotY((cam.yaw * Math.PI) / 180)
     );
-    const model = LumenWebGL.mat4Mul(
-      LumenWebGL.mat4Translate(0.155, -0.02, -2.05),
+    const tf = this._getMainTreeTransform();
+    const twinkle = weather === 'rain' ? 0.86 : (weather === 'snow' ? 0.78 : 0.64);
+
+    // 1. Main Champagne-Gold 3D Tree (rotates & scales up smoothly when entering game mode!)
+    const mainModel = LumenWebGL.mat4Mul(
+      LumenWebGL.mat4Translate(tf.wx, tf.wy, tf.wz),
       LumenWebGL.mat4Mul(
         LumenWebGL.mat4RotZ(this.treeTilt * 0.16),
-        LumenWebGL.mat4Mul(LumenWebGL.mat4RotY(this.treeAngle), LumenWebGL.mat4Scale(0.305, 0.305, 0.305))
+        LumenWebGL.mat4Mul(LumenWebGL.mat4RotY(this.treeAngle), LumenWebGL.mat4Scale(tf.sc, tf.sc, tf.sc))
       )
     );
-    const twinkle = weather === 'rain' ? 0.86 : (weather === 'snow' ? 0.78 : 0.64);
-    // Render ONLY the 1,400-particle WebGL2 Champagne-Gold Tree (ZERO full-screen ambientBokeh!)
-    glEngine.drawBokeh(glEngine.treeBokeh, LumenWebGL.mat4Mul(camRot, model), time, 1.0 * globalAlpha, 2.05, twinkle, this.waveY);
+    const mainSizeScale = lerp(0.68, 1.0, tf.m);
+    const mainAlpha = lerp(0.76, 1.0, tf.m) * globalAlpha;
+    glEngine.drawBokeh(glEngine.treeBokeh, LumenWebGL.mat4Mul(camRot, mainModel), time, mainAlpha, 2.05, twinkle, this.waveY, mainSizeScale);
+
+    // 2. Small Companion Champagne-Gold 3D Tree (nested beside the main tree in idle mode, fades smoothly on game entry)
+    const smallAlpha = (1 - smoothstep(0.0, 0.55, tf.m)) * globalAlpha;
+    if (smallAlpha > 0.02) {
+      const stf = this._getSmallTreeTransform();
+      const sScale = stf.sc * (1 - tf.m * 0.28);
+      const smallModel = LumenWebGL.mat4Mul(
+        LumenWebGL.mat4Translate(stf.wx, stf.wy, stf.wz),
+        LumenWebGL.mat4Mul(
+          LumenWebGL.mat4RotZ(this.treeTilt * 0.10),
+          LumenWebGL.mat4Mul(LumenWebGL.mat4RotY(this.smallTreeAngle), LumenWebGL.mat4Scale(sScale, sScale, sScale))
+        )
+      );
+      glEngine.drawBokeh(glEngine.treeBokeh, LumenWebGL.mat4Mul(camRot, smallModel), time + 1.7, 0.66 * smallAlpha, 2.05, twinkle, this.waveY, 0.52);
+    }
   },
 
   render2D(ctx, state) {
     const { time, dt, cam, density, comps, weather, globalAlpha } = state;
     if (globalAlpha <= 0.01) return;
 
-    // ---- 1. MINIATURE GOLDEN SANTA SLEIGH & REINDEER ARCING ABOVE THE SNOWGLOBE ----
-    if (!this.game.active) this._drawSantaSleigh(ctx, time, cam, globalAlpha);
+    const tf = this._getMainTreeTransform();
+    const m = tf.m;
+    const smallAlpha = (1 - smoothstep(0.0, 0.55, m)) * globalAlpha;
 
-    // ---- 2. DELICATE TRANSLUCENT GLASS SNOWGLOBE RIM + VICTORIAN BRASS PEDESTAL ----
+    // Reference full snowglobe projection (used for circular orbit & game-mode crystal dome)
     const globeCenter = _PKXMSW.project3D(0.155, 0.005, -2.05, cam);
-    const baseProj = _PKXMSW.project3D(0.155, -0.205, -2.05, cam);
-    if (globeCenter.vis > 0.02) {
-      const auraA = globeCenter.vis * globalAlpha;
-      const globeR = 0.232 * globeCenter.pxPerUnit; // frames the tapered 3D tree cleanly inside a crystal dome!
+    const globeR = 0.232 * globeCenter.pxPerUnit;
+
+    // ---- 1. UNIFIED SNOW SLOPE -> CIRCULAR ARC ORBIT & WEATHER-REACTIVE SANTA SLEIGH ----
+    this._drawTrackAndSleigh(ctx, time, dt, cam, weather, globalAlpha, m, globeCenter, globeR);
+
+    // ---- 2. CRYSTAL SNOWGLOBE RIM (GAME MODE) + COMPACT DUAL-TREE PEDESTALS (IDLE) + LOCALIZED WEATHER ----
+    const treeCenterProj = _PKXMSW.project3D(tf.wx, tf.wy + 0.025 * (tf.sc / 0.305), tf.wz, cam);
+    const baseProj = _PKXMSW.project3D(tf.wx, tf.wy - 0.60 * tf.sc, tf.wz, cam);
+    if (treeCenterProj.vis > 0.02) {
+      const auraA = treeCenterProj.vis * globalAlpha;
+      const domeA = smoothstep(0.20, 0.92, m) * globeCenter.vis * globalAlpha;
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      // A. Subtle translucent glass snowglobe specular rim reflections (partial curved arcs — NOT a heavy box!)
-      const rimCol = weather === 'rain' ? '196, 238, 255' : '255, 248, 228';
-      // Whisper-faint full glass equator hint
-      ctx.strokeStyle = `rgba(${rimCol}, ${0.14 * auraA})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(globeCenter.x, globeCenter.y, globeR, -Math.PI * 1.12, Math.PI * 0.12);
-      ctx.stroke();
+      // A. Translucent glass snowglobe specular rim (materializes smoothly as main tree blooms into game mode!)
+      if (domeA > 0.02) {
+        const rimCol = weather === 'rain' ? '196, 238, 255' : '255, 248, 228';
+        const curDomeR = lerp(globeR * 0.62, globeR, m);
+        const curDomeX = lerp(treeCenterProj.x, globeCenter.x, m);
+        const curDomeY = lerp(treeCenterProj.y, globeCenter.y, m);
+        ctx.strokeStyle = `rgba(${rimCol}, ${0.14 * domeA})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.arc(curDomeX, curDomeY, curDomeR, -Math.PI * 1.12, Math.PI * 0.12);
+        ctx.stroke();
 
-      // Primary upper-left hand-blown glass crescent highlight
-      const hlGrad = ctx.createLinearGradient(
-        globeCenter.x - globeR * 0.88, globeCenter.y - globeR * 0.72,
-        globeCenter.x - globeR * 0.25, globeCenter.y - globeR * 0.96
-      );
-      hlGrad.addColorStop(0, `rgba(${rimCol}, 0)`);
-      hlGrad.addColorStop(0.45, `rgba(${rimCol}, ${0.52 * auraA})`);
-      hlGrad.addColorStop(1, `rgba(${rimCol}, 0)`);
-      ctx.strokeStyle = hlGrad;
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.arc(globeCenter.x, globeCenter.y, globeR - 2.5, -Math.PI * 0.86, -Math.PI * 0.54);
-      ctx.stroke();
+        const hlGrad = ctx.createLinearGradient(
+          curDomeX - curDomeR * 0.88, curDomeY - curDomeR * 0.72,
+          curDomeX - curDomeR * 0.25, curDomeY - curDomeR * 0.96
+        );
+        hlGrad.addColorStop(0, `rgba(${rimCol}, 0)`);
+        hlGrad.addColorStop(0.45, `rgba(${rimCol}, ${0.52 * domeA})`);
+        hlGrad.addColorStop(1, `rgba(${rimCol}, 0)`);
+        ctx.strokeStyle = hlGrad;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(curDomeX, curDomeY, curDomeR - 2.5, -Math.PI * 0.86, -Math.PI * 0.54);
+        ctx.stroke();
 
-      // Secondary inner glass caustic whisper arc
-      ctx.strokeStyle = `rgba(${rimCol}, ${0.22 * auraA})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(globeCenter.x, globeCenter.y, globeR - 7.5, -Math.PI * 0.82, -Math.PI * 0.60);
-      ctx.stroke();
+        ctx.strokeStyle = `rgba(${rimCol}, ${0.22 * domeA})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.arc(curDomeX, curDomeY, curDomeR - 7.5, -Math.PI * 0.82, -Math.PI * 0.60);
+        ctx.stroke();
 
-      // Lower-right subtle counter-reflection glass rim
-      ctx.strokeStyle = `rgba(245, 215, 142, ${0.30 * auraA})`;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.arc(globeCenter.x, globeCenter.y, globeR - 1.5, Math.PI * 0.04, Math.PI * 0.24);
-      ctx.stroke();
+        ctx.strokeStyle = `rgba(245, 215, 142, ${0.30 * domeA})`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(curDomeX, curDomeY, curDomeR - 1.5, Math.PI * 0.04, Math.PI * 0.24);
+        ctx.stroke();
+      }
 
-      // B. Miniature Victorian champagne-brass snowglobe pedestal resting gently on the living-room table!
-      const pedRx = 0.126 * baseProj.pxPerUnit;
+      // B. Delicate brass pedestal rings under the main tree (compact in idle, full Victorian plinth in game mode)
+      const scaleRatio = tf.sc / 0.305;
+      const pedRx = 0.126 * scaleRatio * baseProj.pxPerUnit;
       const pedRy = pedRx * 0.19;
-      const pedY = baseProj.y + 6;
-      // Glowing glass-to-brass collar ellipse
-      ctx.strokeStyle = `rgba(245, 215, 142, ${0.62 * auraA})`;
-      ctx.lineWidth = 1.25;
+      const pedY = baseProj.y + lerp(3, 6, m);
+      ctx.strokeStyle = `rgba(245, 215, 142, ${0.58 * auraA})`;
+      ctx.lineWidth = lerp(1.0, 1.25, m);
       ctx.beginPath();
       ctx.ellipse(baseProj.x, pedY, pedRx * 0.88, pedRy * 0.84, 0, 0, Math.PI * 2);
       ctx.stroke();
-      // Flared pedestal base rim
-      ctx.strokeStyle = `rgba(245, 215, 142, ${0.42 * auraA})`;
-      ctx.lineWidth = 1.05;
+      ctx.strokeStyle = `rgba(245, 215, 142, ${0.38 * auraA})`;
+      ctx.lineWidth = lerp(0.85, 1.05, m);
+      const pedH = lerp(6, 12, m);
       ctx.beginPath();
-      ctx.ellipse(baseProj.x, pedY + 12, pedRx * 1.04, pedRy, 0, 0.06 * Math.PI, 0.94 * Math.PI);
+      ctx.ellipse(baseProj.x, pedY + pedH, pedRx * 1.04, pedRy, 0, 0.06 * Math.PI, 0.94 * Math.PI);
       ctx.stroke();
-      // Side bevel struts of brass plinth
       ctx.beginPath();
       ctx.moveTo(baseProj.x - pedRx * 0.88, pedY);
-      ctx.lineTo(baseProj.x - pedRx * 1.02, pedY + 12);
+      ctx.lineTo(baseProj.x - pedRx * 1.02, pedY + pedH);
       ctx.moveTo(baseProj.x + pedRx * 0.88, pedY);
-      ctx.lineTo(baseProj.x + pedRx * 1.02, pedY + 12);
+      ctx.lineTo(baseProj.x + pedRx * 1.02, pedY + pedH);
       ctx.stroke();
-      // Subtle engraved Roman numeral plaque on front of pedestal
-      drawCrispText(ctx, 'XII · XVII', baseProj.x, pedY + 15, {
-        font: '400 7.5px "Cormorant Garamond", Georgia, serif',
-        color: '#F5D78E', align: 'center', alpha: auraA * 0.65, tracking: 2.2, shadowBlur: 2
-      });
+      if (m > 0.35) {
+        drawCrispText(ctx, 'XII · XVII', baseProj.x, pedY + 15, {
+          font: '400 7.5px "Cormorant Garamond", Georgia, serif',
+          color: '#F5D78E', align: 'center', alpha: auraA * smoothstep(0.35, 0.85, m) * 0.65, tracking: 2.2, shadowBlur: 2
+        });
+      }
 
-      // C. STRICTLY LOCALIZED WEATHER INSIDE THE SNOWGLOBE & ALONG THE TREE CONE!
+      // Small companion tree delicate base ring + apex star in idle mode
+      if (smallAlpha > 0.03) {
+        const stf = this._getSmallTreeTransform();
+        const sBase = _PKXMSW.project3D(stf.wx, stf.wy - 0.60 * stf.sc, stf.wz, cam);
+        const sRx = 0.044 * sBase.pxPerUnit;
+        ctx.strokeStyle = `rgba(245, 215, 142, ${0.44 * smallAlpha})`;
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.ellipse(sBase.x, sBase.y + 3, sRx, sRx * 0.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const [sax, say, saz] = this._treeWorldPt(0, 0.64, 0, stf);
+        const sApex = _PKXMSW.project3D(sax, say, saz, cam);
+        const sBr = 0.78 + 0.22 * Math.sin(time * 2.8 + 1.1);
+        _PKXMSW.drawGlint(ctx, sApex.x, sApex.y, 6.2 * sBr, weather === 'rain' ? '#DFF7FF' : '#FFFDF0', 0.68 * smallAlpha);
+      }
+
+      // C. STRICTLY LOCALIZED WEATHER ALONG THE TREE CONE(S)!
       if (weather === 'snow') {
-        // Swirling magic snowglobe flakes strictly inside the glass dome radius!
         const swirlSpeed = 0.45 + this.snowShakeBoost * 1.2;
-        for (let i = 0; i < 34; i++) {
+        const flakeCount = m > 0.5 ? 34 : 24;
+        for (let i = 0; i < flakeCount; i++) {
           const u = 1 - ((time * (0.09 + (i % 4) * 0.018) + i * 0.113) % 1);
           const ly = -0.58 + u * 1.18;
-          const maxR = Math.sqrt(Math.max(0.02, 1 - Math.pow(ly / 0.72, 2))) * 0.64;
+          const maxR = Math.sqrt(Math.max(0.02, 1 - Math.pow(ly / 0.72, 2))) * 0.62;
           const rad = maxR * (0.28 + ((i * 41) % 68) / 100);
           const theta = i * 2.399 + time * swirlSpeed * (i % 2 === 0 ? 1 : -0.75);
           const [wx, wy, wz] = this._treeWorldPt(Math.cos(theta) * rad, ly, Math.sin(theta) * rad);
           const pt = _PKXMSW.project3D(wx, wy, wz, cam);
-          if (Math.hypot(pt.x - globeCenter.x, pt.y - globeCenter.y) > globeR * 0.94) continue;
           const edgeFade = smoothstep(0.0, 0.12, u) * (1 - smoothstep(0.88, 1.0, u));
           const tw = 0.6 + 0.4 * Math.sin(time * 2.8 + i * 1.7);
           const a = edgeFade * tw * 0.88 * auraA;
-          const sz = (1.5 + (i % 3) * 0.9) * (1.05 - u * 0.3);
+          const sz = (1.3 + (i % 3) * 0.75) * lerp(0.76, 1.05, m) * (1.05 - u * 0.3);
           const grad = ctx.createRadialGradient(pt.x, pt.y, 0.2, pt.x, pt.y, sz * 2.4);
           grad.addColorStop(0, `rgba(255, 253, 245, ${a})`);
           grad.addColorStop(0.55, i % 3 === 0 ? `rgba(255, 236, 190, ${a * 0.42})` : `rgba(245, 215, 142, ${a * 0.34})`);
@@ -4375,8 +5471,8 @@ const WorldChristmas = {
           ctx.beginPath(); ctx.arc(pt.x, pt.y, sz * 2.4, 0, Math.PI * 2); ctx.fill();
         }
       } else if (weather === 'rain') {
-        // Shimmering silver icicle chimes dripping off the tree's 3 helical boughs!
-        for (let i = 0; i < 24; i++) {
+        const dropCount = m > 0.5 ? 24 : 18;
+        for (let i = 0; i < dropCount; i++) {
           const strand = i % 3;
           const u = 1 - ((time * (0.16 + (i % 4) * 0.025) + i * 0.119) % 1);
           const ly = -0.58 + u * 1.16;
@@ -4388,26 +5484,25 @@ const WorldChristmas = {
           const shimmer = 0.55 + 0.45 * Math.sin(time * 5.4 + i * 2.1);
           const a = fade * shimmer * 0.90 * auraA;
           ctx.strokeStyle = `rgba(196, 238, 255, ${a * 0.85})`;
-          ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.moveTo(pt.x, pt.y - 6); ctx.lineTo(pt.x, pt.y + 1.8); ctx.stroke();
+          ctx.lineWidth = 1.05;
+          ctx.beginPath(); ctx.moveTo(pt.x, pt.y - 5); ctx.lineTo(pt.x, pt.y + 1.6); ctx.stroke();
           ctx.fillStyle = `rgba(238, 252, 255, ${a})`;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y + 2.2, 1.65, 0, Math.PI * 2); ctx.fill();
-          if (i % 3 === 0) _PKXMSW.drawGlint(ctx, pt.x, pt.y + 1.5, 4.6, '#DFF7FF', a * 0.86);
+          ctx.beginPath(); ctx.arc(pt.x, pt.y + 2.0, 1.45, 0, Math.PI * 2); ctx.fill();
+          if (i % 3 === 0) _PKXMSW.drawGlint(ctx, pt.x, pt.y + 1.5, 4.0, '#DFF7FF', a * 0.86);
         }
       } else {
-        // Clear: warm starlight candlelight glowing gently inside the tree cone & apex Bethlehem star
-        for (let i = 0; i < 16; i++) {
-          const u = 0.08 + (i / 16) * 0.82;
+        for (let i = 0; i < 14; i++) {
+          const u = 0.08 + (i / 14) * 0.82;
           const ly = -0.56 + u * 1.12;
           const coneR = Math.pow(1 - u, 1.15) * 0.36;
           const theta = i * 2.15 + Math.sin(time * 0.4 + i) * 0.12;
           const [wx, wy, wz] = this._treeWorldPt(Math.cos(theta) * coneR, ly, Math.sin(theta) * coneR);
           const pt = _PKXMSW.project3D(wx, wy, wz, cam);
           const breath = 0.64 + 0.36 * Math.sin(time * 2.2 + i * 1.3);
-          const r = (7 + (1 - u) * 7) * (0.9 + 0.15 * breath);
+          const r = (5.5 + (1 - u) * 5.5) * lerp(0.75, 1.08, m) * (0.9 + 0.15 * breath);
           const cg = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, r);
-          cg.addColorStop(0, `rgba(255, 248, 214, ${0.48 * breath * auraA})`);
-          cg.addColorStop(0.45, `rgba(245, 206, 118, ${0.19 * breath * auraA})`);
+          cg.addColorStop(0, `rgba(255, 248, 214, ${0.46 * breath * auraA})`);
+          cg.addColorStop(0.45, `rgba(245, 206, 118, ${0.18 * breath * auraA})`);
           cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = cg;
           ctx.beginPath(); ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2); ctx.fill();
@@ -4415,13 +5510,14 @@ const WorldChristmas = {
         const [ax, ay, az] = this._treeWorldPt(0, 0.64, 0);
         const apexPt = _PKXMSW.project3D(ax, ay, az, cam);
         const sBreath = 0.78 + 0.22 * Math.sin(time * 2.4);
-        const sg = ctx.createRadialGradient(apexPt.x, apexPt.y, 1, apexPt.x, apexPt.y, 28 * sBreath);
+        const starR = lerp(17, 28, m) * sBreath;
+        const sg = ctx.createRadialGradient(apexPt.x, apexPt.y, 1, apexPt.x, apexPt.y, starR);
         sg.addColorStop(0, `rgba(255, 250, 224, ${0.56 * auraA})`);
         sg.addColorStop(0.45, `rgba(245, 215, 142, ${0.22 * auraA})`);
         sg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(apexPt.x, apexPt.y, 28 * sBreath, 0, Math.PI * 2); ctx.fill();
-        _PKXMSW.drawGlint(ctx, apexPt.x, apexPt.y, 10 * sBreath, '#FFFDF0', 0.72 * auraA);
+        ctx.beginPath(); ctx.arc(apexPt.x, apexPt.y, starR, 0, Math.PI * 2); ctx.fill();
+        _PKXMSW.drawGlint(ctx, apexPt.x, apexPt.y, lerp(7.5, 10, m) * sBreath, '#FFFDF0', 0.74 * auraA);
       }
       ctx.restore();
     }
@@ -4590,7 +5686,7 @@ const WorldChristmas = {
       const la = Math.max(state.ringLauncherAlpha, (density === 'rich' && comps.shortcuts) ? 0.88 : 0) * globalAlpha;
       for (let i = 0; i < 4; i++) {
         const focused = i === state.ringIndex;
-        drawCrispText(ctx, focused ? `✦ ${state.shortcuts[i].label}` : state.shortcuts[i].label, 140 + i * 66, 524, {
+        drawCrispText(ctx, focused ? `✦ ${state.shortcuts[i].label}` : state.shortcuts[i].label, 140 + i * 66, 446, {
           font: `${focused ? 600 : 400} 11.5px "PingFang SC", Georgia, serif`,
           color: focused ? '#F7DF9C' : 'rgba(255,247,228,0.68)',
           align: 'center',
@@ -7098,8 +8194,45 @@ const ASSET_MANIFEST = {
   sn_ball:         'assets/watchface/snoopy_cels/snoopy_ball.webp',
   sn_woodstock:    'assets/watchface/snoopy_cels/woodstock_cel.webp',
   pikachu_sheet:   'assets/watchface/pikachu_sheet.png',
+  pikachu_back:    'assets/watchface/pokemon/pikachu_back_sheet.webp',
   eevee_sheet:     'assets/watchface/eevee_sheet.png',
   butterfree_sheet:'assets/watchface/butterfree_sheet.png',
+  poke_bulbasaur:  'assets/watchface/pokemon/bulbasaur_sheet.webp',
+  poke_charmander: 'assets/watchface/pokemon/charmander_sheet.webp',
+  poke_charizard:  'assets/watchface/pokemon/charizard_sheet.webp',
+  poke_squirtle:   'assets/watchface/pokemon/squirtle_sheet.webp',
+  poke_blastoise:  'assets/watchface/pokemon/blastoise_sheet.webp',
+  poke_jigglypuff: 'assets/watchface/pokemon/jigglypuff_sheet.webp',
+  poke_meowth:     'assets/watchface/pokemon/meowth_sheet.webp',
+  poke_psyduck:    'assets/watchface/pokemon/psyduck_sheet.webp',
+  poke_growlithe:  'assets/watchface/pokemon/growlithe_sheet.webp',
+  poke_abra:       'assets/watchface/pokemon/abra_sheet.webp',
+  poke_machop:     'assets/watchface/pokemon/machop_sheet.webp',
+  poke_slowpoke:   'assets/watchface/pokemon/slowpoke_sheet.webp',
+  poke_magnemite:  'assets/watchface/pokemon/magnemite_sheet.webp',
+  poke_gengar:     'assets/watchface/pokemon/gengar_sheet.webp',
+  poke_onix:       'assets/watchface/pokemon/onix_sheet.webp',
+  poke_cubone:     'assets/watchface/pokemon/cubone_sheet.webp',
+  poke_magikarp:   'assets/watchface/pokemon/magikarp_sheet.webp',
+  poke_gyarados:   'assets/watchface/pokemon/gyarados_sheet.webp',
+  poke_lapras:     'assets/watchface/pokemon/lapras_sheet.webp',
+  poke_ditto:      'assets/watchface/pokemon/ditto_sheet.webp',
+  poke_vaporeon:   'assets/watchface/pokemon/vaporeon_sheet.webp',
+  poke_jolteon:    'assets/watchface/pokemon/jolteon_sheet.webp',
+  poke_flareon:    'assets/watchface/pokemon/flareon_sheet.webp',
+  poke_snorlax:    'assets/watchface/pokemon/snorlax_sheet.webp',
+  poke_dragonite:  'assets/watchface/pokemon/dragonite_sheet.webp',
+  poke_mewtwo:     'assets/watchface/pokemon/mewtwo_sheet.webp',
+  poke_mew:        'assets/watchface/pokemon/mew_sheet.webp',
+  poke_togepi:     'assets/watchface/pokemon/togepi_sheet.webp',
+  poke_umbreon:    'assets/watchface/pokemon/umbreon_sheet.webp',
+  poke_wobbuffet:  'assets/watchface/pokemon/wobbuffet_sheet.webp',
+  poke_scizor:     'assets/watchface/pokemon/scizor_sheet.webp',
+  poke_mudkip:     'assets/watchface/pokemon/mudkip_sheet.webp',
+  poke_gardevoir:  'assets/watchface/pokemon/gardevoir_sheet.webp',
+  poke_piplup:     'assets/watchface/pokemon/piplup_sheet.webp',
+  poke_garchomp:   'assets/watchface/pokemon/garchomp_sheet.webp',
+  poke_lucario:    'assets/watchface/pokemon/lucario_sheet.webp',
   pokeball:        'assets/watchface/pokeball.png',
   greatball:       'assets/watchface/greatball.png',
   ultraball:       'assets/watchface/ultraball.png',
@@ -7330,7 +8463,14 @@ class SpatialStudioApp {
     // Off-screen contextual interaction cues (ZERO keyboard prompts inside the 800×600 AR glass!)
     const ringMeta = {
       snoopy:    { sp: playing ? 'Snoopy 跳跃 / 重开' : '唤醒 Snoopy 404 跑酷', hint: 'Esc 回屋顶 · 转头≥6.5° Snoopy 驾机跟随 · Y/N 处理确认看板' },
-      pokemon:   { sp: playing ? '长按蓄力 → 松手跳（1/2/3 格距离）' : '开始跳一跳', hint: '蓄力越久跳越远 · 金色球台加分 · 可越格双跳 · 拖拽转头' },
+      pokemon:   {
+        sp: (w.id === 'pokemon' && w.battle && w.battle.active)
+          ? (w.battle.phase === 'lost' ? '抖灰重战 PvP' : '出手攻击（瞄准金区暴击）')
+          : (playing ? '长按蓄力 → 松手跳上宝可梦平台' : '开始跳一跳 × PvP'),
+        hint: (w.id === 'pokemon' && w.battle && w.battle.active)
+          ? '←/→ 切换招式 · Space 或点击招式出手 · 胜出后跳下一格'
+          : '每格驻守不同宝可梦 · 跳上即开 1 回合 PvP · 落空或战败触发动画焦黑冒烟'
+      },
       christmas: { sp: playing ? '落块叠塔（对齐 PERFECT 加宽）' : '轻摇玻璃球金树', hint: 'D 香槟叠叠塔 · Y/N 批准或稍后确认看板 · 拖拽转头' },
       goldminer: { sp: '放钩采金 / 爆破 TNT', hint: '钩中蓝钻/紫晶气动直达顶部 · 拖拽转头' },
       starwars:  { sp: playing ? '投放星体（同阶合成）' : '战术脉冲突刺', hint: playing ? '←/→ 移位 · Space 投放合成星球 · 七阶合成死星' : 'D 合成星球 · 拖拽转头触发 OptWedge' },
@@ -7430,7 +8570,9 @@ class SpatialStudioApp {
       if (Math.hypot(e.clientX - sx, e.clientY - sy) < 6) {
         const r = this.uiCanvas.getBoundingClientRect();
         const lx = (e.clientX - r.left) * 800 / r.width, ly = (e.clientY - r.top) * 600 / r.height;
-        this.agentOS.handleCanvasClick(lx, ly, this);
+        if (!this.agentOS.handleCanvasClick(lx, ly, this) && this.currentWorld.handleCanvasClick) {
+          this.currentWorld.handleCanvasClick(lx, ly, this);
+        }
       }
     });
     // Agent OS & gaze-follow studio controls (off-glass)
