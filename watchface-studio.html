@@ -644,6 +644,9 @@ html, body {
       <button class="ring-key" id="btn-agent-confirm">⏳ 确认看板</button>
       <button class="ring-key" id="btn-agent-notify">🔔 通知</button>
       <button class="ring-key" id="btn-gaze-demo">✈️ 转头跟随</button>
+      <button class="ring-key" id="btn-shell-dock">↑ 应用栏</button>
+      <button class="ring-key" id="btn-shell-deck">↓ 顶部看板</button>
+      <button class="ring-key" id="btn-shell-lookup">👀 抬头看看板</button>
     </div>
   </footer>
 
@@ -1827,6 +1830,637 @@ class LumenAgentOS {
   }
 }
 
+// ============================================================================
+// LUMEN SPATIAL SHELL v10.0 — macOS-Style Quick App Dock (3-5 apps) +
+// Top Proactive Smart Multi-Card Queue (<=200px, iOS Single-Line System Header,
+// Swipe / Wheel / Active Head Look-Up Wake, Dynamic Priority Reordering)
+// ============================================================================
+class LumenSpatialShell {
+  constructor() {
+    this.dockOpen = false;
+    this.dockAnim = 0;
+    this.dockFocus = 2;
+    this.dockHover = -1;
+    this.dockVisibleCount = 5; // clamped strictly to [3, 5]
+    this.dockApps = [
+      { id: 'wechat', label: '微信来信', short: '微信', icon: '💬', color: '#6EE7B7', pinned: true,  uses: 18, badge: '2' },
+      { id: 'nav',    label: '空间导航', short: '导航', icon: '🧭', color: '#78D8FF', pinned: true,  uses: 14, badge: ''  },
+      { id: 'music',  label: '空间音乐', short: '音乐', icon: '🎵', color: '#F5D78E', pinned: true,  uses: 12, badge: ''  },
+      { id: 'trans',  label: '实时翻译', short: '翻译', icon: '🌐', color: '#C8A8FF', pinned: false, uses: 9,  badge: ''  },
+      { id: 'ai',     label: 'Lumen AI', short: 'AI助手', icon: '✦', color: '#FFE066', pinned: false, uses: 11, badge: ''  }
+    ];
+    this.dockRects = [];
+    this.dockCountBtns = { minus: null, plus: null };
+
+    this.topDeckOpen = false;
+    this.topDeckAnim = 0;
+    this.deckIndex = 0;
+    this.deckScroll = 0;
+    this.openedByLookUp = false;
+    this.lookUpHoldT = 0;
+    this.deckCardRects = [];
+    this.deckActionRects = [];
+    this.lastUnreadNotification = null;
+  }
+
+  getVisibleDockApps() {
+    const pinned = this.dockApps.filter(a => a.pinned);
+    const recent = this.dockApps.filter(a => !a.pinned).sort((a, b) => b.uses - a.uses);
+    const ordered = [...pinned, ...recent];
+    const count = clamp(this.dockVisibleCount, 3, Math.min(5, ordered.length));
+    return ordered.slice(0, count);
+  }
+
+  openDock(app) {
+    if (this.topDeckOpen) this.closeTopDeck();
+    this.dockOpen = true;
+    const list = this.getVisibleDockApps();
+    this.dockFocus = clamp(this.dockFocus, 0, list.length - 1);
+    if (app && app.audio) app.audio.playCelesta(659.25);
+    if (app && app.toast) app.toast(`快捷应用栏 (${list.length} 项 · 固定 + 常用) · 下滑或 Esc 收起`);
+  }
+
+  closeDock(silent = false, app = null) {
+    if (!this.dockOpen) return false;
+    this.dockOpen = false;
+    this.dockHover = -1;
+    if (!silent && app && app.audio) app.audio.playBrassTick();
+    return true;
+  }
+
+  openTopDeck(app, byLookUp = false) {
+    if (this.dockOpen) this.closeDock(true);
+    this.topDeckOpen = true;
+    this.openedByLookUp = byLookUp;
+    this.deckIndex = 0;
+    this.deckScroll = 0;
+    if (app && app.audio) app.audio.playCelesta(783.99);
+    if (app && app.toast) {
+      app.toast(byLookUp ? '👀 抬头唤醒顶部智能看板 · 左右滑动切换，低头/上滑/Esc 收起' : '顶部智能看板队列 · 左右滑动切换，上滑或 Esc 收起');
+    }
+  }
+
+  closeTopDeck(silent = false, app = null) {
+    if (!this.topDeckOpen) return false;
+    this.topDeckOpen = false;
+    this.openedByLookUp = false;
+    if (app && app.state && app.state.cam.targetPitch > 8) app.state.cam.targetPitch = 0;
+    if (!silent && app && app.audio) app.audio.playBrassTick();
+    return true;
+  }
+
+  stepDock(dir, app) {
+    const list = this.getVisibleDockApps();
+    this.dockFocus = (this.dockFocus + dir + list.length) % list.length;
+    if (app && app.audio) app.audio.playMarimba(this.dockFocus);
+  }
+
+  stepDeck(dir, app, state) {
+    const cards = this._buildSmartCards(app, state);
+    if (!cards.length) return;
+    this.deckIndex = clamp(this.deckIndex + dir, 0, cards.length - 1);
+    if (app && app.audio) app.audio.playMarimba(this.deckIndex);
+  }
+
+  launchDockApp(item, app) {
+    if (!item || !app) return;
+    item.uses += 2;
+    this.closeDock(true);
+    if (item.id === 'ai') {
+      app.agentOS.dispatchWorkflow(app);
+    } else if (item.id === 'wechat') {
+      app.agentOS.pushNotification(app);
+      this.lastUnreadNotification = { sender: '林晓', text: '3 点咖啡馆见，已帮你点好燕麦拿铁', time: '刚刚' };
+      app.toast('💬 已打开微信来信 · 新消息已同步至顶部智能看板');
+    } else if (item.id === 'nav') {
+      app.toast('🧭 空间导航已就绪 · 前方 320m 右转进入复兴西路');
+      app.audio.playStarkChime(680);
+    } else if (item.id === 'music') {
+      app.toast('🎵 空间音乐 · 正在播放 Lo-Fi Cafe · 轻摇可切歌');
+      app.audio.playCelesta(880);
+    } else if (item.id === 'trans') {
+      app.toast('🌐 实时光学翻译已激活 · 注视文字自动浮现译文');
+      app.audio.playStarkChime(740);
+    }
+  }
+
+  // Dynamic proactive smart-card queue:
+  // 1) Active background app task / pending confirmation ALWAYS goes first!
+  // 2) New incoming notification goes right after (or first if no active task)!
+  // 3) Context-aware proactive card by time-of-day (morning weather, afternoon schedule, evening recap)!
+  // 4) Remaining useful ambient cards so user can always swipe through 3-5 cards!
+  _buildSmartCards(app, state) {
+    const cards = [];
+    const weather = state.weather || 'clear';
+    const hour = new Date().getHours();
+
+    // Sync latest live notification from Agent OS
+    if (app && app.agentOS && app.agentOS.notify) {
+      this.lastUnreadNotification = {
+        sender: app.agentOS.notify.sender,
+        text: app.agentOS.notify.text,
+        time: '刚刚'
+      };
+    }
+
+    // Priority 1: Background App Task / Pending Confirm Board!
+    if (app && app.agentOS && (app.agentOS.confirm || app.agentOS.tasks.length > 0)) {
+      const cf = app.agentOS.confirm;
+      const tk = app.agentOS.tasks[app.agentOS.tasks.length - 1];
+      if (cf) {
+        cards.push({
+          id: 'task_confirm',
+          tag: '后台任务 · 待确认',
+          accent: '#FFB648',
+          title: cf.title,
+          body: cf.detail,
+          meta: `${cf.source} · 剩余 ${Math.ceil(cf.ttl)}s`,
+          progress: 1,
+          actions: [
+            { id: 'approve', label: `✓ ${cf.optApprove}`, color: '#6EE7B7' },
+            { id: 'defer',   label: `✕ ${cf.optDefer}`,   color: 'rgba(255,255,255,0.78)' }
+          ]
+        });
+      } else if (tk) {
+        const pct = Math.round((tk.progress || 0) * 100);
+        const stTxt = tk.status === 'done' ? '已完成' : (tk.status === 'thinking' ? '思考规划中' : `执行中 ${pct}%`);
+        cards.push({
+          id: 'task_live',
+          tag: '后台运行中',
+          accent: '#78E8FF',
+          title: tk.label,
+          body: `${tk.source} 正在后台处理，完成后将推送确认`,
+          meta: stTxt,
+          progress: tk.status === 'thinking' ? 0.18 : (tk.progress || 0.3),
+          actions: [{ id: 'view_task', label: '⚡ 加速完成', color: '#FFE066' }]
+        });
+      }
+    }
+
+    // Priority 2: Fresh Notification!
+    if (this.lastUnreadNotification) {
+      const n = this.lastUnreadNotification;
+      cards.push({
+        id: 'notify_new',
+        tag: `新通知 · ${n.time}`,
+        accent: '#6EE7B7',
+        title: `${n.sender} 发来新消息`,
+        body: n.text,
+        meta: '微信 / Lumen 消息流',
+        actions: [
+          { id: 'reply_ok', label: '✓ 语音回复「收到」', color: '#6EE7B7' },
+          { id: 'mark_read', label: '已读', color: 'rgba(255,255,255,0.75)' }
+        ]
+      });
+    }
+
+    // Build contextual cards: Weather, Schedule, Activity/Music
+    const weatherMap = {
+      clear: { temp: '21°', desc: '晴朗微风 · 空气优', tip: '紫外线适中，适合户外步行与室外佩戴' },
+      rain:  { temp: '16°', desc: '小雨转阵雨 · 湿度 82%', tip: '出门建议带伞，已开启雨天光学高对比增强' },
+      snow:  { temp: '2°',  desc: '轻雪微寒 · 体感 -1°', tip: '路面湿滑注意保暖，雪景光波导低眩光已启用' }
+    };
+    const wInfo = weatherMap[weather] || weatherMap.clear;
+    const isMorning = hour >= 5 && hour < 12;
+    const isAfternoon = hour >= 12 && hour < 18;
+
+    const weatherCard = {
+      id: 'weather',
+      tag: isMorning ? '早安主动推荐 · 天气' : (isAfternoon ? '实时气象' : '晚间与明日天气'),
+      accent: weather === 'rain' ? '#7CD8FF' : (weather === 'snow' ? '#E4F6FF' : '#FFE066'),
+      title: `${wInfo.temp} · ${wInfo.desc}`,
+      body: wInfo.tip,
+      meta: isMorning ? '通勤预估 22 分钟 · 路况畅通' : '30° FoV 环境光自适应',
+      actions: [{ id: 'cycle_weather', label: '切换气象预览', color: '#FFE066' }]
+    };
+
+    const scheduleCard = {
+      id: 'schedule',
+      tag: isAfternoon ? '即将开始 · 日程推荐' : '今日日程',
+      accent: '#F5D78E',
+      title: '15:00 空间设计评审（42m 后）',
+      body: '会议室 B3 · 已备好 v9.0 光学实测数据与对比图',
+      meta: '3 人参会 · 林晓已确认',
+      actions: [{ id: 'prep_task', label: '⚡ 让 AI 整理纪要', color: '#F5D78E' }]
+    };
+
+    const ambientCard = {
+      id: 'ambient',
+      tag: '今日活力与媒体',
+      accent: '#C8A8FF',
+      title: '步数 6,420 / 10,000 · Lo-Fi Cafe',
+      body: '今日目标已完成 64% · 耳机正在播放轻量环境乐',
+      meta: '轻触即可切换或唤出应用栏',
+      actions: [{ id: 'open_dock', label: '↑ 打开快捷应用栏', color: '#C8A8FF' }]
+    };
+
+    // Time-of-day proactive ordering for the ambient cards!
+    if (isMorning) cards.push(weatherCard, scheduleCard, ambientCard);
+    else if (isAfternoon) cards.push(scheduleCard, weatherCard, ambientCard);
+    else cards.push(weatherCard, ambientCard, scheduleCard);
+
+    return cards;
+  }
+
+  update(dt, app, state) {
+    const targetDock = this.dockOpen ? 1 : 0;
+    this.dockAnim = lerp(this.dockAnim, targetDock, Math.min(1, dt * 11));
+    if (Math.abs(this.dockAnim - targetDock) < 0.005) this.dockAnim = targetDock;
+
+    const targetDeck = this.topDeckOpen ? 1 : 0;
+    this.topDeckAnim = lerp(this.topDeckAnim, targetDeck, Math.min(1, dt * 10));
+    if (Math.abs(this.topDeckAnim - targetDeck) < 0.005) this.topDeckAnim = targetDeck;
+
+    const cards = this._buildSmartCards(app, state);
+    if (this.deckIndex >= cards.length) this.deckIndex = Math.max(0, cards.length - 1);
+    this.deckScroll = lerp(this.deckScroll, this.deckIndex, Math.min(1, dt * 10));
+
+    // Active Head Look-Up Trigger (主动抬头唤醒顶部智能看板, pitch >= 11.5°, hysteresis <= 4.5°)
+    const inGame = Boolean(app && app.currentWorld && app.currentWorld.game && app.currentWorld.game.active);
+    const hasOtherFocus = inGame || this.dockOpen || Boolean(state.activeDrawer) || Boolean(app && app.agentOS && app.agentOS.confirm);
+    if (!this.topDeckOpen && !hasOtherFocus && state.dof3 && state.cam.pitch >= 11.5) {
+      this.lookUpHoldT += dt;
+      if (this.lookUpHoldT >= 0.16) {
+        this.lookUpHoldT = 0;
+        this.openTopDeck(app, true);
+      }
+    } else {
+      this.lookUpHoldT = 0;
+    }
+    if (this.topDeckOpen && this.openedByLookUp && state.cam.pitch <= 4.5) {
+      this.closeTopDeck(true);
+    }
+
+    // Smoothly collapse home big clock into top iOS System Header when Top Deck opens!
+    state.homeClockAlpha = 1 - smoothstep(0.05, 0.72, this.topDeckAnim);
+  }
+
+  handlePointerMove(lx, ly) {
+    if (!this.dockOpen) { this.dockHover = -1; return; }
+    let hitIdx = -1;
+    for (let i = 0; i < this.dockRects.length; i++) {
+      const r = this.dockRects[i];
+      if (lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h) {
+        hitIdx = i;
+        break;
+      }
+    }
+    this.dockHover = hitIdx;
+    if (hitIdx >= 0) this.dockFocus = hitIdx;
+  }
+
+  handleClick(lx, ly, app, state) {
+    const hit = (r) => r && lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h;
+
+    if (this.dockOpen) {
+      if (hit(this.dockCountBtns.minus)) {
+        this.dockVisibleCount = Math.max(3, this.dockVisibleCount - 1);
+        app.audio.playBrassTick();
+        return true;
+      }
+      if (hit(this.dockCountBtns.plus)) {
+        this.dockVisibleCount = Math.min(5, this.dockVisibleCount + 1);
+        app.audio.playBrassTick();
+        return true;
+      }
+      const list = this.getVisibleDockApps();
+      for (let i = 0; i < this.dockRects.length; i++) {
+        const r = this.dockRects[i];
+        if (hit(r.pinRect)) {
+          const item = list[i];
+          if (item) {
+            item.pinned = !item.pinned;
+            app.toast(`${item.pinned ? '📌 已固定' : '已取消固定'} ${item.label}`);
+            app.audio.playCelesta(item.pinned ? 880 : 523);
+          }
+          return true;
+        }
+        if (hit(r)) {
+          this.launchDockApp(list[i], app);
+          return true;
+        }
+      }
+      // Clicking outside the dock closes it smoothly
+      if (ly < 424) {
+        this.closeDock(false, app);
+        return true;
+      }
+      return true;
+    }
+
+    if (this.topDeckOpen) {
+      // Check card action buttons first
+      for (const act of this.deckActionRects) {
+        if (hit(act.rect)) {
+          this._triggerCardAction(act.id, app);
+          return true;
+        }
+      }
+      // Clicking a peeking neighbor card slides directly to it
+      for (const cr of this.deckCardRects) {
+        if (hit(cr.rect)) {
+          if (cr.idx !== this.deckIndex) {
+            this.deckIndex = cr.idx;
+            app.audio.playMarimba(cr.idx);
+          }
+          return true;
+        }
+      }
+      // Clicking well below the 200px top deck dismisses it cleanly
+      if (ly > 218) {
+        this.closeTopDeck(false, app);
+        return true;
+      }
+      return true;
+    }
+
+    return false;
+  }
+
+  _triggerCardAction(actionId, app) {
+    if (!app) return;
+    if (actionId === 'approve') {
+      app.agentOS.resolveConfirm(true, app);
+    } else if (actionId === 'defer') {
+      app.agentOS.resolveConfirm(false, app);
+    } else if (actionId === 'view_task') {
+      if (app.agentOS.tasks.length) {
+        const tk = app.agentOS.tasks[app.agentOS.tasks.length - 1];
+        tk.progress = 1;
+        tk.status = 'waiting_confirm';
+        app.agentOS.pushConfirmBoard(app);
+      }
+    } else if (actionId === 'reply_ok') {
+      this.lastUnreadNotification = null;
+      app.agentOS.notify = null;
+      app.audio.playCelesta(880);
+      app.toast('✓ 已语音回复「收到，马上到」');
+    } else if (actionId === 'mark_read') {
+      this.lastUnreadNotification = null;
+      app.agentOS.notify = null;
+      app.audio.playBrassTick();
+      app.toast('通知已标为已读');
+    } else if (actionId === 'cycle_weather') {
+      const order = ['clear', 'rain', 'snow'];
+      const nxt = order[(order.indexOf(app.state.weather) + 1) % order.length];
+      app.setWeather(nxt);
+    } else if (actionId === 'prep_task') {
+      app.agentOS.dispatchWorkflow(app);
+      this.deckIndex = 0;
+    } else if (actionId === 'open_dock') {
+      this.openDock(app);
+    }
+  }
+
+  render(ctx, state, app) {
+    const { globalAlpha, time } = state;
+    if (globalAlpha <= 0.02) return;
+    const SANS = '"PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif';
+    const MONO = '"SF Mono", Menlo, monospace';
+
+    // ---- A. TOP PROACTIVE SMART MULTI-CARD QUEUE (Strict height <= 200px + iOS Single-Line System Header!) ----
+    if (this.topDeckAnim > 0.01) {
+      const a = smoothstep(0, 1, this.topDeckAnim) * globalAlpha;
+      const slideY = (1 - smoothstep(0, 1, this.topDeckAnim)) * -44;
+      const cards = this._buildSmartCards(app, state);
+      this.deckCardRects = [];
+      this.deckActionRects = [];
+
+      ctx.save();
+      ctx.translate(0, slideY);
+
+      // 1. Compact iOS-Style Single-Line System Header at the very top (y = 14..32) — replaces the collapsed big clock!
+      const wShort = state.weather === 'rain' ? '🌧 16° 微雨' : (state.weather === 'snow' ? '❄ 2° 飘雪' : '☀ 21° 晴');
+      const taskBadge = (app.agentOS.tasks.length > 0 || app.agentOS.confirm) ? ' · ⚡后台任务' : '';
+      const notifyBadge = this.lastUnreadNotification ? ' · 🔔新通知' : '';
+      const hdrLeft = `${state.clockStr}   ${state.dateStr}   ${wShort}`;
+      const hdrRight = `30° FoV${taskBadge}${notifyBadge} · 🔋88%`;
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.24 * a})`;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(116, 33); ctx.lineTo(684, 33);
+      ctx.stroke();
+      ctx.restore();
+
+      drawCrispText(ctx, hdrLeft, 120, 26, {
+        font: `600 11px ${SANS}`, color: '#FFFDF7', align: 'left', alpha: a * 0.96, shadowBlur: 6, shadowAlpha: 0.95
+      });
+      drawCrispText(ctx, hdrRight, 680, 26, {
+        font: `500 10.2px ${MONO}`, color: 'rgba(235, 245, 255, 0.88)', align: 'right', alpha: a * 0.92, shadowBlur: 6, shadowAlpha: 0.95
+      });
+
+      // 2. Horizontal Smart Card Carousel (y = 42..172, cardH = 130px; total stack bottom y = 192 <= 200px!)
+      const cardW = 396, cardH = 130, cardY = 42, gap = 22;
+      const centerX = 400;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(52, 36, 696, 152);
+      ctx.clip();
+
+      for (let i = 0; i < cards.length; i++) {
+        const c = cards[i];
+        const rel = i - this.deckScroll;
+        if (Math.abs(rel) > 1.85) continue;
+        const dist = Math.abs(rel);
+        const sc = clamp(1 - dist * 0.08, 0.86, 1);
+        const ca = clamp(1 - dist * 0.62, 0.24, 1) * a;
+        const cx = centerX + rel * (cardW + gap);
+        const cy = cardY + cardH * 0.5;
+        const w = cardW * sc, h = cardH * sc;
+        const rx = cx - w * 0.5, ry = cy - h * 0.5;
+
+        this.deckCardRects.push({ idx: i, rect: { x: rx, y: ry, w, h } });
+
+        // Pure additive optical 1px hairline card + 4 L-corner anchors (ZERO opaque/frosted fill!)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = ca;
+        ctx.strokeStyle = dist < 0.35 ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = dist < 0.35 ? 1.0 : 0.75;
+        ctx.strokeRect(rx, ry, w, h);
+
+        // Four luminous L-corner anchors tinted with card accent
+        const L = 11 * sc;
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = dist < 0.35 ? 1.8 : 1.1;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry + L); ctx.lineTo(rx, ry); ctx.lineTo(rx + L, ry);
+        ctx.moveTo(rx + w - L, ry); ctx.lineTo(rx + w, ry); ctx.lineTo(rx + w, ry + L);
+        ctx.moveTo(rx, ry + h - L); ctx.lineTo(rx, ry + h); ctx.lineTo(rx + L, ry + h);
+        ctx.moveTo(rx + w - L, ry + h); ctx.lineTo(rx + w, ry + h); ctx.lineTo(rx + w, ry + h - L);
+        ctx.stroke();
+
+        // Top subtle progress hairline if background task card
+        if (c.progress !== undefined) {
+          ctx.fillStyle = c.accent;
+          ctx.fillRect(rx + 14, ry + 3, (w - 28) * clamp(c.progress, 0.05, 1), 2.0);
+        }
+        ctx.restore();
+
+        // Crisp text hierarchy (high-contrast soft shadow, zero muddy backdrop!)
+        drawCrispText(ctx, `◈ ${c.tag}`, rx + 16, ry + 22 * sc, {
+          font: `600 ${10 * sc}px ${SANS}`, color: c.accent, alpha: ca * 0.96, tracking: 0.6, shadowBlur: 6, shadowAlpha: 0.96
+        });
+        drawCrispText(ctx, c.meta || '', rx + w - 16, ry + 22 * sc, {
+          font: `500 ${9.5 * sc}px ${MONO}`, color: 'rgba(255, 255, 255, 0.78)', align: 'right', alpha: ca * 0.9, shadowBlur: 6
+        });
+        drawCrispText(ctx, c.title, rx + 16, ry + 48 * sc, {
+          font: `600 ${15 * sc}px ${SANS}`, color: '#FFFFFF', alpha: ca, shadowBlur: 8, shadowAlpha: 0.98
+        });
+        drawCrispText(ctx, c.body, rx + 16, ry + 70 * sc, {
+          font: `400 ${11.5 * sc}px ${SANS}`, color: 'rgba(248, 250, 255, 0.90)', alpha: ca * 0.94, shadowBlur: 7, shadowAlpha: 0.96
+        });
+
+        // Interactive hairline action pills on the focused center card
+        if (dist < 0.35 && c.actions && c.actions.length) {
+          let ax = rx + 16;
+          const ay = ry + h - 34;
+          for (const act of c.actions) {
+            const aw = Math.max(82, act.label.length * 10.5 + 24);
+            const ah = 24;
+            this.deckActionRects.push({ id: act.id, rect: { x: ax, y: ay, w: aw, h: ah } });
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = ca;
+            ctx.strokeStyle = act.color;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, 12); ctx.stroke();
+            ctx.restore();
+            drawCrispText(ctx, act.label, ax + aw * 0.5, ay + 15.5, {
+              font: `600 10.5px ${SANS}`, color: act.color, align: 'center', alpha: ca, shadowBlur: 6
+            });
+            ax += aw + 10;
+          }
+        }
+      }
+      ctx.restore(); // end clip
+
+      // 3. Pagination dots at y = 186 (Total bottom y = 192 < 200px!)
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < cards.length; i++) {
+        const px = centerX + (i - (cards.length - 1) * 0.5) * 14;
+        const active = i === this.deckIndex;
+        ctx.fillStyle = active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.34)';
+        ctx.beginPath();
+        ctx.arc(px, 186, active ? 2.8 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore(); // end slideY
+    }
+
+    // ---- B. BOTTOM MACOS-STYLE QUICK APP DOCK / TAB BAR (3-5 Pinned + Recent Apps, Pure Additive Optical Rail!) ----
+    if (this.dockAnim > 0.01) {
+      const a = smoothstep(0, 1, this.dockAnim) * globalAlpha;
+      const liftY = (1 - smoothstep(0, 1, this.dockAnim)) * 46;
+      const list = this.getVisibleDockApps();
+      const n = list.length;
+      const slotW = 74;
+      const dockW = n * slotW + 52;
+      const dockH = 62;
+      const dx = 400 - dockW * 0.5;
+      const dy = 446 + liftY;
+
+      this.dockRects = [];
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a;
+
+      // Sleek macOS-style optical 1px hairline capsule rail (ZERO frosted gray slab!)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(dx, dy, dockW, dockH, 24); ctx.stroke();
+
+      // Subtle luminous upper glass specular rim
+      const specGrad = ctx.createLinearGradient(dx + 24, dy, dx + dockW - 24, dy);
+      specGrad.addColorStop(0, 'rgba(255,255,255,0)');
+      specGrad.addColorStop(0.5, `rgba(255,255,255,${0.55 * a})`);
+      specGrad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = specGrad;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(dx + 24, dy + 1); ctx.lineTo(dx + dockW - 24, dy + 1); ctx.stroke();
+
+      // Subtle − / + slot count controls (clamped 3..5) on right end of dock
+      const minusRect = { x: dx + dockW - 24, y: dy + 10, w: 16, h: 18 };
+      const plusRect  = { x: dx + dockW - 24, y: dy + 34, w: 16, h: 18 };
+      this.dockCountBtns = { minus: minusRect, plus: plusRect };
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 0.8;
+      ctx.strokeRect(minusRect.x, minusRect.y, minusRect.w, minusRect.h);
+      ctx.strokeRect(plusRect.x, plusRect.y, plusRect.w, plusRect.h);
+      ctx.restore();
+
+      drawCrispText(ctx, '−', minusRect.x + 8, minusRect.y + 13, { font: `600 11px ${MONO}`, color: this.dockVisibleCount > 3 ? '#FFFFFF' : 'rgba(255,255,255,0.3)', align: 'center', alpha: a });
+      drawCrispText(ctx, '+', plusRect.x + 8, plusRect.y + 13, { font: `600 11px ${MONO}`, color: this.dockVisibleCount < 5 ? '#FFFFFF' : 'rgba(255,255,255,0.3)', align: 'center', alpha: a });
+
+      // Render each macOS-style magnifying app icon
+      const startX = dx + 16;
+      for (let i = 0; i < n; i++) {
+        const item = list[i];
+        const focused = i === this.dockFocus || i === this.dockHover;
+        const cx = startX + i * slotW + slotW * 0.5;
+        const cy = dy + 28 - (focused ? 7 : 0);
+        const r = focused ? 21 : 17.5;
+
+        const pinRect = { x: cx + r - 5, y: cy - r - 3, w: 12, h: 12 };
+        this.dockRects.push({ x: cx - 32, y: dy - 6, w: 64, h: dockH + 8, pinRect });
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a * (focused ? 1.0 : 0.82);
+
+        // Luminous macOS-style squircle optical ring
+        ctx.strokeStyle = focused ? item.color : 'rgba(255, 255, 255, 0.42)';
+        ctx.lineWidth = focused ? 1.7 : 1.05;
+        ctx.beginPath(); ctx.roundRect(cx - r, cy - r, r * 2, r * 2, 11); ctx.stroke();
+
+        if (focused) {
+          const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * 1.45);
+          glow.addColorStop(0, `${item.color}36`);
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(cx, cy, r * 1.45, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Bottom macOS active/pinned indicator dot!
+        ctx.fillStyle = item.pinned ? item.color : 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.arc(cx, dy + dockH - 7, item.pinned ? 2.2 : 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Icon glyph
+        drawCrispText(ctx, item.icon, cx, cy + 5.5, {
+          font: `${focused ? 19 : 16}px sans-serif`, color: item.color, align: 'center', alpha: a, shadowBlur: 6
+        });
+
+        // Pin marker or unread badge dot at top-right of icon
+        if (item.pinned) {
+          drawCrispText(ctx, '•', cx + r - 1, cy - r + 7, {
+            font: `700 12px sans-serif`, color: item.color, align: 'center', alpha: a * 0.95
+          });
+        }
+
+        // Floating tooltip label above focused macOS dock item
+        if (focused) {
+          const roleTag = item.pinned ? '固定' : '常用';
+          drawCrispText(ctx, `${item.label} · ${roleTag}`, cx, dy - 10, {
+            font: `600 11px ${SANS}`, color: item.color, align: 'center', alpha: a, shadowBlur: 7, shadowAlpha: 0.98
+          });
+        } else {
+          drawCrispText(ctx, item.short, cx, dy + dockH - 13, {
+            font: `400 8.5px ${SANS}`, color: 'rgba(255,255,255,0.72)', align: 'center', alpha: a * 0.85
+          });
+        }
+      }
+    }
+  }
+}
+
 
 // ============================================================================
 // SHARED SPATIAL MATH, CRISP 2× HiDPI TYPOGRAPHY & WOODSTOCK UTILITIES
@@ -2491,7 +3125,7 @@ const WorldSnoopy = {
 
     // ---- 1. MUSEUM-GRADE EDITORIAL SERIF CLOCK ----
     const tPt = parallaxPoint(126, 134, 2.0, cam);
-    const tA = tPt.vis * globalAlpha;
+    const tA = tPt.vis * globalAlpha * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1);
     if (tA > 0.02) {
       drawCrispText(ctx, state.clockStr, tPt.x, tPt.y, {
         font: '300 56px "Cormorant Garamond", "Didot", Georgia, serif',
@@ -3768,7 +4402,7 @@ const WorldPokemon = {
 
     // ---- 1. POKÉDEX-GRADE CIRCULAR MICRO-BADGE + ULTRA-CRISP 46PX CLOCK ----
     const hdr = parallaxPoint(664, 108, 2.0, cam);
-    const hdrA = hdr.vis * globalAlpha;
+    const hdrA = hdr.vis * globalAlpha * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1);
     if (hdrA > 0.02) {
       // Crisp Pokédex circular Pokéball divider micro-badge tucked cleanly left of the time!
       const bx = hdr.x - 168, by = hdr.y - 16, br = 20;
@@ -5552,7 +6186,7 @@ const WorldChristmas = {
 
     // ---- 3. UNIFIED CHINESE EDITORIAL SERIF CLOCK & WARM GOLD ORNAMENT COMMS ----
     const tPt = parallaxPoint(134, 158, 2.0, cam);
-    const tA = tPt.vis * globalAlpha;
+    const tA = tPt.vis * globalAlpha * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1);
     if (tA > 0.02) {
       drawCrispText(ctx, state.clockStr, tPt.x, tPt.y, {
         font: '300 56px "Cormorant Garamond", "Didot", Georgia, serif',
@@ -6140,10 +6774,10 @@ const WorldStarWars = {
       ctx.fillRect(-12, -28, 4, 4);
 
       drawCrispText(ctx, `${state.clockStr}:${state.secStr}`, 0, 0, {
-        font: `500 38px ${MONO}`, color: AMBER, alpha: lA, tracking: 2
+        font: `500 38px ${MONO}`, color: AMBER, alpha: lA * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1), tracking: 2
       });
       drawCrispText(ctx, 'RED FIVE // TACTICAL COMPUTER', 2, 18, {
-        font: `600 10px ${MONO}`, color: CRIMSON, alpha: lA * 0.96, tracking: 2
+        font: `600 10px ${MONO}`, color: CRIMSON, alpha: lA * 0.96 * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1), tracking: 2
       });
 
       let y = 50;
@@ -6338,8 +6972,8 @@ const WorldStarWars = {
 const WorldGoldMiner = {
   id: 'goldminer',
   name: 'Gold Miner',
-  subtitle: '正宗黄金矿工微缩桌矿 · 垂直气动管道 · TNT 爆破',
-  archetype: 'Tabletop Cutaway Mine & Conduit',
+  subtitle: '经典黄金矿工 · 闯关计时 · 过关道具商店 · TNT 爆破',
+  archetype: 'Classic Gold Miner + Between-Round Shop',
   defaultDensity: 'balanced',
   defaultScene: 'window',
   defaultEnv: 'overcast',
@@ -6354,13 +6988,27 @@ const WorldGoldMiner = {
   // Hook state machine
   claw: { state: 'swing', angle: 0, len: 24, caught: null, missT: 0, missX: 495, missY: 540 },
 
-  // Stage & economy progression (Stage 1 -> 2 -> 3 BONUS x2)
+  // Economy & classic arcade level/shop state!
   score: 1280,
   stage: 1,
-  stageGoal: 1900,
+  level: 1,
+  levelMoney: 0,
+  stageGoal: 650,
+  timeLeft: 48,
   stageClearT: 0,
+  mode: 'idle', // 'idle' | 'playing' | 'shop' | 'gameover'
 
-  // Vertical pneumatic conduit capsule rising from bottom winch (y=412) UP to top receiver (y=66)
+  // Classic Gold Miner shop inventory & active round buffs
+  dynamite: 1,
+  buffs: { strength: false, clover: false, rockBook: false, diamondPolish: false },
+  shopItems: [],
+  shopFocus: 0, // 0..shopItems.length-1 = item, shopItems.length = Next Level button!
+  shopRects: [],
+  shopNextRect: null,
+  dynamiteBtnRect: null,
+  gameOverRetryRect: null,
+
+  // Vertical pneumatic conduit capsule (IDLE watchface only — strictly disabled in game mode!)
   conduit: { active: false, y: 412, color: '#63C5FF', text: '', holdT: 0 },
 
   // Transient VFX: comic gold popups, TNT starburst shockwaves, dust/spark puffs
@@ -6368,61 +7016,169 @@ const WorldGoldMiner = {
   blasts: [],
   sparks: [],
 
-  // Subterranean cutaway treasure bed (y = 468..558, ALL reachable from winch x=495, y=412!)
   veins: [],
-
-  // Classic 2x2 sprite-sheet Diamond Mole scurrying cleanly across lower tunnel
   mole: { x: 425, y: 550, dir: 1, speed: 34, collected: false, respawnT: 0, value: 600 },
-
   game: { active: false },
 
+  // Idle decorative tabletop veins (compact bottom-right watchface preview)
   _buildStageVeins(stage) {
     const mult = stage >= 3 ? 2 : (stage === 2 ? 1.35 : 1);
     const v = (base) => Math.round(base * mult);
     this.veins = [
-      {
-        id: 'gold_lg', x: 432, y: 528, r: 22, kind: 'gold_lg', weight: 'heavy',
-        label: `大金块 $${v(500)}`, value: v(500), collected: false,
-        payload: `特大金块入库 +$${v(500)}`
-      },
-      {
-        id: 'msg', x: 404, y: 496, r: 15, kind: 'diamond', weight: 'light',
-        label: '林晓·2条', value: v(400), collected: false,
-        payload: '林晓：下午三点老地方咖啡馆见'
-      },
-      {
-        id: 'tnt', x: 488, y: 504, r: 16, kind: 'tnt', weight: 'medium',
-        label: 'TNT', value: v(150), collected: false,
-        payload: `TNT 爆破清障 +$${v(350)}`
-      },
-      {
-        id: 'cal', x: 556, y: 528, r: 16, kind: 'amethyst', weight: 'medium',
-        label: '15:00 评审', value: v(300), collected: false,
-        payload: '下一日程：15:00 空间设计评审 (42m后)'
-      },
-      {
-        id: 'bag', x: 604, y: 492, r: 16, kind: 'bag', weight: 'light',
-        label: '? 空间音乐', value: v(240), collected: false,
-        payload: '幸运袋触发：空间音乐 · Lo-Fi Cafe'
-      },
-      {
-        id: 'gold_md', x: 496, y: 536, r: 15, kind: 'gold_md', weight: 'medium',
-        label: `金块 $${v(250)}`, value: v(250), collected: false,
-        payload: `纯金矿块入库 +$${v(250)}`
-      }
+      { id: 'gold_lg', x: 432, y: 528, r: 22, kind: 'gold_lg', weight: 'heavy', label: `大金块 $${v(500)}`, value: v(500), collected: false, payload: `特大金块入库 +$${v(500)}` },
+      { id: 'msg',     x: 404, y: 496, r: 15, kind: 'diamond', weight: 'light', label: '林晓·2条',        value: v(400), collected: false, payload: '林晓：下午三点老地方咖啡馆见' },
+      { id: 'tnt',     x: 488, y: 504, r: 16, kind: 'tnt',     weight: 'medium', label: 'TNT',            value: v(150), collected: false, payload: `TNT 爆破清障 +$${v(350)}` },
+      { id: 'cal',     x: 556, y: 528, r: 16, kind: 'amethyst', weight: 'medium', label: '15:00 评审',     value: v(300), collected: false, payload: '下一日程：15:00 空间设计评审 (42m后)' },
+      { id: 'bag',     x: 604, y: 492, r: 16, kind: 'bag',     weight: 'light', label: '? 空间音乐',      value: v(240), collected: false, payload: '幸运袋触发：空间音乐 · Lo-Fi Cafe' },
+      { id: 'gold_md', x: 496, y: 536, r: 15, kind: 'gold_md', weight: 'medium', label: `金块 $${v(250)}`, value: v(250), collected: false, payload: `纯金矿块入库 +$${v(250)}` }
     ];
-    this.mole = {
-      x: 420, y: 552, dir: 1,
-      speed: stage >= 3 ? 52 : (stage === 2 ? 42 : 32),
-      collected: false, respawnT: 0, value: v(600)
+    this.mole = { x: 420, y: 552, dir: 1, speed: 32, collected: false, respawnT: 0, value: v(600) };
+  },
+
+  // TRUE Classic Gold Miner Level Generator (ZERO app notifications, full rich subterranean field!)
+  _buildGameLevel(lvl) {
+    const items = [];
+    const tryPlace = (x, y, r, kind, weight, value, label = '') => {
+      for (const it of items) {
+        if (Math.hypot(it.x - x, it.y - y) < it.r + r + 14) return false;
+      }
+      items.push({ id: `${kind}_${items.length}`, x, y, r, kind, weight, value, label, collected: false });
+      return true;
     };
+    const placeRand = (kind, r, weight, value, minY, maxY, count) => {
+      let placed = 0, guard = 0;
+      while (placed < count && guard++ < 160) {
+        const x = 158 + Math.random() * 484;
+        const y = minY + Math.random() * (maxY - minY);
+        // Keep a clean sightline right beneath winch (400, 178)
+        if (Math.hypot(x - 400, y - 188) < 92) continue;
+        if (tryPlace(x, y, r, kind, weight, value)) placed++;
+      }
+    };
+
+    const diamVal = this.buffs.diamondPolish ? 900 : 600;
+    const rockMul = this.buffs.rockBook ? 3 : 1;
+    // Large gold nuggets (deep — kept strictly above bottom studio theme dock!)
+    placeRand('gold_lg', 25, 'heavy', 500, 375, 488, 2 + Math.min(2, Math.floor(lvl / 2)));
+    // Medium gold nuggets (mid)
+    placeRand('gold_md', 17, 'medium', 250, 275, 445, 3 + (lvl % 2));
+    // Small gold nuggets (shallow)
+    placeRand('gold_sm', 11, 'light', 100, 242, 365, 3);
+    // High-value diamonds (deep corners, cleanly above dock)
+    placeRand('diamond', 13, 'light', diamVal, 355, 492, 1 + Math.min(3, lvl));
+    // Classic heavy granite rocks (obstacles!)
+    placeRand('rock_lg', 21, 'heavy', 20 * rockMul, 268, 430, 2 + Math.min(3, Math.floor(lvl / 2)));
+    placeRand('rock_md', 15, 'heavy', 11 * rockMul, 255, 405, 2);
+    // Mystery Bags (?)
+    placeRand('bag', 15, 'light', 0, 278, 468, 2);
+    // Explosive TNT barrels (starting Level 1+)
+    placeRand('tnt', 16, 'medium', 0, 285, 458, lvl >= 2 ? 2 : 1);
+
+    this.veins = items;
+    this.mole = {
+      x: 210, y: 454 + (lvl % 2) * 24, dir: 1,
+      speed: 38 + Math.min(44, lvl * 9),
+      collected: false, respawnT: 0, value: diamVal
+    };
+  },
+
+  _buildShopInventory() {
+    const lvl = this.level;
+    const catalog = [
+      { id: 'dynamite',      icon: '🧨', name: '炸药',       price: 120 + Math.floor(Math.random() * 140), desc: '钩到重石头时按 ↑ 炸毁快速回钩' },
+      { id: 'strength',      icon: '💪', name: '大力水',     price: 220 + Math.floor(Math.random() * 150) + lvl * 25, desc: '下一关拉起大金块速度大幅提升' },
+      { id: 'clover',        icon: '🍀', name: '幸运草',     price: 150 + Math.floor(Math.random() * 110), desc: '下一关幸运袋必开出高额金币或道具' },
+      { id: 'rockBook',      icon: '🪨', name: '岩石收藏书', price: 110 + Math.floor(Math.random() * 90),  desc: '下一关所有石头价值提升至 3 倍' },
+      { id: 'diamondPolish', icon: '💎', name: '优质钻石水', price: 240 + Math.floor(Math.random() * 160) + lvl * 30, desc: '下一关蓝钻与钻石鼹鼠升值至 $900' }
+    ];
+    // Pick 4 items (always include Dynamite + 3 shuffled classic items!)
+    const rest = catalog.slice(1);
+    for (let i = rest.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [rest[i], rest[j]] = [rest[j], rest[i]];
+    }
+    this.shopItems = [catalog[0], ...rest.slice(0, 3)].map(it => Object.assign({}, it, { bought: false }));
+    this.shopFocus = 0;
+  },
+
+  _buyShopItem(idx, app) {
+    const it = this.shopItems[idx];
+    if (!it || it.bought) return;
+    if (this.levelMoney < it.price) {
+      app.audio.playBrassTick();
+      app.toast(`金币不足！需要 $${it.price}（当前 $${this.levelMoney}）`);
+      return;
+    }
+    this.levelMoney -= it.price;
+    it.bought = true;
+    if (it.id === 'dynamite') this.dynamite += 1;
+    else this.buffs[it.id] = true;
+    app.audio.playCelesta(988);
+    app.toast(`已购买 ${it.icon} ${it.name} (-$${it.price})`);
+  },
+
+  _startNextLevel(app) {
+    this.level += 1;
+    this.stage = Math.min(3, this.level);
+    this.stageGoal = this.levelMoney + 650 + (this.level - 1) * 260;
+    this.timeLeft = 48 + Math.min(12, (this.level - 1) * 2);
+    this.mode = 'playing';
+    this.claw = { state: 'swing', angle: 0, len: 24, caught: null, missT: 0, missX: 400, missY: 480 };
+    this.popups = [];
+    this.blasts = [];
+    this.sparks = [];
+    this._buildGameLevel(this.level);
+    if (this.level >= 2 && app && app.onStageUp) app.onStageUp('goldminer', Math.min(3, this.level));
+    if (app) {
+      app.audio.playCelesta(784);
+      app.toast(`⛏ 第 ${this.level} 关开始！目标金额 $${this.stageGoal.toLocaleString()}`);
+      app._syncControlsUI();
+    }
+  },
+
+  _finishLevel(app) {
+    this.claw = { state: 'swing', angle: 0, len: 24, caught: null, missT: 0, missX: 400, missY: 480 };
+    if (this.levelMoney >= this.stageGoal) {
+      // Round cleared -> reset last round's one-round buffs and open classic Shop!
+      this.buffs = { strength: false, clover: false, rockBook: false, diamondPolish: false };
+      this._buildShopInventory();
+      this.mode = 'shop';
+      app.audio.playBadgeFanfare();
+      app.toast(`🎉 第 ${this.level} 关达标！进入道具商店选购素材准备下一轮`);
+    } else {
+      this.mode = 'gameover';
+      app.audio.playBrassTick();
+      app.toast(`⏱ 时间到！未达目标 $${this.stageGoal}（当前 $${this.levelMoney}）`);
+    }
+    app._syncControlsUI();
+  },
+
+  _useDynamite(app) {
+    if (!this.game.active || this.mode !== 'playing') return false;
+    if (this.claw.state !== 'retract' || !this.claw.caught || this.dynamite <= 0) return false;
+    this.dynamite -= 1;
+    const wPt = { x: 400, y: 178 };
+    const cx = wPt.x + Math.sin(this.claw.angle) * this.claw.len;
+    const cy = (wPt.y + 9) + Math.cos(this.claw.angle) * this.claw.len;
+    const caught = this.claw.caught;
+    caught.collected = true;
+    this.claw.caught = null;
+    this.blasts.push({ x: cx, y: cy, life: 0.62, maxLife: 0.62 });
+    this._spawnSparks(cx, cy, '#FF7A2F', 18, 125);
+    this._addPopup(cx, cy - 12, '🧨 BOOM!', '#FF9D3B', true);
+    app.audio.playZap();
+    app.toast(`🧨 炸毁障碍！剩余炸药 ×${this.dynamite}`);
+    return true;
   },
 
   onEnter() {
     this.stage = 1;
+    this.level = 1;
     this.score = 1280;
-    this.stageGoal = 1900;
-    this.stageClearT = 0;
+    this.levelMoney = 0;
+    this.stageGoal = 650;
+    this.mode = 'idle';
+    this.game.active = false;
     this.claw = { state: 'swing', angle: 0, len: 24, caught: null, missT: 0, missX: 495, missY: 540 };
     this.conduit.active = false;
     this.popups = [];
@@ -6434,13 +7190,79 @@ const WorldGoldMiner = {
   _agentAnchor: { x: 495, y: 315, accent: '#F5C45E', worldId: 'goldminer' },
   getAgentAnchor() { return this._agentAnchor; },
 
+  onRingStep(app, dir) {
+    if (this.game.active && this.mode === 'shop') {
+      const total = this.shopItems.length + 1;
+      this.shopFocus = (this.shopFocus + dir + total) % total;
+      app.audio.playMarimba(this.shopFocus);
+      return true;
+    }
+    return false;
+  },
+
+  onArrowUp(app) {
+    return this._useDynamite(app);
+  },
+
+  onEnterKey(app) {
+    if (this.game.active && this.mode === 'shop') {
+      this._startNextLevel(app);
+      return true;
+    }
+    if (this.game.active && this.mode === 'gameover') {
+      this.startGame(app);
+      return true;
+    }
+    return false;
+  },
+
   onRingMove(app) {
     this.lanternVel += (Math.random() > 0.5 ? 1 : -1) * 1.9;
     app.audio.playBrassTick();
   },
 
+  handleCanvasClick(lx, ly, app) {
+    if (!this.game.active) return false;
+    const hit = (r) => r && lx >= r.x && lx <= r.x + r.w && ly >= r.y && ly <= r.y + r.h;
+    if (this.mode === 'shop') {
+      for (let i = 0; i < this.shopRects.length; i++) {
+        if (hit(this.shopRects[i])) {
+          this.shopFocus = i;
+          this._buyShopItem(i, app);
+          return true;
+        }
+      }
+      if (hit(this.shopNextRect)) {
+        this._startNextLevel(app);
+        return true;
+      }
+      return true;
+    }
+    if (this.mode === 'gameover') {
+      if (hit(this.gameOverRetryRect)) {
+        this.startGame(app);
+        return true;
+      }
+      return true;
+    }
+    if (this.mode === 'playing' && hit(this.dynamiteBtnRect)) {
+      this._useDynamite(app);
+      return true;
+    }
+    return false;
+  },
+
   triggerAction(app) {
     if (app && app.agentOS && app.agentOS.confirm && !(this.game && this.game.active)) { app.agentOS.resolveConfirm(true, app); return; }
+    if (this.game.active && this.mode === 'shop') {
+      if (this.shopFocus < this.shopItems.length) this._buyShopItem(this.shopFocus, app);
+      else this._startNextLevel(app);
+      return;
+    }
+    if (this.game.active && this.mode === 'gameover') {
+      this.startGame(app);
+      return;
+    }
     if (this.claw.state === 'swing') {
       this.claw.state = 'extend';
       this.claw.missT = 0;
@@ -6451,11 +7273,58 @@ const WorldGoldMiner = {
 
   startGame(app) {
     this.game.active = true;
+    this.mode = 'playing';
+    this.level = 1;
     this.stage = 1;
-    this.stageGoal = this.score + 650;
+    this.levelMoney = 0;
+    this.stageGoal = 650;
+    this.timeLeft = 48;
+    this.dynamite = 1;
+    this.buffs = { strength: false, clover: false, rockBook: false, diamondPolish: false };
+    this.conduit.active = false;
+    this.claw = { state: 'swing', angle: 0, len: 24, caught: null, missT: 0, missX: 400, missY: 480 };
+    this.popups = [];
+    this.blasts = [];
+    this.sparks = [];
+    this._buildGameLevel(1);
+    app.toast('⛏ 黄金矿工第 1 关！目标 $650 · 达标后可进商店选购道具');
+  },
+
+  stopGame() {
+    this.game.active = false;
+    this.mode = 'idle';
+    this.conduit.active = false;
     this.claw = { state: 'swing', angle: 0, len: 24, caught: null, missT: 0, missX: 495, missY: 540 };
     this._buildStageVeins(1);
-    app.toast('正宗桌下黄金矿井 · TNT 爆破 · 闯关 Stage 3 BONUS');
+  },
+
+  _drawRock(ctx, r) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.88, 0);
+    ctx.lineTo(-r * 0.62, -r * 0.72);
+    ctx.lineTo(r * 0.14, -r * 0.86);
+    ctx.lineTo(r * 0.84, -r * 0.36);
+    ctx.lineTo(r * 0.76, r * 0.54);
+    ctx.lineTo(-r * 0.08, r * 0.80);
+    ctx.lineTo(-r * 0.78, r * 0.56);
+    ctx.closePath();
+    const rg = ctx.createRadialGradient(-r * 0.25, -r * 0.3, r * 0.1, 0, 0, r * 1.1);
+    rg.addColorStop(0, '#B2B7C0');
+    rg.addColorStop(0.55, '#727882');
+    rg.addColorStop(1, '#3B4049');
+    ctx.fillStyle = rg;
+    ctx.fill();
+    ctx.strokeStyle = '#252930';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(225, 232, 245, 0.36)';
+    ctx.lineWidth = 1.0;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.42, -r * 0.36); ctx.lineTo(r * 0.10, -r * 0.12); ctx.lineTo(r * 0.48, -r * 0.24);
+    ctx.moveTo(r * 0.10, -r * 0.12); ctx.lineTo(-r * 0.14, r * 0.44);
+    ctx.stroke();
+    ctx.restore();
   },
 
   _spawnSparks(x, y, color, count = 12, speed = 75) {
@@ -6482,37 +7351,43 @@ const WorldGoldMiner = {
     app.audio.playZap();
     app.audio.playLaser();
 
-    // Blast bonus + shockwave cracks nearby rock/gold into instant bonus gold!
-    let bonus = Math.round(350 * stageMult);
+    // Blast bonus + shockwave clears nearby rocks & cracks gold!
+    let bonus = Math.round((this.game.active ? 120 : 350) * stageMult);
     for (const v of this.veins) {
       if (v.collected || v.kind === 'tnt') continue;
-      if (Math.hypot(v.x - tntVein.x, v.y - tntVein.y) < 88 && (v.kind === 'gold_md' || v.kind === 'gold_lg')) {
+      if (Math.hypot(v.x - tntVein.x, v.y - tntVein.y) < 105) {
         v.collected = true;
-        bonus += Math.round(v.value * 0.65);
-        const vp = parallaxPoint(v.x, v.y, 1.40, cam);
-        this._spawnSparks(vp.x, vp.y, '#FFD85C', 12, 85);
+        if (v.kind === 'gold_md' || v.kind === 'gold_lg' || v.kind === 'gold_sm') {
+          bonus += Math.round(v.value * 0.65);
+        }
+        const vp = this.game.active ? { x: v.x, y: v.y } : parallaxPoint(v.x, v.y, 1.40, cam);
+        this._spawnSparks(vp.x, vp.y, v.kind.startsWith('rock') ? '#B8BEC8' : '#FFD85C', 12, 85);
       }
     }
-    this.score += bonus;
-    this._addPopup(sx, sy - 14, `BOOM +$${bonus}!`, '#FF9D3B', true);
-    this.conduit = {
-      active: true, y: 394, color: '#FF7D3B',
-      text: `TNT 爆破震撼矿层 · 收获 +$${bonus}`, holdT: 3.0
-    };
+    if (this.game.active) {
+      this.levelMoney += bonus;
+      this._addPopup(sx, sy - 14, `BOOM +$${bonus}!`, '#FF9D3B', true);
+    } else {
+      this.score += bonus;
+      this._addPopup(sx, sy - 14, `BOOM +$${bonus}!`, '#FF9D3B', true);
+      this.conduit = {
+        active: true, y: 394, color: '#FF7D3B',
+        text: `TNT 爆破震撼矿层 · 收获 +$${bonus}`, holdT: 3.0
+      };
+    }
   },
 
   _advanceStageIfReady(app) {
-    const remaining = this.veins.filter(v => !v.collected && v.kind !== 'tnt').length;
-    if (remaining === 0 || (this.game.active && this.score >= this.stageGoal)) {
-      const nextStage = Math.min(3, this.stage + 1);
-      if (nextStage > this.stage) {
-        this.stage = nextStage;
-        this.stageGoal = this.score + (this.stage === 2 ? 900 : 1400);
-        if (app && app.onStageUp) app.onStageUp('goldminer', this.stage);
-      } else {
-        this.stageGoal = this.score + 1400;
-        if (app) app.toast(`🔥 STAGE 3 BONUS 矿脉刷新 · 双倍金价继续挖！`);
+    if (this.game.active) {
+      // Early clear if all valuable treasures (gold / diamond / bag / mole) are harvested!
+      const remValuable = this.veins.filter(v => !v.collected && !v.kind.startsWith('rock') && v.kind !== 'tnt').length + (this.mole.collected ? 0 : 1);
+      if (remValuable === 0 && this.mode === 'playing') {
+        this._finishLevel(app);
       }
+      return;
+    }
+    const remaining = this.veins.filter(v => !v.collected && v.kind !== 'tnt').length;
+    if (remaining === 0) {
       this.stageClearT = 1.6;
       this._buildStageVeins(this.stage);
     }
@@ -6828,130 +7703,323 @@ const WorldGoldMiner = {
   render2D(ctx, state, app) {
     const { time, dt, cam, density, comps, weather, globalAlpha, assets } = state;
     if (globalAlpha <= 0.01) return;
-    if (!this.veins.length) this._buildStageVeins(this.stage);
-    // Agent OS mood: winch cranks while AI works, lantern jolts on notify / confirm
-    const gmMood = (app && app.agentOS) ? app.agentOS.getMood() : 'idle';
-    if (gmMood === 'working') this.lanternVel += Math.sin(time * 9) * dt * 2.2;
-    if ((gmMood === 'notify' || gmMood === 'waiting_confirm') && this._lastMood !== gmMood) { this.lanternVel += 2.6; if (app) app.audio.playBrassTick(); }
-    this._lastMood = gmMood;
+    if (!this.veins.length) {
+      if (this.game.active) this._buildGameLevel(this.level);
+      else this._buildStageVeins(this.stage);
+    }
+    const inGame = Boolean(this.game.active);
+    const SANS = '"PingFang SC", -apple-system, sans-serif';
+    const MONO = '"SF Mono", Menlo, monospace';
 
-    const wPt = parallaxPoint(495, 412, 1.38, cam);
+    // ---- SHOP / GAMEOVER SCREENS (BETWEEN ROUNDS — ZERO NOTIFICATIONS, PURE OPTICAL ARCADE!) ----
+    if (inGame && (this.mode === 'shop' || this.mode === 'gameover')) {
+      const a = globalAlpha;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a;
+
+      if (this.mode === 'shop') {
+        const bx = 114, by = 92, bw = 572, bh = 398;
+        // 1px optical gold hairline shop frame + 4 L-corners (ZERO frosted slab!)
+        ctx.strokeStyle = 'rgba(245, 196, 94, 0.42)';
+        ctx.lineWidth = 1.0;
+        ctx.strokeRect(bx, by, bw, bh);
+        const L = 14;
+        ctx.strokeStyle = '#FFE066';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(bx, by + L); ctx.lineTo(bx, by); ctx.lineTo(bx + L, by);
+        ctx.moveTo(bx + bw - L, by); ctx.lineTo(bx + bw, by); ctx.lineTo(bx + bw, by + L);
+        ctx.moveTo(bx, by + bh - L); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + L, by + bh);
+        ctx.moveTo(bx + bw - L, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by + bh - L);
+        ctx.stroke();
+        ctx.restore();
+
+        drawCrispText(ctx, `⛏ 矿工杂货铺 · 第 ${this.level} 关达标！`, 400, by + 34, {
+          font: `700 18px ${SANS}`, color: '#FFE484', align: 'center', alpha: a, shadowBlur: 8
+        });
+        drawCrispText(ctx, `持有金币 $${this.levelMoney.toLocaleString()}   ·   已持炸药 🧨×${this.dynamite}   ·   选择下关道具后进入下一轮`, 400, by + 58, {
+          font: `500 11.5px ${SANS}`, color: '#FFF6DC', align: 'center', alpha: a * 0.94, shadowBlur: 6
+        });
+
+        this.shopRects = [];
+        const cardW = 124, cardH = 196, gap = 14;
+        const startX = 400 - ((this.shopItems.length * cardW + (this.shopItems.length - 1) * gap) * 0.5);
+        const cardY = by + 84;
+        for (let i = 0; i < this.shopItems.length; i++) {
+          const it = this.shopItems[i];
+          const cx = startX + i * (cardW + gap);
+          const sel = this.shopFocus === i;
+          const canAfford = !it.bought && this.levelMoney >= it.price;
+          this.shopRects.push({ x: cx, y: cardY, w: cardW, h: cardH });
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = a * (it.bought ? 0.45 : 1);
+          ctx.strokeStyle = sel ? '#FFE066' : (canAfford ? 'rgba(245,196,94,0.45)' : 'rgba(255,255,255,0.20)');
+          ctx.lineWidth = sel ? 1.8 : 1.0;
+          ctx.strokeRect(cx, cardY, cardW, cardH);
+          if (sel) {
+            ctx.fillStyle = 'rgba(255, 224, 102, 0.10)';
+            ctx.fillRect(cx + 1, cardY + 1, cardW - 2, cardH - 2);
+          }
+          ctx.restore();
+
+          drawCrispText(ctx, it.icon, cx + cardW * 0.5, cardY + 52, { font: '32px sans-serif', align: 'center', alpha: a * (it.bought ? 0.45 : 1) });
+          drawCrispText(ctx, it.name, cx + cardW * 0.5, cardY + 86, { font: `700 13px ${SANS}`, color: '#FFF8E2', align: 'center', alpha: a });
+          // Wrap short description into 2 clean lines
+          const d1 = it.desc.slice(0, 8), d2 = it.desc.slice(8);
+          drawCrispText(ctx, d1, cx + cardW * 0.5, cardY + 112, { font: `400 10px ${SANS}`, color: 'rgba(255,246,220,0.85)', align: 'center', alpha: a * 0.9 });
+          if (d2) drawCrispText(ctx, d2, cx + cardW * 0.5, cardY + 128, { font: `400 10px ${SANS}`, color: 'rgba(255,246,220,0.85)', align: 'center', alpha: a * 0.9 });
+
+          const priceTxt = it.bought ? '✓ 已购买' : `$${it.price}`;
+          const priceCol = it.bought ? '#6EE7B7' : (canAfford ? '#FFE066' : '#FF8A7A');
+          drawCrispText(ctx, priceTxt, cx + cardW * 0.5, cardY + 168, { font: `700 13.5px ${MONO}`, color: priceCol, align: 'center', alpha: a });
+        }
+
+        // Next Round Button
+        const nw = 216, nh = 40, nx = 400 - nw * 0.5, ny = by + 318;
+        this.shopNextRect = { x: nx, y: ny, w: nw, h: nh };
+        const nextFocused = this.shopFocus === this.shopItems.length;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = nextFocused ? '#6EE7B7' : '#FFE066';
+        ctx.lineWidth = nextFocused ? 2.0 : 1.4;
+        ctx.beginPath(); ctx.roundRect(nx, ny, nw, nh, 20); ctx.stroke();
+        if (nextFocused) {
+          ctx.fillStyle = 'rgba(110, 231, 183, 0.14)';
+          ctx.beginPath(); ctx.roundRect(nx + 1, ny + 1, nw - 2, nh - 2, 19); ctx.fill();
+        }
+        ctx.restore();
+        drawCrispText(ctx, `进入第 ${this.level + 1} 关 →`, 400, ny + 25, {
+          font: `700 14px ${SANS}`, color: nextFocused ? '#86F7CE' : '#FFE484', align: 'center', alpha: a, shadowBlur: 7
+        });
+      } else {
+        // Game Over screen
+        const bx = 210, by = 185, bw = 380, bh = 210;
+        ctx.strokeStyle = 'rgba(255, 138, 122, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.restore();
+        drawCrispText(ctx, `⛏ 挑战结束 · 止步第 ${this.level} 关`, 400, by + 50, {
+          font: `700 19px ${SANS}`, color: '#FF9E8A', align: 'center', alpha: a, shadowBlur: 8
+        });
+        drawCrispText(ctx, `本关金币 $${this.levelMoney.toLocaleString()}  /  目标 $${this.stageGoal.toLocaleString()}`, 400, by + 92, {
+          font: `600 13px ${MONO}`, color: '#FFF6DC', align: 'center', alpha: a * 0.95
+        });
+        const rw = 196, rh = 38, rx = 400 - rw * 0.5, ry = by + 132;
+        this.gameOverRetryRect = { x: rx, y: ry, w: rw, h: rh };
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = '#FFE066'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(rx, ry, rw, rh, 19); ctx.stroke();
+        ctx.restore();
+        drawCrispText(ctx, '↺ 重新挑战第 1 关', 400, ry + 24, {
+          font: `700 13px ${SANS}`, color: '#FFE484', align: 'center', alpha: a
+        });
+      }
+      return;
+    }
+
+    // Countdown timer during active gameplay!
+    if (inGame && this.mode === 'playing') {
+      this.timeLeft = Math.max(0, this.timeLeft - dt);
+      if (this.timeLeft <= 0) {
+        this._finishLevel(app);
+        return;
+      }
+    }
+
+    // Agent OS mood (only in idle watchface mode!)
+    if (!inGame) {
+      const gmMood = (app && app.agentOS) ? app.agentOS.getMood() : 'idle';
+      if (gmMood === 'working') this.lanternVel += Math.sin(time * 9) * dt * 2.2;
+      if ((gmMood === 'notify' || gmMood === 'waiting_confirm') && this._lastMood !== gmMood) { this.lanternVel += 2.6; if (app) app.audio.playBrassTick(); }
+      this._lastMood = gmMood;
+    }
+
+    // In pure game mode: center-top classic Gold Miner winch (400, 178) for a full classic subterranean mine!
+    const wPt = inGame ? { x: 400, y: 178, vis: 1 } : parallaxPoint(495, 412, 1.38, cam);
     const wA = wPt.vis * globalAlpha;
     const topPt = parallaxPoint(495, 76, 1.85, cam);
     const tA = topPt.vis * globalAlpha;
     const gPt = parallaxPoint(126, 102, 2.0, cam);
 
-    // ---- 1. VINTAGE WESTERN GOLD TYPOGRAPHY (Upper-Left — Center 60% Pure Clean Reality!) ----
-    drawCrispText(ctx, state.clockStr, gPt.x, gPt.y, {
-      font: '700 44px Georgia, "Songti SC", serif', color: '#FDE8B0', alpha: gPt.vis * globalAlpha, tracking: 2
-    });
-
-    const stageLabel = this.stage >= 3 ? 'STAGE 3 · BONUS ×2' : `STAGE ${this.stage}`;
-    const scoreStr = `$${this.score.toLocaleString()} · ${stageLabel}`;
-    drawCrispText(ctx, scoreStr, gPt.x + 2, gPt.y + 22, {
-      font: '700 12px "SF Mono", "PingFang SC", monospace',
-      color: this.stage >= 3 ? '#FFE46B' : '#F5B84B',
-      alpha: gPt.vis * globalAlpha * 0.96, tracking: 1.1
-    });
-
-    if (comps.weather && density !== 'minimal') {
-      const wTag = weather === 'rain' ? '雨檐导电 · 蓝钻×2' : (weather === 'snow' ? '霜雪木棚 · 冰晶金脉' : '暖灯古矿 · 1.5M');
-      drawCrispText(ctx, wTag, gPt.x + 2, gPt.y + 39, {
-        font: '500 10.5px "PingFang SC", sans-serif',
-        color: weather === 'rain' ? '#8CE5FF' : (weather === 'snow' ? '#E4F4FF' : 'rgba(253,225,168,0.85)'),
-        alpha: gPt.vis * globalAlpha * 0.9
+    // ---- 1. HUD: PURE ARCADE HUD IN GAME MODE vs. VINTAGE CLOCK IN IDLE WATCHFACE ----
+    if (inGame) {
+      // Pure Gold Miner Arcade Header (ZERO notifications, ZERO clock, ZERO mail!)
+      const metGoal = this.levelMoney >= this.stageGoal;
+      drawCrispText(ctx, `金钱 $${this.levelMoney.toLocaleString()}`, 122, 74, {
+        font: `700 20px ${MONO}`, color: metGoal ? '#7CFFAE' : '#FFE484', align: 'left', alpha: globalAlpha, shadowBlur: 7
       });
-    }
+      drawCrispText(ctx, `目标 $${this.stageGoal.toLocaleString()}`, 122, 96, {
+        font: `600 12px ${MONO}`, color: 'rgba(255,244,212,0.88)', align: 'left', alpha: globalAlpha
+      });
 
-    // ---- 2. TOP BRASS PNEUMATIC RECEIVER BELL & VERTICAL CONDUIT ----
-    ctx.save();
-    ctx.globalAlpha = tA * (this.conduit.active ? 0.98 : 0.62);
-    const bgBell = ctx.createLinearGradient(topPt.x - 20, topPt.y, topPt.x + 20, topPt.y);
-    bgBell.addColorStop(0, '#8E5A1B');
-    bgBell.addColorStop(0.5, '#F8CE6E');
-    bgBell.addColorStop(1, '#7E4D14');
-    ctx.strokeStyle = '#F5C45E';
-    ctx.fillStyle = bgBell;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(topPt.x - 18, topPt.y - 7);
-    ctx.lineTo(topPt.x + 18, topPt.y - 7);
-    ctx.lineTo(topPt.x + 13, topPt.y + 6);
-    ctx.lineTo(topPt.x - 13, topPt.y + 6);
-    ctx.closePath();
-    ctx.fill(); ctx.stroke();
-    // Receiver jewel indicator
-    ctx.fillStyle = this.conduit.active ? this.conduit.color : '#F5B84B';
-    ctx.beginPath(); ctx.arc(topPt.x, topPt.y - 1, 2.8, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
-    if (this.conduit.active) {
-      const cd = this.conduit;
-      if (cd.y > topPt.y + 8) {
-        cd.y -= 560 * dt;
-        const frac = clamp((cd.y - topPt.y) / Math.max(1, (wPt.y - 34) - topPt.y), 0, 1);
-        const cxTube = lerp(topPt.x, wPt.x, frac);
-        ctx.save();
-        ctx.globalAlpha = globalAlpha * 0.68;
-        ctx.strokeStyle = '#F5C45E';
-        ctx.lineWidth = 1.0;
-        ctx.setLineDash([5, 5]);
-        ctx.beginPath();
-        ctx.moveTo(wPt.x - 6, wPt.y - 44); ctx.lineTo(topPt.x - 6, topPt.y + 7);
-        ctx.moveTo(wPt.x + 6, wPt.y - 44); ctx.lineTo(topPt.x + 6, topPt.y + 7);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        // Ascending glowing brass pneumatic capsule
-        ctx.fillStyle = cd.color;
-        ctx.shadowColor = cd.color; ctx.shadowBlur = 12;
-        ctx.beginPath(); ctx.roundRect(cxTube - 4.5, cd.y - 11, 9, 22, 4.5); ctx.fill();
-        ctx.fillStyle = '#FFFDF5';
-        ctx.beginPath(); ctx.roundRect(cxTube - 2, cd.y - 7, 4, 14, 2); ctx.fill();
-        ctx.restore();
-      } else {
-        cd.holdT -= dt;
-        drawCrispText(ctx, `◈ ${cd.text}`, topPt.x, topPt.y + 24, {
-          font: '600 12.5px "PingFang SC", sans-serif', color: '#FFF6DC', align: 'center',
-          alpha: Math.min(1, cd.holdT * 1.4) * globalAlpha
+      const activeBuffTags = [];
+      if (this.buffs.strength) activeBuffTags.push('💪大力水');
+      if (this.buffs.clover) activeBuffTags.push('🍀幸运草');
+      if (this.buffs.rockBook) activeBuffTags.push('🪨岩书×3');
+      if (this.buffs.diamondPolish) activeBuffTags.push('💎抛光');
+      drawCrispText(ctx, `第 ${this.level} 关${metGoal ? ' · 已达标 ✓' : ''}`, 400, 74, {
+        font: `700 16px ${SANS}`, color: metGoal ? '#7CFFAE' : '#FFF6DC', align: 'center', alpha: globalAlpha, shadowBlur: 7
+      });
+      if (activeBuffTags.length) {
+        drawCrispText(ctx, activeBuffTags.join('  '), 400, 96, {
+          font: `500 11px ${SANS}`, color: '#FFE066', align: 'center', alpha: globalAlpha * 0.95
         });
-        if (cd.holdT <= 0) cd.active = false;
+      }
+
+      const secInt = Math.ceil(this.timeLeft);
+      drawCrispText(ctx, `⏱ ${secInt}s`, 678, 74, {
+        font: `700 20px ${MONO}`, color: secInt <= 10 ? '#FF7B72' : '#FFF6DC', align: 'right', alpha: globalAlpha, shadowBlur: 7
+      });
+      drawCrispText(ctx, `🧨 ×${this.dynamite}`, 678, 96, {
+        font: `600 12.5px ${MONO}`, color: this.dynamite > 0 ? '#FFAE52' : 'rgba(255,255,255,0.4)', align: 'right', alpha: globalAlpha
+      });
+
+      // Clickable [🧨 炸毁] pill whenever reeling in a caught item and holding dynamite!
+      if (this.claw.state === 'retract' && this.claw.caught && this.dynamite > 0) {
+        const db = { x: 562, y: 112, w: 116, h: 26 };
+        this.dynamiteBtnRect = db;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = '#FF8A4C'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(db.x, db.y, db.w, db.h, 13); ctx.stroke();
+        ctx.restore();
+        drawCrispText(ctx, '🧨 炸毁障碍 (↑)', db.x + db.w * 0.5, db.y + 16.5, {
+          font: `600 10.5px ${SANS}`, color: '#FFB26B', align: 'center', alpha: globalAlpha
+        });
+      } else {
+        this.dynamiteBtnRect = null;
+      }
+    } else {
+      const gmClkA = gPt.vis * globalAlpha * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1);
+      if (gmClkA > 0.02) {
+        drawCrispText(ctx, state.clockStr, gPt.x, gPt.y, {
+          font: '700 44px Georgia, "Songti SC", serif', color: '#FDE8B0', alpha: gmClkA, tracking: 2
+        });
+        const stageLabel = this.stage >= 3 ? 'STAGE 3 · BONUS ×2' : `STAGE ${this.stage}`;
+        const scoreStr = `$${this.score.toLocaleString()} · ${stageLabel}`;
+        drawCrispText(ctx, scoreStr, gPt.x + 2, gPt.y + 22, {
+          font: '700 12px "SF Mono", "PingFang SC", monospace',
+          color: this.stage >= 3 ? '#FFE46B' : '#F5B84B',
+          alpha: gmClkA * 0.96, tracking: 1.1
+        });
+        if (comps.weather && density !== 'minimal') {
+          const wTag = weather === 'rain' ? '雨檐导电 · 蓝钻×2' : (weather === 'snow' ? '霜雪木棚 · 冰晶金脉' : '暖灯古矿 · 1.5M');
+          drawCrispText(ctx, wTag, gPt.x + 2, gPt.y + 39, {
+            font: '500 10.5px "PingFang SC", sans-serif',
+            color: weather === 'rain' ? '#8CE5FF' : (weather === 'snow' ? '#E4F4FF' : 'rgba(253,225,168,0.85)'),
+            alpha: gmClkA * 0.9
+          });
+        }
       }
     }
 
-    // ---- 3. SUBTERRANEAN CUTAWAY STRATA BED (Pure additive luminous contours — ZERO dark fill!) ----
-    const showMine = density !== 'minimal' || this.game.active || this.claw.state !== 'swing';
+    // ---- 2. TOP BRASS PNEUMATIC RECEIVER BELL & VERTICAL CONDUIT (IDLE WATCHFACE ONLY — HIDDEN IN GAME!) ----
+    if (!inGame) {
+      ctx.save();
+      ctx.globalAlpha = tA * (this.conduit.active ? 0.98 : 0.62) * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1);
+      const bgBell = ctx.createLinearGradient(topPt.x - 20, topPt.y, topPt.x + 20, topPt.y);
+      bgBell.addColorStop(0, '#8E5A1B');
+      bgBell.addColorStop(0.5, '#F8CE6E');
+      bgBell.addColorStop(1, '#7E4D14');
+      ctx.strokeStyle = '#F5C45E';
+      ctx.fillStyle = bgBell;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(topPt.x - 18, topPt.y - 7);
+      ctx.lineTo(topPt.x + 18, topPt.y - 7);
+      ctx.lineTo(topPt.x + 13, topPt.y + 6);
+      ctx.lineTo(topPt.x - 13, topPt.y + 6);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = this.conduit.active ? this.conduit.color : '#F5B84B';
+      ctx.beginPath(); ctx.arc(topPt.x, topPt.y - 1, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      if (this.conduit.active) {
+        const cd = this.conduit;
+        if (cd.y > topPt.y + 8) {
+          cd.y -= 560 * dt;
+          const frac = clamp((cd.y - topPt.y) / Math.max(1, (wPt.y - 34) - topPt.y), 0, 1);
+          const cxTube = lerp(topPt.x, wPt.x, frac);
+          ctx.save();
+          ctx.globalAlpha = globalAlpha * 0.68;
+          ctx.strokeStyle = '#F5C45E';
+          ctx.lineWidth = 1.0;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(wPt.x - 6, wPt.y - 44); ctx.lineTo(topPt.x - 6, topPt.y + 7);
+          ctx.moveTo(wPt.x + 6, wPt.y - 44); ctx.lineTo(topPt.x + 6, topPt.y + 7);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = cd.color;
+          ctx.shadowColor = cd.color; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.roundRect(cxTube - 4.5, cd.y - 11, 9, 22, 4.5); ctx.fill();
+          ctx.fillStyle = '#FFFDF5';
+          ctx.beginPath(); ctx.roundRect(cxTube - 2, cd.y - 7, 4, 14, 2); ctx.fill();
+          ctx.restore();
+        } else {
+          cd.holdT -= dt;
+          drawCrispText(ctx, `◈ ${cd.text}`, topPt.x, topPt.y + 24, {
+            font: '600 12.5px "PingFang SC", sans-serif', color: '#FFF6DC', align: 'center',
+            alpha: Math.min(1, cd.holdT * 1.4) * globalAlpha
+          });
+          if (cd.holdT <= 0) cd.active = false;
+        }
+      }
+    }
+
+    // ---- 3. SUBTERRANEAN CUTAWAY STRATA BED ----
+    const showMine = density !== 'minimal' || inGame || this.claw.state !== 'swing';
     if (showMine) {
-      const bedCenter = parallaxPoint(495, 514, 1.40, cam);
-      const bedA = bedCenter.vis * (density === 'minimal' ? 0.55 : 0.92) * globalAlpha;
+      const bedCenter = inGame ? { x: 400, y: 390, vis: 1 } : parallaxPoint(495, 514, 1.40, cam);
+      const bedA = bedCenter.vis * (inGame ? 0.96 : (density === 'minimal' ? 0.55 : 0.92)) * globalAlpha;
       ctx.save();
       ctx.globalAlpha = bedA;
       ctx.globalCompositeOperation = 'lighter';
-      const rimCol = weather === 'rain' ? 'rgba(110, 214, 255, 0.34)' : (weather === 'snow' ? 'rgba(210, 236, 255, 0.34)' : 'rgba(245, 196, 94, 0.36)');
-      // Crisp optical brass cutaway horizon lip & subtle dashed lower mining arc (pure additive light!)
+      const rimCol = weather === 'rain' ? 'rgba(110, 214, 255, 0.34)' : (weather === 'snow' ? 'rgba(210, 236, 255, 0.34)' : 'rgba(245, 196, 94, 0.38)');
       ctx.strokeStyle = rimCol;
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.ellipse(bedCenter.x, bedCenter.y - 44, 146, 12, 0, Math.PI * 1.08, Math.PI * 1.92);
-      ctx.stroke();
-
-      ctx.setLineDash([4, 6]);
-      ctx.strokeStyle = weather === 'rain' ? 'rgba(110, 214, 255, 0.22)' : 'rgba(245, 196, 94, 0.22)';
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(wPt.x, wPt.y + 9, 152, Math.PI * 0.20, Math.PI * 0.80);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Delicate rocky geological strata contour lines
-      ctx.strokeStyle = weather === 'rain' ? 'rgba(110, 210, 255, 0.24)' : (weather === 'snow' ? 'rgba(205, 232, 255, 0.24)' : 'rgba(224, 166, 84, 0.26)');
-      ctx.lineWidth = 0.85;
-      for (let s = 0; s < 3; s++) {
-        const sy = bedCenter.y - 26 + s * 24;
+      ctx.lineWidth = 1.1;
+      if (inGame) {
+        // Full classic subterranean mine horizon line!
         ctx.beginPath();
-        ctx.moveTo(bedCenter.x - 126 + s * 14, sy);
-        ctx.quadraticCurveTo(bedCenter.x - 42, sy + 5, bedCenter.x + 12, sy - 4);
-        ctx.quadraticCurveTo(bedCenter.x + 76, sy - 8, bedCenter.x + 126 - s * 14, sy + 2);
+        ctx.moveTo(118, 196); ctx.lineTo(682, 196);
         ctx.stroke();
+        ctx.strokeStyle = 'rgba(224, 166, 84, 0.22)';
+        ctx.lineWidth = 0.85;
+        for (let s = 0; s < 4; s++) {
+          const sy = 262 + s * 78;
+          ctx.beginPath();
+          ctx.moveTo(128, sy);
+          ctx.quadraticCurveTo(280, sy + 9, 400, sy - 6);
+          ctx.quadraticCurveTo(540, sy - 11, 672, sy + 5);
+          ctx.stroke();
+        }
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(bedCenter.x, bedCenter.y - 44, 146, 12, 0, Math.PI * 1.08, Math.PI * 1.92);
+        ctx.stroke();
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = weather === 'rain' ? 'rgba(110, 214, 255, 0.22)' : 'rgba(245, 196, 94, 0.22)';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.arc(wPt.x, wPt.y + 9, 152, Math.PI * 0.20, Math.PI * 0.80);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = weather === 'rain' ? 'rgba(110, 210, 255, 0.24)' : (weather === 'snow' ? 'rgba(205, 232, 255, 0.24)' : 'rgba(224, 166, 84, 0.26)');
+        ctx.lineWidth = 0.85;
+        for (let s = 0; s < 3; s++) {
+          const sy = bedCenter.y - 26 + s * 24;
+          ctx.beginPath();
+          ctx.moveTo(bedCenter.x - 126 + s * 14, sy);
+          ctx.quadraticCurveTo(bedCenter.x - 42, sy + 5, bedCenter.x + 12, sy - 4);
+          ctx.quadraticCurveTo(bedCenter.x + 76, sy - 8, bedCenter.x + 126 - s * 14, sy + 2);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -7114,29 +8182,35 @@ const WorldGoldMiner = {
 
     // ---- 5. UPDATE SCURRYING 2×2 SPRITE DIAMOND MOLE ----
     const mole = this.mole;
+    const moleMinX = inGame ? 155 : 378;
+    const moleMaxX = inGame ? 645 : 612;
     if (mole.collected) {
-      mole.respawnT -= dt;
-      if (mole.respawnT <= 0) {
-        mole.collected = false;
-        mole.x = mole.dir > 0 ? 380 : 610;
+      if (!inGame) {
+        mole.respawnT -= dt;
+        if (mole.respawnT <= 0) {
+          mole.collected = false;
+          mole.x = mole.dir > 0 ? moleMinX : moleMaxX;
+        }
       }
     } else if (this.claw.caught !== mole) {
       mole.x += mole.dir * mole.speed * dt;
-      if (mole.x > 612) { mole.x = 612; mole.dir = -1; }
-      if (mole.x < 378) { mole.x = 378; mole.dir = 1; }
+      if (mole.x > moleMaxX) { mole.x = moleMaxX; mole.dir = -1; }
+      if (mole.x < moleMinX) { mole.x = moleMinX; mole.dir = 1; }
     }
 
     // ---- 6. CLASSIC WEIGHTED HOOK PHYSICS & COLLISION ----
     const c = this.claw;
     if (c.missT > 0) c.missT = Math.max(0, c.missT - dt);
-    const swingFreq = this.stage >= 3 ? 1.85 : (this.stage === 2 ? 1.62 : 1.42);
-    const stageMult = this.stage >= 3 ? 2 : 1;
+    const swingFreq = inGame ? (1.35 + Math.min(0.45, (this.level - 1) * 0.1)) : (this.stage >= 3 ? 1.85 : 1.42);
+    const swingMaxAng = inGame ? 1.18 : 0.94;
+    const maxLen = inGame ? 425 : 158;
+    const stageMult = inGame ? 1 : (this.stage >= 3 ? 2 : 1);
 
     if (c.state === 'swing') {
-      c.angle = Math.sin(time * swingFreq) * 0.94;
+      c.angle = Math.sin(time * swingFreq) * swingMaxAng;
       c.len = 24;
     } else if (c.state === 'extend') {
-      const extSpd = this.stage >= 3 ? 185 : 155;
+      const extSpd = inGame ? 310 : (this.stage >= 3 ? 185 : 155);
       c.len += extSpd * dt;
       this.wheelAng += extSpd * dt * 0.085;
       const tipX = drumX + Math.sin(c.angle) * c.len;
@@ -7144,7 +8218,7 @@ const WorldGoldMiner = {
 
       // Check diamond mole hit first!
       if (!mole.collected) {
-        const mPt = parallaxPoint(mole.x, mole.y, 1.40, cam);
+        const mPt = inGame ? { x: mole.x, y: mole.y } : parallaxPoint(mole.x, mole.y, 1.40, cam);
         if (Math.hypot(tipX - mPt.x, tipY - mPt.y) < 22) {
           c.caught = mole;
           c.state = 'retract';
@@ -7156,9 +8230,9 @@ const WorldGoldMiner = {
       if (!c.caught) {
         for (const v of this.veins) {
           if (v.collected) continue;
-          if (v.id === 'msg' && !comps.messages) continue;
-          if (v.id === 'cal' && !comps.schedule && density !== 'rich') continue;
-          const vPt = parallaxPoint(v.x, v.y, 1.40, cam);
+          if (!inGame && v.id === 'msg' && !comps.messages) continue;
+          if (!inGame && v.id === 'cal' && !comps.schedule && density !== 'rich') continue;
+          const vPt = inGame ? { x: v.x, y: v.y } : parallaxPoint(v.x, v.y, 1.40, cam);
           if (Math.hypot(tipX - vPt.x, tipY - vPt.y) < v.r + 12) {
             if (v.kind === 'tnt') {
               v.collected = true;
@@ -7168,14 +8242,14 @@ const WorldGoldMiner = {
             } else {
               c.caught = v;
               c.state = 'retract';
-              app.audio.playCelesta(v.kind === 'diamond' ? 880 : 587);
+              app.audio.playCelesta(v.kind === 'diamond' ? 880 : (v.kind.startsWith('rock') ? 320 : 587));
             }
             break;
           }
         }
       }
 
-      if (c.state === 'extend' && (c.len > 158 || tipY > 568)) {
+      if (c.state === 'extend' && (c.len > maxLen || tipY > 572 || tipX < 84 || tipX > 716)) {
         c.state = 'retract';
         c.missT = 0.95;
         c.missX = tipX;
@@ -7184,12 +8258,13 @@ const WorldGoldMiner = {
         app.audio.playBrassTick();
       }
     } else if (c.state === 'retract') {
-      let pullSpd = 220; // Fast empty retract
+      const strMul = (inGame && this.buffs.strength) ? 1.85 : 1.0;
+      let pullSpd = inGame ? 380 : 220;
       if (c.caught) {
-        if (c.caught === mole) pullSpd = 128;
-        else if (c.caught.weight === 'heavy') pullSpd = 58; // Authentic heavy gold grind!
-        else if (c.caught.weight === 'medium') pullSpd = 92;
-        else pullSpd = 132;
+        if (c.caught === mole) pullSpd = 175 * strMul;
+        else if (c.caught.weight === 'heavy') pullSpd = (inGame ? 68 : 58) * strMul;
+        else if (c.caught.weight === 'medium') pullSpd = (inGame ? 128 : 92) * strMul;
+        else pullSpd = (inGame ? 210 : 132) * strMul;
       }
       c.len -= pullSpd * dt;
       this.wheelAng -= pullSpd * dt * 0.085;
@@ -7203,31 +8278,45 @@ const WorldGoldMiner = {
             mole.collected = true;
             mole.respawnT = 6.0;
             const pts = weather === 'rain' ? mole.value * 2 : mole.value;
-            this.score += pts;
+            if (inGame) this.levelMoney += pts; else this.score += pts;
             this._addPopup(wPt.x, wPt.y - 54, `+$${pts} 钻石鼹鼠!`, '#78EEFF', true);
             this._spawnSparks(wPt.x, wPt.y - 16, '#78EEFF', 16, 90);
-            this.conduit = { active: true, y: wPt.y - 30, color: '#6CE8FF', text: `捕获钻石鼹鼠 +$${pts}`, holdT: 3.0 };
+            if (!inGame) this.conduit = { active: true, y: wPt.y - 30, color: '#6CE8FF', text: `捕获钻石鼹鼠 +$${pts}`, holdT: 3.0 };
             app.audio.playBadgeFanfare();
           } else {
             item.collected = true;
-            const rainBoost = weather === 'rain' && item.kind === 'diamond';
-            const pts = rainBoost ? item.value * 2 : item.value;
-            this.score += pts;
-            const popText = rainBoost ? `+$${pts} 蓝钻×2!` : `+$${pts}!`;
-            const colMap = {
-              gold_lg: '#FFE26A', gold_md: '#FFD252', diamond: '#6CE8FF',
-              amethyst: '#D99BFF', bag: '#F5C45E'
-            };
-            this._addPopup(wPt.x, wPt.y - 54, popText, colMap[item.kind] || '#FFE26A', item.weight === 'heavy' || rainBoost);
-            this._spawnSparks(wPt.x, wPt.y - 16, colMap[item.kind] || '#FFE26A', 14, 85);
-            // Shoot message/schedule/bag capsules UP the vertical pneumatic brass conduit!
-            if (item.kind === 'diamond' || item.kind === 'amethyst' || item.kind === 'bag') {
-              this.conduit = {
-                active: true, y: wPt.y - 30,
-                color: colMap[item.kind], text: item.payload, holdT: 3.4
+            if (inGame && item.kind === 'bag') {
+              // Classic Mystery Bag reward (Clover guarantees high gold or strength!)
+              const roll = Math.random();
+              if (this.buffs.clover || roll < 0.62) {
+                const cash = this.buffs.clover ? (450 + Math.floor(Math.random() * 300)) : (180 + Math.floor(Math.random() * 340));
+                this.levelMoney += cash;
+                this._addPopup(wPt.x, wPt.y - 54, `幸运袋 +$${cash}!`, '#FFE46B', true);
+              } else if (roll < 0.82) {
+                this.buffs.strength = true;
+                this._addPopup(wPt.x, wPt.y - 54, '幸运袋 💪大力水!', '#86F7CE', true);
+              } else {
+                this.dynamite += 1;
+                this._addPopup(wPt.x, wPt.y - 54, '幸运袋 🧨炸药+1!', '#FF9D3B', true);
+              }
+              this._spawnSparks(wPt.x, wPt.y - 16, '#FFE46B', 16, 90);
+              app.audio.playBadgeFanfare();
+            } else {
+              const rainBoost = weather === 'rain' && item.kind === 'diamond';
+              const pts = rainBoost ? item.value * 2 : item.value;
+              if (inGame) this.levelMoney += pts; else this.score += pts;
+              const popText = rainBoost ? `+$${pts} 蓝钻×2!` : `+$${pts}!`;
+              const colMap = {
+                gold_lg: '#FFE26A', gold_md: '#FFD252', gold_sm: '#FFE894', diamond: '#6CE8FF',
+                amethyst: '#D99BFF', bag: '#F5C45E', rock_lg: '#C8CED8', rock_md: '#B8BEC8'
               };
+              this._addPopup(wPt.x, wPt.y - 54, popText, colMap[item.kind] || '#FFE26A', item.weight === 'heavy' || rainBoost);
+              this._spawnSparks(wPt.x, wPt.y - 16, colMap[item.kind] || '#FFE26A', 14, 85);
+              if (!inGame && (item.kind === 'diamond' || item.kind === 'amethyst' || item.kind === 'bag')) {
+                this.conduit = { active: true, y: wPt.y - 30, color: colMap[item.kind], text: item.payload, holdT: 3.4 };
+              }
+              app.audio.playCelesta(item.kind.startsWith('rock') ? 392 : 988);
             }
-            app.audio.playCelesta(988);
           }
           this._advanceStageIfReady(app);
         }
@@ -7239,14 +8328,15 @@ const WorldGoldMiner = {
 
     // ---- 7. RENDER CUTAWAY TREASURES & 2×2 DIAMOND MOLE ----
     if (showMine) {
-      const vBaseA = (density === 'minimal' ? 0.65 : 0.98) * globalAlpha;
+      const vBaseA = (inGame ? 0.99 : (density === 'minimal' ? 0.65 : 0.98)) * globalAlpha;
       for (const v of this.veins) {
         if (v.collected) continue;
-        if (v.id === 'msg' && !comps.messages) continue;
-        if (v.id === 'cal' && !comps.schedule && density !== 'rich') continue;
+        if (!inGame && v.id === 'msg' && !comps.messages) continue;
+        if (!inGame && v.id === 'cal' && !comps.schedule && density !== 'rich') continue;
 
         let vx, vy, vis;
         if (c.caught === v) { vx = clawX; vy = clawY + 13; vis = 1; }
+        else if (inGame) { vx = v.x; vy = v.y; vis = 1; }
         else { const p = parallaxPoint(v.x, v.y, 1.40, cam); vx = p.x; vy = p.y; vis = p.vis; }
 
         ctx.save();
@@ -7254,14 +8344,16 @@ const WorldGoldMiner = {
         ctx.translate(vx, vy);
         ctx.shadowColor = 'rgba(4, 6, 10, 0.78)'; ctx.shadowBlur = 5;
         if (v.kind === 'gold_lg') this._drawGoldNugget(ctx, v.r, true, weather, time);
-        else if (v.kind === 'gold_md') this._drawGoldNugget(ctx, v.r, false, weather, time);
+        else if (v.kind === 'gold_md' || v.kind === 'gold_sm') this._drawGoldNugget(ctx, v.r, false, weather, time);
+        else if (v.kind === 'rock_lg' || v.kind === 'rock_md') this._drawRock(ctx, v.r);
         else if (v.kind === 'diamond') this._drawDiamond(ctx, v.r, weather, time);
         else if (v.kind === 'amethyst') this._drawAmethystGeode(ctx, v.r, time);
         else if (v.kind === 'tnt') this._drawTNTBarrel(ctx, v.r, time);
         else if (v.kind === 'bag') this._drawLuckyBag(ctx, v.r, time);
         ctx.restore();
 
-        if (c.caught !== v && (density !== 'minimal' || v.kind === 'diamond')) {
+        // Pure arcade mode: zero notification labels on ores! Only idle watchface shows decorative labels.
+        if (!inGame && c.caught !== v && v.label && (density !== 'minimal' || v.kind === 'diamond')) {
           const lblColor = v.kind === 'diamond' ? '#B8F3FF' : (v.kind === 'tnt' ? '#FF9A8A' : '#FFF4D4');
           drawCrispText(ctx, v.label, vx, vy + v.r + 12, {
             font: '600 10px "PingFang SC", "SF Mono", sans-serif', color: lblColor,
@@ -7270,10 +8362,11 @@ const WorldGoldMiner = {
         }
       }
 
-      // Classic 4-Frame Diamond Mole (TRUE 2x2 grid slice — ZERO stretching or flickering!)
+      // Classic 4-Frame Diamond Mole
       if (!mole.collected && assets.gm_diamole && assets.gm_diamole.complete && assets.gm_diamole.naturalWidth) {
         let mx, my, mVis;
         if (c.caught === mole) { mx = clawX; my = clawY + 14; mVis = 1; }
+        else if (inGame) { mx = mole.x; my = mole.y; mVis = 1; }
         else { const mp = parallaxPoint(mole.x, mole.y, 1.40, cam); mx = mp.x; my = mp.y; mVis = mp.vis; }
         const img = assets.gm_diamole;
         const frame = Math.floor(time * 7.5) % 4;
@@ -7880,18 +8973,19 @@ const WorldJarvis = {
     }
 
     // 3. Ultra-Crisp Geometric Time + Seconds/ms Micro-Vernier anchored cleanly to Upper-Left Arc
+    const jClkA = lA * (state.homeClockAlpha !== undefined ? state.homeClockAlpha : 1);
     const tx = acx + Math.cos(aUpper) * R + 12;
     const ty = acy + Math.sin(aUpper) * R + 14;
     drawCrispText(ctx, state.clockStr, tx, ty, {
-      font: `200 42px ${SANS}`, color: '#EDF9FF', alpha: lA, tracking: 3.0
+      font: `200 42px ${SANS}`, color: '#EDF9FF', alpha: jClkA, tracking: 3.0
     });
     const ms = String(Math.floor((time * 100) % 100)).padStart(2, '0');
     drawCrispText(ctx, `:${state.secStr}.${ms}`, tx + 114, ty - 14, {
-      font: `500 10px ${MONO}`, color: GOLD, alpha: lA * 0.95, tracking: 1.1
+      font: `500 10px ${MONO}`, color: GOLD, alpha: jClkA * 0.95, tracking: 1.1
     });
     const modeTag = isRain ? 'HYDRO-SHIELD // RAIN-DEFLECT' : (isSnow ? 'THERMAL-CORE // 1.8°C FROST' : `MK-VII // YAW ${cam.yaw.toFixed(1)}°`);
     drawCrispText(ctx, modeTag, tx + 2, ty + 18, {
-      font: `600 9px ${MONO}`, color: isSnow ? GOLD : CYAN, alpha: lA * 0.92, tracking: 1.3
+      font: `600 9px ${MONO}`, color: isSnow ? GOLD : CYAN, alpha: jClkA * 0.92, tracking: 1.3
     });
 
     // 4. Asymmetric Stark Tactical Data Callouts with Leader-Hairlines & Blinking Micro-LEDs
@@ -8302,6 +9396,7 @@ class SpatialStudioApp {
 
     this.assets = {};
     this.agentOS = new LumenAgentOS();
+    this.spatialShell = new LumenSpatialShell();
     this._loadAssets();
 
     this.state = {
@@ -8320,6 +9415,7 @@ class SpatialStudioApp {
       ringIndex: 0,
       ringLauncherTimer: 0,
       ringLauncherAlpha: 0,
+      homeClockAlpha: 1,
       globalAlpha: 1,
       time: 0,
       dt: 0.016,
@@ -8369,6 +9465,8 @@ class SpatialStudioApp {
   toast(msg) {
     const el = document.getElementById('stage-toast');
     if (!el) return;
+    // Keep toast cleanly below the Top Smart Card Queue when open so it never overlaps the iOS System Header!
+    el.style.top = (this.spatialShell && this.spatialShell.topDeckOpen) ? '206px' : '16px';
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(this._toastTimer);
@@ -8500,7 +9598,14 @@ class SpatialStudioApp {
           : '每格驻守不同宝可梦 · 跳上即开 1 回合 PvP · 落空或战败触发动画焦黑冒烟'
       },
       christmas: { sp: playing ? '落块叠塔（对齐 PERFECT 加宽）' : '轻摇玻璃球金树', hint: 'D 香槟叠叠塔 · Y/N 批准或稍后确认看板 · 拖拽转头' },
-      goldminer: { sp: '放钩采金 / 爆破 TNT', hint: '钩中蓝钻/紫晶气动直达顶部 · 拖拽转头' },
+      goldminer: {
+        sp: (w.id === 'goldminer' && w.game && w.game.active)
+          ? (w.mode === 'shop' ? '购买选中道具 / 进下一关' : '放钩采金（↑ 丢炸药）')
+          : '单击画布进纯正黄金矿工',
+        hint: (w.id === 'goldminer' && w.game && w.game.active)
+          ? (w.mode === 'shop' ? '←/→ 选道具 · Space 购买 · Enter 进下一关 · Esc 退出' : '纯粹挖金模式 · 达标后进商店买道具进下一关 · Esc 退出')
+          : '单击进游戏 · 上滑应用栏 · 下滑/抬头顶部智能看板 · Esc 退出'
+      },
       starwars:  { sp: playing ? '投放星体（同阶合成）' : '战术脉冲突刺', hint: playing ? '←/→ 移位 · Space 投放合成星球 · 七阶合成死星' : 'D 合成星球 · 拖拽转头触发 OptWedge' },
       jarvis:    { sp: playing ? '锁定反应堆相位' : '全空间 3D LIDAR 扫描', hint: '←/→ 调相位 · D 反应堆校准 · 拖拽转头' }
     };
@@ -8578,32 +9683,119 @@ class SpatialStudioApp {
     document.getElementById('ring-clear').addEventListener('click', e => { e.currentTarget.blur(); this.togglePanicClear(); });
     document.getElementById('btn-export').addEventListener('click', e => { e.currentTarget.blur(); this.exportOfflineHTML(); });
 
-    // Drag canvas for smooth 3DoF head pan/pitch!
+    // Drag canvas for 3DoF head pan/pitch + Swipe Up (Dock) / Swipe Down (Top Smart Deck) / Swipe L-R / Click-to-Play!
     const stage = document.getElementById('stage-frame');
-    let dragging = false, sx = 0, sy = 0, syaw = 0, spit = 0;
+    let dragging = false, sx = 0, sy = 0, sTime = 0, syaw = 0, spit = 0;
     stage.addEventListener('pointerdown', e => {
-      dragging = true; sx = e.clientX; sy = e.clientY;
+      dragging = true; sx = e.clientX; sy = e.clientY; sTime = performance.now();
       syaw = this.state.cam.targetYaw; spit = this.state.cam.targetPitch;
       stage.setPointerCapture(e.pointerId);
     });
     stage.addEventListener('pointermove', e => {
+      const r = this.uiCanvas.getBoundingClientRect();
+      const lx = (e.clientX - r.left) * 800 / r.width, ly = (e.clientY - r.top) * 600 / r.height;
+      this.spatialShell.handlePointerMove(lx, ly);
       if (!dragging || !this.state.dof3) return;
+      if (this.spatialShell.dockOpen || this.spatialShell.topDeckOpen) return;
       this.state.cam.targetYaw = clamp(syaw - (e.clientX - sx) * 0.06, -18, 18);
-      this.state.cam.targetPitch = clamp(spit + (e.clientY - sy) * 0.04, -10, 10);
+      // Allow looking up to +18° so active head look-up can wake the Top Smart Card Queue!
+      this.state.cam.targetPitch = clamp(spit + (e.clientY - sy) * 0.055, -12, 18);
       if (Math.abs(this.state.cam.targetYaw) >= 10) this.unlockBadge('spatial');
       this._syncControlsUI();
     });
     stage.addEventListener('pointerup', e => {
+      if (!dragging) return;
       dragging = false;
-      if (Math.hypot(e.clientX - sx, e.clientY - sy) < 6) {
-        const r = this.uiCanvas.getBoundingClientRect();
-        const lx = (e.clientX - r.left) * 800 / r.width, ly = (e.clientY - r.top) * 600 / r.height;
-        if (!this.agentOS.handleCanvasClick(lx, ly, this) && this.currentWorld.handleCanvasClick) {
-          this.currentWorld.handleCanvasClick(lx, ly, this);
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      const dist = Math.hypot(dx, dy);
+      const elapsed = performance.now() - sTime;
+      const r = this.uiCanvas.getBoundingClientRect();
+      const lx = (e.clientX - r.left) * 800 / r.width, ly = (e.clientY - r.top) * 600 / r.height;
+      const w = this.currentWorld;
+      const inGame = Boolean(w.game && w.game.active);
+
+      // 1. Brisk Swipe Gestures on the 800x600 Optical Glass!
+      if (dist >= 44 && elapsed < 650) {
+        if (Math.abs(dy) > Math.abs(dx) * 1.25) {
+          // Restore slight yaw/pitch perturbation from the swipe
+          this.state.cam.targetYaw = syaw;
+          this.state.cam.targetPitch = spit;
+          if (dy < -44) {
+            // SWIPE UP: dismiss Top Smart Deck, OR open macOS Quick App Dock when idle & unobstructed!
+            if (this.spatialShell.topDeckOpen) {
+              this.spatialShell.closeTopDeck(false, this);
+              return;
+            } else if (!inGame && !this.hasBlockingOverlay()) {
+              this.spatialShell.openDock(this);
+              return;
+            }
+          } else if (dy > 44) {
+            // SWIPE DOWN: dismiss Dock, OR open Top Smart Multi-Card Queue when idle & unobstructed!
+            if (this.spatialShell.dockOpen) {
+              this.spatialShell.closeDock(false, this);
+              return;
+            } else if (!inGame && !this.hasBlockingOverlay()) {
+              this.spatialShell.openTopDeck(this, false);
+              return;
+            }
+          }
+        } else if (this.spatialShell.topDeckOpen && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          // SWIPE LEFT / RIGHT inside Top Smart Card Queue!
+          this.spatialShell.stepDeck(dx < 0 ? 1 : -1, this, this.state);
+          return;
+        } else if (this.spatialShell.dockOpen && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          this.spatialShell.stepDock(dx < 0 ? 1 : -1, this);
+          return;
+        }
+      }
+
+      // 2. Clean Single Click / Tap!
+      if (dist < 8) {
+        // Priority 1: Spatial Shell overlays (Dock or Top Smart Deck)
+        if (this.spatialShell.handleClick(lx, ly, this, this.state)) return;
+        // Priority 2: Agent OS Confirm Board popup
+        if (this.agentOS.handleCanvasClick(lx, ly, this)) return;
+        // Priority 3: Active Mini-Game click interaction (PvP skills, Gold Miner shop/hook, etc.)
+        if (inGame) {
+          if (w.handleCanvasClick && w.handleCanvasClick(lx, ly, this)) return;
+          if (w.id !== 'pokemon' && w.triggerAction) { w.triggerAction(this); return; }
+          return;
+        }
+        // Priority 4: No popup / overlay occupying focus -> Single click enters the current world's game!
+        if (!this.hasBlockingOverlay() && w.startGame) {
+          w.startGame(this);
+          this._syncControlsUI();
         }
       }
     });
-    // Agent OS & gaze-follow studio controls (off-glass)
+
+    // Trackpad two-finger scroll / mouse wheel gesture support for Dock & Top Smart Deck!
+    let wheelCooldown = 0;
+    stage.addEventListener('wheel', e => {
+      e.preventDefault();
+      const now = performance.now();
+      if (now < wheelCooldown) return;
+      const inGame = Boolean(this.currentWorld.game && this.currentWorld.game.active);
+      if (inGame) return;
+      if (this.spatialShell.topDeckOpen && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 18) {
+        this.spatialShell.stepDeck(e.deltaX > 0 ? 1 : -1, this, this.state);
+        wheelCooldown = now + 260;
+        return;
+      }
+      if (Math.abs(e.deltaY) > 22) {
+        // Natural swipe-up on macOS trackpad sends deltaY > 0 or < 0 depending on OS; also support standard wheel direction!
+        if (e.deltaY > 22) {
+          if (this.spatialShell.topDeckOpen) this.spatialShell.closeTopDeck(false, this);
+          else if (!this.hasBlockingOverlay()) this.spatialShell.openDock(this);
+        } else if (e.deltaY < -22) {
+          if (this.spatialShell.dockOpen) this.spatialShell.closeDock(false, this);
+          else if (!this.hasBlockingOverlay()) this.spatialShell.openTopDeck(this, false);
+        }
+        wheelCooldown = now + 340;
+      }
+    }, { passive: false });
+
+    // Agent OS, gaze-follow & spatial shell studio controls (off-glass)
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', e => { e.currentTarget.blur(); fn(); }); };
     bind('btn-agent-task', () => this.agentOS.dispatchWorkflow(this));
     bind('btn-agent-confirm', () => this.agentOS.pushConfirmBoard(this));
@@ -8613,17 +9805,53 @@ class SpatialStudioApp {
       this.state.cam.targetYaw = Math.abs(this.state.cam.targetYaw) > 3 ? 0 : -13;
       this._syncControlsUI();
     });
+    bind('btn-shell-dock', () => {
+      if (this.spatialShell.dockOpen) this.spatialShell.closeDock(false, this);
+      else if (!(this.currentWorld.game && this.currentWorld.game.active)) this.spatialShell.openDock(this);
+    });
+    bind('btn-shell-deck', () => {
+      if (this.spatialShell.topDeckOpen) this.spatialShell.closeTopDeck(false, this);
+      else if (!(this.currentWorld.game && this.currentWorld.game.active)) this.spatialShell.openTopDeck(this, false);
+    });
+    bind('btn-shell-lookup', () => {
+      this.state.dof3 = true;
+      if (this.state.cam.targetPitch >= 11) {
+        this.state.cam.targetPitch = 0;
+        this.spatialShell.closeTopDeck(false, this);
+      } else {
+        this.state.cam.targetPitch = 14.5;
+        this.toast('👀 正在模拟主动抬头 (+14.5°) 唤醒顶部智能看板...');
+      }
+      this._syncControlsUI();
+    });
 
-    // Hardware Smart Ring keyboard controls (including true Hold-Release Space!)
+    // Hardware Smart Ring keyboard controls (including true Hold-Release Space & Up/Down gestures!)
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT') return;
+      const inGame = Boolean(this.currentWorld.game && this.currentWorld.game.active);
       if (e.key === 'ArrowLeft') { e.preventDefault(); this.ringScrub(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); this.ringScrub(1); }
+      else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (inGame && this.currentWorld.onArrowUp) { this.currentWorld.onArrowUp(this); return; }
+        if (this.spatialShell.topDeckOpen) this.spatialShell.closeTopDeck(false, this);
+        else if (!inGame && !this.hasBlockingOverlay()) this.spatialShell.openDock(this);
+      }
+      else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (this.spatialShell.dockOpen) this.spatialShell.closeDock(false, this);
+        else if (!inGame && !this.hasBlockingOverlay()) this.spatialShell.openTopDeck(this, false);
+      }
       else if (e.key === ' ') {
         e.preventDefault();
         if (!e.repeat) this.handleSpaceDown();
       }
-      else if ((e.key === 'y' || e.key === 'Y' || e.key === 'Enter') && this.agentOS.confirm) { e.preventDefault(); this.agentOS.resolveConfirm(true, this); }
+      else if (e.key === 'Enter') {
+        if (this.agentOS.confirm) { e.preventDefault(); this.agentOS.resolveConfirm(true, this); }
+        else if (inGame && this.currentWorld.onEnterKey) { e.preventDefault(); this.currentWorld.onEnterKey(this); }
+        else if (this.spatialShell.dockOpen) { e.preventDefault(); this.handleSpaceDown(); }
+      }
+      else if ((e.key === 'y' || e.key === 'Y') && this.agentOS.confirm) { e.preventDefault(); this.agentOS.resolveConfirm(true, this); }
       else if ((e.key === 'n' || e.key === 'N') && this.agentOS.confirm) { e.preventDefault(); this.agentOS.resolveConfirm(false, this); }
       else if (e.key === 'd' || e.key === 'D') { e.preventDefault(); this.toggleMiniGame(); }
       else if (e.key === 'Escape') { e.preventDefault(); this.exitOverlay(); }
@@ -8635,8 +9863,30 @@ class SpatialStudioApp {
     });
   }
 
+  hasBlockingOverlay() {
+    return Boolean(
+      this.state.activeDrawer ||
+      this.agentOS.confirm ||
+      this.spatialShell.dockOpen ||
+      this.spatialShell.topDeckOpen
+    );
+  }
+
   handleSpaceDown() {
     this.state.panicClear = false;
+    if (this.spatialShell.dockOpen) {
+      const list = this.spatialShell.getVisibleDockApps();
+      this.spatialShell.launchDockApp(list[this.spatialShell.dockFocus], this);
+      return;
+    }
+    if (this.spatialShell.topDeckOpen) {
+      const cards = this.spatialShell._buildSmartCards(this, this.state);
+      const cur = cards[this.spatialShell.deckIndex];
+      if (cur && cur.actions && cur.actions[0]) {
+        this.spatialShell._triggerCardAction(cur.actions[0].id, this);
+      }
+      return;
+    }
     if (this.state.weather !== 'clear') this.unlockBadge('weather');
     if (this.currentWorld.id === 'jarvis') this.unlockBadge('spatial');
     if (this.currentWorld.onSpaceDown) this.currentWorld.onSpaceDown(this);
@@ -8644,11 +9894,20 @@ class SpatialStudioApp {
   }
 
   handleSpaceUp() {
+    if (this.spatialShell.dockOpen || this.spatialShell.topDeckOpen) return;
     if (this.currentWorld.onSpaceUp) this.currentWorld.onSpaceUp(this);
   }
 
   ringScrub(dir) {
     this.state.panicClear = false;
+    if (this.spatialShell.topDeckOpen) {
+      this.spatialShell.stepDeck(dir, this, this.state);
+      return;
+    }
+    if (this.spatialShell.dockOpen) {
+      this.spatialShell.stepDock(dir, this);
+      return;
+    }
     this.state.ringIndex = (this.state.ringIndex + dir + 4) % 4;
     this.state.ringLauncherTimer = 3.5;
     if (this.currentWorld.onRingStep && this.currentWorld.onRingStep(this, dir)) return;
@@ -8657,6 +9916,8 @@ class SpatialStudioApp {
 
   toggleMiniGame() {
     this.state.panicClear = false;
+    this.spatialShell.closeDock(true);
+    this.spatialShell.closeTopDeck(true);
     const w = this.currentWorld;
     if (w.game && w.game.active) {
       if (w.stopGame) w.stopGame();
@@ -8673,6 +9934,9 @@ class SpatialStudioApp {
 
   exitOverlay() {
     if (this.state.activeDrawer) { this.setDrawer(null); return; }
+    if (this.agentOS.confirm) { this.agentOS.resolveConfirm(false, this); return; }
+    if (this.spatialShell.dockOpen) { this.spatialShell.closeDock(false, this); return; }
+    if (this.spatialShell.topDeckOpen) { this.spatialShell.closeTopDeck(false, this); return; }
     const w = this.currentWorld;
     if (w.game && w.game.active) {
       if (w.stopGame) w.stopGame();
@@ -8785,6 +10049,7 @@ class SpatialStudioApp {
     st.cam.yaw = lerp(st.cam.yaw, st.dof3 ? st.cam.targetYaw : 0, Math.min(1, dt * 8));
     this.agentOS.update(dt, this);
     st.cam.pitch = lerp(st.cam.pitch, st.dof3 ? st.cam.targetPitch : 0, Math.min(1, dt * 8));
+    this.spatialShell.update(dt, this, st);
 
     if (st.ringLauncherTimer > 0) st.ringLauncherTimer -= dt;
     st.ringLauncherAlpha = lerp(st.ringLauncherAlpha, st.ringLauncherTimer > 0 ? 1 : 0, Math.min(1, dt * 9));
@@ -8809,8 +10074,13 @@ class SpatialStudioApp {
     }
     if (st.globalAlpha > 0.01 && this.currentWorld.render2D) {
       this.currentWorld.render2D(uctx, st, this);
-      const anchor = this.currentWorld.getAgentAnchor ? this.currentWorld.getAgentAnchor() : undefined;
-      this.agentOS.renderOverlay(uctx, st, anchor);
+      // Hide Agent OS overlays during pure Gold Miner arcade game mode so zero app notifications intrude!
+      const pureGameMode = this.currentWorld.id === 'goldminer' && this.currentWorld.game && this.currentWorld.game.active;
+      if (!pureGameMode && !this.spatialShell.topDeckOpen) {
+        const anchor = this.currentWorld.getAgentAnchor ? this.currentWorld.getAgentAnchor() : undefined;
+        this.agentOS.renderOverlay(uctx, st, anchor);
+      }
+      this.spatialShell.render(uctx, st, this);
     }
     if (st.reveal58) {
       uctx.restore();
